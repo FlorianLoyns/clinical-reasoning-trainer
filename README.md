@@ -60,7 +60,7 @@ Der Trainer orientiert sich am Pflegeprozess nach Fiechter und Meier (1981) sowi
 3. **Informationen clustern** – Hinweise nach ATL thematisch ordnen
 4. **Pflegediagnose (PESR)** – Problem, Etiologie, Symptome/Zeichen und Ressourcen zuordnen; Priorisierungsregel: akute vor potenziellen vor chronischen Problemen
 5. **Ziele prüfen (SMART)** – Ziele fachlich bewerten
-6. **Maßnahmen planen (6 W)** – Wer, Was, Wann, Wie oft, Wo, Warum?
+6. **Maßnahmen planen (6 W)** – Wer, Was, Wann, Wie oft, Womit, Wie?
 7. **Evaluation** – Zielerreichung einschätzen und Maßnahme begründen
 
 Die Fälle mischen bewusst relevante und irrelevante Informationen, wie es im Pflegealltag üblich ist. So wird nicht nur Wissen abgefragt, sondern auch Priorisieren und fachliches Begründen trainiert. Zentrale Fachbegriffe (Clinical Reasoning, ATL nach Juchli, PESR, SMART, 6 W, Cues) sind pro Schritt mit einem Tooltip versehen.
@@ -115,7 +115,7 @@ Die Falldaten stehen als JavaScript-Objekte direkt in der HTML-Datei (Suche nach
 - `cluster` – ATL-Zuordnung nach Juchli (12 ATLs) mit Zielzonen
 - `pes` – PESR-Diagnosen mit Drag-and-Drop-Feldern (P, E, S, R, X als Distraktoren) und `prioritaet`-Feld (akut / potenziell / chronisch)
 - `smartZiele` – je 3 Optionen pro Cluster, eine SMART-konform
-- `sechsW` – Lückentext mit Dropdown-Auswahl (Wer / Was / Wann / Wie oft / Wo / Warum)
+- `sechsW` – Lückentext mit Dropdown-Auswahl (Wer / Was / Wann / Wie oft / Womit / Wie)
 - `evaluation` – Zielerreichung, Maßnahmenanpassung, Begründung
 
 Neue Fälle werden ins `faelle`-Array aufgenommen und sind sofort spielbar. Tooltips, Level-System und Oberfläche passen sich automatisch an.

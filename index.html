@@ -201,6 +201,13 @@
     .cluster-chip:active { cursor:grabbing; opacity:.7; transform:scale(.97); }
     .cluster-chip.correct-chip { border-color:var(--success); background:var(--success-bg); }
     .cluster-chip.incorrect-chip { border-color:var(--error); background:var(--error-bg); }
+    /* Tap-to-place (Touch): deutlich sichtbarer Zustand für den gerade "in der Hand" gehaltenen Chip */
+    .cluster-chip.chip-selected {
+      border-color:var(--accent); background:var(--accent-light);
+      box-shadow:var(--shadow-md); transform:scale(1.05);
+      font-weight:700;
+    }
+    .cluster-chip.chip-selected::after { content:' ✓'; }
 
     /* PES fields */
     .pes-field {
@@ -226,6 +233,18 @@
     .feedback-box.success { background:var(--success-bg); border:1px solid var(--success); }
     .feedback-box.error { background:var(--error-bg); border:1px solid var(--error); }
     .feedback-box.info { background:var(--info-bg); border:1px solid var(--info-border); }
+    .feedback-box.resource-box { background:var(--muted); border:none; border-left:3px solid var(--accent); border-radius:var(--radius-sm); }
+
+    /* Freitext-Reflexion (z.B. PESR in eigenen Worten formulieren) */
+    .freitext-box { margin-top:16px; }
+    .freitext-box label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; }
+    .freitext-box textarea {
+      width:100%; padding:12px; font-size:16px; font-family:inherit; line-height:1.5;
+      border:1px solid var(--border); border-radius:var(--radius-md); resize:vertical;
+      background:var(--bg); color:var(--fg); transition:var(--transition);
+    }
+    .freitext-box textarea:focus { outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+    .freitext-box textarea[readonly] { opacity:.75; background:var(--muted); }
 
     /* Result bars */
     .result-bar-wrap { margin:8px 0; }
@@ -397,12 +416,26 @@
       body {
         padding:12px;
         padding-top: max(12px, env(safe-area-inset-top));
-        padding-bottom: max(12px, env(safe-area-inset-bottom));
+        /* Platz für die fixierte Nav-Leiste am unteren Rand freihalten */
+        padding-bottom: calc(86px + env(safe-area-inset-bottom));
         padding-left: max(12px, env(safe-area-inset-left));
         padding-right: max(12px, env(safe-area-inset-right));
       }
       h1 { font-size:20px; }
       button { width:100%; }
+
+      /* Weiter/Zurück am unteren Rand fixieren, damit man bei langen Texten
+         nicht erst runterscrollen muss, um weiterzukommen. */
+      .controls {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 500;
+        margin: 0; gap: 8px;
+        background: var(--bg);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -2px 12px rgba(0,0,0,.08);
+        padding: 12px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      #crt-toast { bottom: calc(82px + env(safe-area-inset-bottom)); }
       .controls { gap:8px; }
       .stepper { gap:0; overflow:visible; }
       .step-indicator { flex:1; min-width:0; overflow:hidden; }
@@ -424,7 +457,7 @@
       /* 6W Lückentext mobil */
       .lueckentext { font-size:13px; line-height:2.4; padding:12px; }
       .w-select { display:block; margin:8px 0; }
-      .w-select select { width:100%; max-width:100%; min-width:0; font-size:14px; padding:12px; }
+      .w-select select { width:100%; max-width:100%; min-width:0; font-size:16px; padding:12px; }
       .w-label { margin-bottom:4px; display:block; width:fit-content; }
 
       /* Feedback-Texte kompakter */
@@ -485,6 +518,14 @@
     }
     .w-select.correct select { border-color:var(--success); background:var(--success-bg); }
     .w-select.incorrect select { border-color:var(--error); background:var(--error-bg); }
+
+    /* Vertiefung: Prioritaeten-Zuordnung nach der PESR-Diagnose */
+    .prio-row {
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      gap:10px; padding:10px 0; border-bottom:1px solid var(--border-light);
+    }
+    .prio-row:last-of-type { border-bottom:none; }
+    .prio-row-label { font-size:14px; font-weight:600; }
 
     /* Fachbegriff-Tooltips */
     .fach {
@@ -988,7 +1029,7 @@ var fachbegriffe = {
   'ATL': 'Aktivitäten des täglichen Lebens – Strukturmodell nach Juchli zur Einschätzung pflegerischer Bedarfe.',
   'PESR': 'Pflegediagnose-Format: <strong>P</strong>roblem – <strong>E</strong>tiologie (Ursache) – <strong>S</strong>ymptome (Zeichen) – <strong>R</strong>essourcen (Stärken des Patienten).',
   'SMART': 'Zielformulierung: <strong>S</strong>pezifisch – <strong>M</strong>essbar – <strong>A</strong>ttraktiv – <strong>R</strong>ealistisch – <strong>T</strong>erminiert.',
-  '6 W': 'Maßnahmenplanung: <strong>W</strong>er – <strong>W</strong>as – <strong>W</strong>ann – <strong>W</strong>ie oft – <strong>W</strong>o – <strong>W</strong>arum.',
+  '6 W': 'Maßnahmenplanung: <strong>W</strong>er – <strong>W</strong>as – <strong>W</strong>ann – <strong>W</strong>ie oft – <strong>W</strong>omit – <strong>W</strong>ie.',
   'Evaluation': 'Überprüfung: Wurde das Ziel erreicht? Maßnahme beibehalten, anpassen oder beenden?',
   'Cues': 'Pflegerisch relevante Hinweise – Beobachtungen, Aussagen oder Messwerte, die auf ein Problem hindeuten.'
 };
@@ -1240,18 +1281,18 @@ Im Gespräch erzählt sie, dass ihre Tochter in München lebt und nur selten zu 
         { text: "Die " },
         { luecke: true, id: "w1", wFrage: "Wer?", correct: "Pflegefachperson", optionen: ["Pflegefachperson", "Ärztin", "Reinigungskraft"] },
         { text: " lagert Frau Kara " },
-        { luecke: true, id: "w2", wFrage: "Wann?", correct: "alle 2 Stunden", optionen: ["alle 2 Stunden", "einmal pro Schicht", "nur bei Schmerzen"] },
+        { luecke: true, id: "w2", wFrage: "Wann?", correct: "alle 2 Stunden (auch nachts)", optionen: ["alle 2 Stunden (auch nachts)", "einmal pro Schicht", "nur bei Schmerzen"] },
         { text: " in " },
         { luecke: true, id: "w3", wFrage: "Was?", correct: "30-Grad-Schräg-/Mikrolagerung", optionen: ["30-Grad-Schräg-/Mikrolagerung", "Flache Rückenlage", "Sitzende Position"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "alle 2 Stunden", optionen: ["alle 2 Stunden", "einmal pro Schicht", "nur bei Schmerzen"] },
         { text: " " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im Bett (inkl. nachts)", optionen: ["im Bett (inkl. nachts)", "nur im Rollstuhl", "nur tagsüber im Bett"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "den Auflagedruck am Sakrum zu reduzieren und die Durchblutung zu fördern", optionen: ["den Auflagedruck am Sakrum zu reduzieren und die Durchblutung zu fördern", "die Patientin wach zu halten", "die Bettwäsche sauber zu halten"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit Lagerungskissen und Handtuchrollen", optionen: ["mit Lagerungskissen und Handtuchrollen", "mit Eisbeuteln zur Kühlung", "ganz ohne Hilfsmittel"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "behutsam und mit Beobachtung der Hautreaktion", optionen: ["behutsam und mit Beobachtung der Hautreaktion", "zügig, ohne auf Schmerzäußerungen zu achten", "nur, wenn die Patientin von selbst danach fragt"] },
         { text: ". Hautinspektion bei jedem Lagerungswechsel mit Dokumentation." }
       ],
-      feedbackDetail: "Die 6 W machen eine Maßnahme konkret und überprüfbar: <strong>Wer</strong> (Pflegefachperson – Delegation an Hilfskräfte möglich, aber Verantwortung bleibt), <strong>Wann</strong> (alle 2 Stunden – evidenzbasierter Standard bei Dekubitusrisiko), <strong>Was</strong> (30-Grad-Lagerung – entlastet den Sakralbereich gezielt), <strong>Wie oft</strong> (alle 2 Stunden – Druckentlastung muss regelmäßig und konsequent erfolgen, da Ischämie bereits nach 2 Stunden entsteht), <strong>Wo</strong> (im Bett inkl. nachts – gerade nachts fehlte der Positionswechsel), <strong>Warum</strong> (Druckentlastung und Durchblutungsförderung als physiologisches Wirkprinzip)."
+      feedbackDetail: "Die 6 W machen eine Maßnahme konkret und überprüfbar: <strong>Wer</strong> (Pflegefachperson – Delegation an Hilfskräfte möglich, aber Verantwortung bleibt), <strong>Wann</strong> (alle 2 Stunden, auch nachts – gerade nachts fehlte bisher der Positionswechsel), <strong>Was</strong> (30-Grad-Lagerung – entlastet den Sakralbereich gezielt), <strong>Wie oft</strong> (alle 2 Stunden – Druckentlastung muss regelmäßig und konsequent erfolgen, da Ischämie bereits nach 2 Stunden entsteht), <strong>Womit</strong> (Lagerungskissen und Handtuchrollen – ermöglichen eine stabile, druckentlastende Position), <strong>Wie</strong> (behutsam und mit Beobachtung der Hautreaktion – so werden Schmerzen und neue Druckstellen frühzeitig erkannt). Ziel der Maßnahme: Auflagedruck am Sakrum reduzieren und Durchblutung fördern."
     },
     {
       cluster: "essen-trinken",
@@ -1266,13 +1307,13 @@ Im Gespräch erzählt sie, dass ihre Tochter in München lebt und nur selten zu 
         { luecke: true, id: "w3", wFrage: "Was?", correct: "Getränke nach Wunsch in kleinen Mengen (150-200 ml) an", optionen: ["Getränke nach Wunsch in kleinen Mengen (150-200 ml) an", "ausschließlich Wasser an", "Infusionslösung i.v. an"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "stündlich Trinkangebote, 3× täglich Mahlzeitenunterstützung", optionen: ["stündlich Trinkangebote, 3× täglich Mahlzeitenunterstützung", "nur wenn die Patientin selbst fragt", "einmal pro Schicht"] },
-        { text: " und dokumentiert die Menge im " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "Trinkprotokoll", optionen: ["Trinkprotokoll", "Arztbrief", "Übergabebuch"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "die Flüssigkeitsbilanz zu verbessern und die Dehydration auszugleichen", optionen: ["die Flüssigkeitsbilanz zu verbessern und die Dehydration auszugleichen", "die Medikamentenwirkung zu verstärken", "die Besuchszeit zu strukturieren"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Trinkprotokoll zur Mengenerfassung", optionen: ["mit dem Trinkprotokoll zur Mengenerfassung", "mit einer Magensonde", "ohne jede Dokumentation"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "einladend und ohne Druck, mit Wunschgetränken", optionen: ["einladend und ohne Druck, mit Wunschgetränken", "bestimmend, notfalls auch gegen den Willen der Patientin", "kommentarlos hinstellen und wieder gehen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson und Hilfskräfte – Trinken anbieten kann delegiert werden), <strong>Wann</strong> (zu jeder Mahlzeit und dazwischen), <strong>Was</strong> (Wunschgetränke in kleinen Mengen – grosse Mengen werden bei Appetitlosigkeit abgelehnt), <strong>Wie oft</strong> (stündlich Trinkangebote, 3× täglich Mahlzeitenunterstützung – nur zu Mahlzeiten reicht bei 650 ml/24h nicht aus), <strong>Wo dokumentiert</strong> (Trinkprotokoll – macht die Bilanz transparent und evaluierbar), <strong>Warum</strong> (Dehydration ausgleichen – das ist das physiologische Ziel hinter der Maßnahme)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson und Hilfskräfte – Trinken anbieten kann delegiert werden), <strong>Wann</strong> (zu jeder Mahlzeit und dazwischen), <strong>Was</strong> (Wunschgetränke in kleinen Mengen – grosse Mengen werden bei Appetitlosigkeit abgelehnt), <strong>Wie oft</strong> (stündlich Trinkangebote, 3× täglich Mahlzeitenunterstützung – nur zu Mahlzeiten reicht bei 650 ml/24h nicht aus), <strong>Womit</strong> (Trinkprotokoll – macht die Bilanz transparent und evaluierbar), <strong>Wie</strong> (einladend, ohne Druck – erhöht die Wahrscheinlichkeit, dass sie tatsächlich trinkt). Ziel der Maßnahme: Flüssigkeitsbilanz verbessern und Dehydration ausgleichen."
     },
     {
       cluster: "psycho-sicherheit",
@@ -1288,12 +1329,12 @@ Im Gespräch erzählt sie, dass ihre Tochter in München lebt und nur selten zu 
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "1× täglich, immer zur gleichen Zeit", optionen: ["1× täglich, immer zur gleichen Zeit", "nur wenn die Patientin weint", "2× pro Woche"] },
         { text: " " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im Patientenzimmer in ruhiger Atmosphäre", optionen: ["im Patientenzimmer in ruhiger Atmosphäre", "auf dem Stationsflur", "im Untersuchungsraum"] },
-        { text: " durch, um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "Vertrauen aufzubauen und der Patientin das Gefühl zu geben, mit ihren Sorgen ernst genommen zu werden", optionen: ["Vertrauen aufzubauen und der Patientin das Gefühl zu geben, mit ihren Sorgen ernst genommen zu werden", "die Entlassung zu beschleunigen", "die Dokumentation zu vervollständigen"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "im Patientenzimmer, in ruhiger Atmosphäre ohne Zeitdruck", optionen: ["im Patientenzimmer, in ruhiger Atmosphäre ohne Zeitdruck", "auf dem Stationsflur zwischen Tür und Angel", "im Untersuchungsraum mit medizinischem Gerät"] },
+        { text: " durch, " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "zugewandt und aktiv zuhörend", optionen: ["zugewandt und aktiv zuhörend", "beiläufig, während anderer Tätigkeiten", "mit vorgefertigten Standardantworten"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – Kontinuität ist für den Beziehungsaufbau entscheidend), <strong>Wann</strong> (täglich im Frühdienst – Routine gibt Sicherheit, 'nur bei Bedarf' waere zu passiv bei einer Patientin, die sich nicht meldet), <strong>Was</strong> (strukturiertes Gespräch – gibt dem Kontakt einen Rahmen und ist mehr als Small Talk), <strong>Wie oft</strong> (1× täglich, immer zur gleichen Zeit – Regelmäßigkeit und Kontinuität sind essentiell für Vertrauensaufbau), <strong>Wo</strong> (ruhige Atmosphäre – Voraussetzung für ein vertrauensvolles Gespräch), <strong>Warum</strong> (Vertrauen und Ernstnehmen – adressiert direkt die Aussage 'Will niemandem zur Last fallen')."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – Kontinuität ist für den Beziehungsaufbau entscheidend), <strong>Wann</strong> (täglich im Frühdienst – Routine gibt Sicherheit, 'nur bei Bedarf' waere zu passiv bei einer Patientin, die sich nicht meldet), <strong>Was</strong> (strukturiertes Gespräch – gibt dem Kontakt einen Rahmen und ist mehr als Small Talk), <strong>Wie oft</strong> (1× täglich, immer zur gleichen Zeit – Regelmäßigkeit und Kontinuität sind essentiell für Vertrauensaufbau), <strong>Womit</strong> (ruhige Atmosphäre ohne Zeitdruck – Voraussetzung für ein vertrauensvolles Gespräch), <strong>Wie</strong> (zugewandt und aktiv zuhörend – so entsteht Vertrauen und das Gefühl, ernst genommen zu werden). Ziel der Maßnahme: der Aussage 'Will niemandem zur Last fallen' aktiv begegnen."
     }
   ],
 
@@ -1488,13 +1529,13 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
       clusterName: "Körperpflege / Selbstversorgung",
       prioritaet: "Potenzielles Problem",
       bausteine: [
-        { id: "b3a", text: "Selbstversorgungsdefizit: Körperpflege und Kleiden", type: "P" },
+        { id: "b3a", text: "Risiko für ein Selbstversorgungsdefizit bei Körperpflege und Kleidung", type: "P" },
         { id: "b3b", text: "Antriebsverlust und psychomotorische Hemmung bei schwerer Depression", type: "E" },
-        { id: "b3c", text: "Trägt seit 2 Tagen dieselbe Kleidung, ungepflegt, nicht gewaschen, Bartstoppeln", type: "S" },
+        { id: "b3c", text: "Hauseigene Risikoeinschätzung Selbstversorgung, Tag 2: 3 von 4 Risikofaktoren erfüllt (ausgeprägte Antriebslosigkeit, kein eigenständiger Kleiderwechsel seit 2 Tagen, keine Eigeninitiative bei der Körperpflege) = erhöhtes Risiko", type: "S" },
         { id: "b3e", text: "Motorische Hygienefähigkeit grundsätzlich erhalten; Ehefrau besucht täglich und kann motivieren; nimmt Aufforderungen wahr", type: "R" },
         { id: "b3d", text: "Hat zwei Kinder (16 und 19 Jahre)", type: "X" },
       ],
-      explanation: "Das Selbstversorgungsdefizit bei der Körperpflege ist das <strong>Problem</strong> (P). Die <strong>Ursache</strong> (E) ist der Antriebsverlust – Herr Kowalski kann sich nicht aufraffen, nicht dass er es nicht weiß. Die <strong>Symptome</strong> (S) sind sichtbar: gleiche Kleidung, keine Körperpflege. Die <strong>Ressourcen</strong> (R) sind die erhaltene körperliche Fähigkeit zur Pflege und die unterstützende Ehefrau. Die Familienkonstellation der Kinder ist biografischer Kontext, nicht Teil der Pflegediagnose."
+      explanation: "Ein Risiko für ein Selbstversorgungsdefizit bei der Körperpflege ist das <strong>Problem</strong> (P). Die <strong>Ursache</strong> (E) ist der Antriebsverlust – Herr Kowalski kann sich nicht aufraffen, nicht dass er es nicht weiß. Bei potenziellen Problemen gibt es keine Symptome im eigentlichen Sinn, sondern eine <strong>Risikoeinschätzung</strong> (S) mit Datum und Einstufung – hier: 3 von 4 Risikofaktoren erfüllt, erhöhtes Risiko. Die <strong>Ressourcen</strong> (R) sind die erhaltene körperliche Fähigkeit zur Pflege und die unterstützende Ehefrau. Die Familienkonstellation der Kinder ist biografischer Kontext, nicht Teil der Pflegediagnose."
     }
   ],
 
@@ -1552,7 +1593,7 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
     {
       cluster: "sich-waschen",
       clusterName: "Körperpflege / Selbstversorgung",
-      diagnose: "Selbstversorgungsdefizit: Körperpflege und Kleiden",
+      diagnose: "Risiko für ein Selbstversorgungsdefizit bei Körperpflege und Kleidung",
       optionen: [
         {
           id: "sz3a",
@@ -1591,12 +1632,12 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "nach Bedarf, mind. 4-stündlich evaluieren", optionen: ["nach Bedarf, mind. 4-stündlich evaluieren", "einmal täglich", "nur auf Anfrage"] },
         { text: " " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im Patientenzimmer oder einem ruhigen Gesprächsraum", optionen: ["im Patientenzimmer oder einem ruhigen Gesprächsraum", "auf dem Stationsflur", "im Gruppenraum mit anderen Patienten"] },
-        { text: " durch, um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "eine tragfähige Beziehung aufzubauen und die Sicherheit des Patienten einzuschätzen", optionen: ["eine tragfähige Beziehung aufzubauen und die Sicherheit des Patienten einzuschätzen", "die Entlassung vorzubereiten", "die Medikamentenwirkung zu prüfen"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "an einem ruhigen, ungestörten Ort (Zimmer oder Gesprächsraum)", optionen: ["an einem ruhigen, ungestörten Ort (Zimmer oder Gesprächsraum)", "auf dem Stationsflur", "im Gruppenraum mit anderen Patienten"] },
+        { text: " durch, " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "einfühlsam, direkt fragend und ohne Zeitdruck", optionen: ["einfühlsam, direkt fragend und ohne Zeitdruck", "beiläufig zwischen anderen Aufgaben", "mit geschlossenen Ja/Nein-Fragen im Vorbeigehen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – Beziehungskontinuität ist in der Psychiatrie zentral), <strong>Wann</strong> (täglich im Frühdienst – regelmäßiger Kontakt gibt Struktur und ermöglicht tägliche Einschätzung), <strong>Was</strong> (strukturiertes Kontaktgespräch mit Screening – nicht zu lang, aber gezielt und dokumentierbar), <strong>Wie oft</strong> (mind. 4-stündlich evaluieren – bei Suizidalität ist engmaschige Überwachung essentiell), <strong>Wo</strong> (ruhiger Raum – Voraussetzung für ein offenes Gespräch), <strong>Warum</strong> (Beziehungsaufbau und Sicherheit – die beiden Kernaufgaben bei Suizidalität)."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – Beziehungskontinuität ist in der Psychiatrie zentral), <strong>Wann</strong> (täglich im Frühdienst – regelmäßiger Kontakt gibt Struktur und ermöglicht tägliche Einschätzung), <strong>Was</strong> (strukturiertes Kontaktgespräch mit Screening – nicht zu lang, aber gezielt und dokumentierbar), <strong>Wie oft</strong> (mind. 4-stündlich evaluieren – bei Suizidalität ist engmaschige Überwachung essentiell), <strong>Womit</strong> (ruhiger, ungestörter Ort – Voraussetzung für ein offenes Gespräch), <strong>Wie</strong> (einfühlsam und direkt fragend, ohne Zeitdruck – nur direktes Ansprechen erlaubt eine verlässliche Sicherheitseinschätzung). Ziel der Maßnahme: eine tragfähige Beziehung aufbauen und die Sicherheit des Patienten einschätzen."
     },
     {
       cluster: "essen-trinken",
@@ -1611,13 +1652,13 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
         { luecke: true, id: "w3", wFrage: "Was?", correct: "Wunschkost in kleinen Portionen und Zwischenmahlzeiten aktiv an", optionen: ["Wunschkost in kleinen Portionen und Zwischenmahlzeiten aktiv an", "ausschließlich Standardkost an", "Trinknahrung per Magensonde an"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "1× täglich oder nach Anordnung", optionen: ["1× täglich oder nach Anordnung", "nur bei sichtbarer Durchnässung", "2× wöchentlich"] },
-        { text: " und dokumentiert die Nahrungsaufnahme im " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "Ernährungsprotokoll", optionen: ["Ernährungsprotokoll", "Kurvenblatt der Ärztin", "Übergabebuch"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "den Gewichtsverlust zu stoppen und die Nahrungsaufnahme schrittweise zu verbessern", optionen: ["den Gewichtsverlust zu stoppen und die Nahrungsaufnahme schrittweise zu verbessern", "die Medikamentengabe zu ermöglichen", "den Patienten zum Essen zu zwingen"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Ernährungsprotokoll zur Verlaufskontrolle", optionen: ["mit dem Ernährungsprotokoll zur Verlaufskontrolle", "mit einer Magensonde", "ganz ohne Dokumentation"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "geduldig, ohne Druck und mit Anerkennung jedes kleinen Erfolgs", optionen: ["geduldig, ohne Druck und mit Anerkennung jedes kleinen Erfolgs", "bestimmend, bis der Teller leer ist", "kommentarlos hinstellen und wieder abholen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson – aktives Anbieten, nicht nur Tablett hinstellen), <strong>Wann</strong> (zu jeder Mahlzeit und zwischendurch – häufige kleine Angebote senken die Hürde), <strong>Was</strong> (Wunschkost in kleinen Portionen – Druck vermeiden, Wahlmöglichkeit geben), <strong>Wie oft</strong> (1× täglich oder nach ärztlicher Anordnung – regelmäßige Gewichtskontrollen überwachen den Erfolg), <strong>Wo dokumentiert</strong> (Ernährungsprotokoll – macht Verlauf sichtbar), <strong>Warum</strong> (Gewichtsverlust stoppen – schrittweise, nicht sofort Normalernährung erzwingen)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson – aktives Anbieten, nicht nur Tablett hinstellen), <strong>Wann</strong> (zu jeder Mahlzeit und zwischendurch – häufige kleine Angebote senken die Hürde), <strong>Was</strong> (Wunschkost in kleinen Portionen – Druck vermeiden, Wahlmöglichkeit geben), <strong>Wie oft</strong> (1× täglich oder nach ärztlicher Anordnung – regelmäßige Gewichtskontrollen überwachen den Erfolg), <strong>Womit</strong> (Ernährungsprotokoll – macht Verlauf sichtbar), <strong>Wie</strong> (geduldig, ohne Druck – erzwungenes Essen wäre bei Antriebslosigkeit kontraproduktiv). Ziel der Maßnahme: Gewichtsverlust stoppen und Nahrungsaufnahme schrittweise verbessern."
     },
     {
       cluster: "sich-waschen",
@@ -1633,12 +1674,12 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "1× täglich im Frühdienst", optionen: ["1× täglich im Frühdienst", "nur bei Beschwerden", "2× pro Woche"] },
         { text: " " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im eigenen Bad des Patientenzimmers", optionen: ["im eigenen Bad des Patientenzimmers", "im Gemeinschaftsbad auf dem Flur", "am Bett"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "den Antrieb schrittweise zu fördern und das Selbstwertgefühl zu stärken", optionen: ["den Antrieb schrittweise zu fördern und das Selbstwertgefühl zu stärken", "Hygienevorschriften der Station einzuhalten", "die Visite vorzubereiten"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "im eigenen Bad des Patientenzimmers", optionen: ["im eigenen Bad des Patientenzimmers", "im Gemeinschaftsbad auf dem Flur", "am Bett"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "motivierend, in kleinen Schritten und mit Anerkennung", optionen: ["motivierend, in kleinen Schritten und mit Anerkennung", "mit vollständiger Übernahme, ohne den Patienten selbst tun zu lassen", "auffordernd und ungeduldig, wenn es zu lange dauert"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – Vertrautheit senkt die Hemmschwelle), <strong>Wann</strong> (jeden zweiten Morgen – realistischer Rhythmus bei Antriebsverlust, feste Routine gibt Struktur), <strong>Was</strong> (Grundkörperpflege am Waschbecken – niedrigschwellig, keine Überforderung), <strong>Wie oft</strong> (1× täglich im Frühdienst – Regelmäßigkeit hilft bei Antriebsstörungen), <strong>Wo</strong> (eigenes Bad – Intimsphäre gewahrt), <strong>Warum</strong> (Antrieb fördern und Selbstwert stärken – Körperpflege ist ein Aktivierungsinstrument in der psychiatrischen Pflege)."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – Vertrautheit senkt die Hemmschwelle), <strong>Wann</strong> (jeden zweiten Morgen – realistischer Rhythmus bei Antriebsverlust, feste Routine gibt Struktur), <strong>Was</strong> (Grundkörperpflege am Waschbecken – niedrigschwellig, keine Überforderung), <strong>Wie oft</strong> (1× täglich im Frühdienst – Regelmäßigkeit hilft bei Antriebsstörungen), <strong>Womit</strong> (eigenes Bad – Intimsphäre gewahrt), <strong>Wie</strong> (motivierend, in kleinen Schritten, mit Anerkennung – Körperpflege ist ein Aktivierungsinstrument, keine Übernahme). Ziel der Maßnahme: Antrieb schrittweise fördern und Selbstwertgefühl stärken."
     }
   ],
 
@@ -1833,13 +1874,13 @@ Die Mutter ist alleinerziehend (Verkäuferin, Teilzeit) und übernachtet auf Sta
       clusterName: "Rückzug / Tagesstruktur",
       prioritaet: "Potenzielles Problem",
       bausteine: [
-        { id: "b3a", text: "Beeinträchtigte Tagesgestaltung und sozialer Rückzug", type: "P" },
+        { id: "b3a", text: "Risiko für sozialen Rückzug und beeinträchtigte Tagesgestaltung", type: "P" },
         { id: "b3b", text: "Emotionale Belastung durch Diagnose, Krankenhausumgebung, Trennung vom gewohnten Alltag und Peers", type: "E" },
-        { id: "b3c", text: "Liegt viel im Bett, Bücher und Spiele unberührt, still und zurückgezogen, kein Kontakt zu Mitpatienten", type: "S" },
+        { id: "b3c", text: "Hauseigene Risikoeinschätzung Tagesstruktur, Tag 2: 3 von 4 Risikofaktoren erfüllt (liegt viel im Bett, Bücher/Spiele unberührt, kein Kontakt zu Mitpatienten) = erhöhtes Risiko", type: "S" },
         { id: "b3e", text: "Ist sonst aufgeweckt und aktiv (Fünftklässlerin), hatte Schulunterricht, mag Lesen (mitgebrachte Bücher), Klassenlehrerin zeigt Interesse an Rückkehr", type: "R" },
         { id: "b3d", text: "Mutter übernachtet auf Station", type: "X" },
       ],
-      explanation: "Der Rückzug und die fehlende Tagesgestaltung sind das <strong>Problem</strong> (P). Für eine 11-Jährige ist Aktivität, Spielen und Schulbesuch normalerweise zentral – der Rückzug zeigt die Schwere der Belastung. Die <strong>Ursachen</strong> (E) liegen in der emotionalen Überforderung und dem Verlust der gewohnten Struktur. Die <strong>Symptome</strong> (S) sind sichtbar: liegt im Bett, keine Beschäftigung, kein sozialer Kontakt. Dass die Mutter übernachtet, ist eine Ressource, gehört aber nicht zur Diagnose."
+      explanation: "Ein Risiko für sozialen Rückzug und beeinträchtigte Tagesgestaltung ist das <strong>Problem</strong> (P). Für eine 11-Jährige ist Aktivität, Spielen und Schulbesuch normalerweise zentral – erste Anzeichen von Rückzug zeigen die Schwere der Belastung. Die <strong>Ursachen</strong> (E) liegen in der emotionalen Überforderung und dem Verlust der gewohnten Struktur. Bei potenziellen Problemen gibt es keine Symptome im eigentlichen Sinn, sondern eine <strong>Risikoeinschätzung</strong> (S) mit Datum und Einstufung – hier: 3 von 4 Risikofaktoren erfüllt. Dass die Mutter übernachtet, ist eine Ressource, gehört aber nicht zur Diagnose."
     }
   ],
 
@@ -1897,7 +1938,7 @@ Die Mutter ist alleinerziehend (Verkäuferin, Teilzeit) und übernachtet auf Sta
     {
       cluster: "raum-zeit",
       clusterName: "Rückzug / Tagesstruktur",
-      diagnose: "Beeinträchtigte Tagesgestaltung und sozialer Rückzug",
+      diagnose: "Risiko für sozialen Rückzug und beeinträchtigte Tagesgestaltung",
       optionen: [
         {
           id: "sz3a",
@@ -1935,13 +1976,13 @@ Die Mutter ist alleinerziehend (Verkäuferin, Teilzeit) und übernachtet auf Sta
         { luecke: true, id: "w3", wFrage: "Was?", correct: "kindgerechte Diabetesschulung (15-20 Min., spielerisch mit Bildern und Materialien zum Anfassen) durch", optionen: ["kindgerechte Diabetesschulung (15-20 Min., spielerisch mit Bildern und Materialien zum Anfassen) durch", "ausführliche Frontalschulung (60 Min.) mit Fachliteratur durch", "Gespräch über die Notwendigkeit der Therapietreue durch"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich in kurzen Einheiten (insgesamt 15-20 Min. pro Tag)", optionen: ["täglich in kurzen Einheiten (insgesamt 15-20 Min. pro Tag)", "nur zweimal pro Woche in längeren Sitzungen", "einmal vor der Entlassung intensiv"] },
-        { text: " an verschiedenen Orten wie " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "Spielzimmer oder am Bett – je nach Wunsch des Kindes", optionen: ["Spielzimmer oder am Bett – je nach Wunsch des Kindes", "im Arztzimmer", "im Schulungsraum für Erwachsene"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "Amiras Angst durch Wissen und Vertrautheit zu reduzieren und ein altersgerechtes Krankheitsverständnis aufzubauen", optionen: ["Amiras Angst durch Wissen und Vertrautheit zu reduzieren und ein altersgerechtes Krankheitsverständnis aufzubauen", "die Entlassung zu ermöglichen", "die Therapietreue sicherzustellen"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit Bildern, Anschauungsmaterial zum Anfassen und im Spielzimmer oder am Bett (je nach Wunsch)", optionen: ["mit Bildern, Anschauungsmaterial zum Anfassen und im Spielzimmer oder am Bett (je nach Wunsch)", "mit Fachliteratur für Erwachsene im Arztzimmer", "ganz ohne Material, nur mündlich"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "spielerisch, mit viel Lob und ohne Zeitdruck", optionen: ["spielerisch, mit viel Lob und ohne Zeitdruck", "ernst und mahnend, mit Betonung der Therapietreue", "knapp und sachlich, wie bei Erwachsenen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft mit Diabetesberaterin – Vertrauensperson plus Fachexpertise, nicht die Mutter allein, die selbst überfordert ist), <strong>Wann</strong> (täglich, nicht an BZ-Messung gekoppelt – die Schulung soll angstfrei stattfinden, nicht mit unangenehmen Prozeduren verbunden werden), <strong>Was</strong> (kindgerechte Schulung, spielerisch – eine 11-Jährige lernt nicht durch Frontalsitzungen, sondern durch Anfassen, Ausprobieren, Bilder), <strong>Wie oft</strong> (täglich in kurzen Einheiten – Schulung in Häppchen ist für Kinder wirksamer als lange Sitzungen), <strong>Wo</strong> (Spielzimmer oder Bett nach Wunsch – Autonomie wahren), <strong>Warum</strong> (Angstreduktion durch Wissen – Kinder haben weniger Angst vor dem, was sie verstehen)."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft mit Diabetesberaterin – Vertrauensperson plus Fachexpertise, nicht die Mutter allein, die selbst überfordert ist), <strong>Wann</strong> (täglich, nicht an BZ-Messung gekoppelt – die Schulung soll angstfrei stattfinden, nicht mit unangenehmen Prozeduren verbunden werden), <strong>Was</strong> (kindgerechte Schulung, spielerisch – eine 11-Jährige lernt nicht durch Frontalsitzungen, sondern durch Anfassen, Ausprobieren, Bilder), <strong>Wie oft</strong> (täglich in kurzen Einheiten – Schulung in Häppchen ist für Kinder wirksamer als lange Sitzungen), <strong>Womit</strong> (Bilder und Anfassmaterial, Ort nach Wunsch – Autonomie wahren, kindgerechtes Lernen), <strong>Wie</strong> (spielerisch, mit Lob, ohne Zeitdruck – Kinder lernen am besten ohne Druck). Ziel der Maßnahme: Amiras Angst durch Wissen und Vertrautheit reduzieren und ein altersgerechtes Krankheitsverständnis aufbauen."
     },
     {
       cluster: "essen-trinken",
@@ -1956,13 +1997,13 @@ Die Mutter ist alleinerziehend (Verkäuferin, Teilzeit) und übernachtet auf Sta
         { luecke: true, id: "w3", wFrage: "Was?", correct: "Wunschkost mit kindgerechter Erklärung ('Das darfst du alles essen, wir rechnen zusammen die Kohlenhydrate')", optionen: ["Wunschkost mit kindgerechter Erklärung ('Das darfst du alles essen, wir rechnen zusammen die Kohlenhydrate')", "streng kohlenhydratreduzierte Diätkost", "Standardkost ohne Kommentar"] },
         { text: " an und dokumentiert dies " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "zu jeder Mahlzeit und Zwischenmahlzeit (mindestens 5× täglich)", optionen: ["zu jeder Mahlzeit und Zwischenmahlzeit (mindestens 5× täglich)", "nur beim Mittagessen und einmal abends", "einmal täglich vor der Visite"] },
-        { text: " im " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "Ernährungsprotokoll (inkl. KE-Schätzung)", optionen: ["Ernährungsprotokoll (inkl. KE-Schätzung)", "Pflegebericht (nur Freitext)", "Arztbrief"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "die Fehlannahme 'ich darf nichts mehr' zu korrigieren und die Nahrungsaufnahme schrittweise zu verbessern", optionen: ["die Fehlannahme 'ich darf nichts mehr' zu korrigieren und die Nahrungsaufnahme schrittweise zu verbessern", "die BZ-Werte sofort zu normalisieren", "die Mutter von der Verantwortung zu entlasten"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Ernährungsprotokoll (inkl. KE-Schätzung)", optionen: ["mit dem Ernährungsprotokoll (inkl. KE-Schätzung)", "mit dem Arztbrief", "ganz ohne Dokumentation"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "positiv und ermutigend, mit der Botschaft 'du darfst'", optionen: ["positiv und ermutigend, mit der Botschaft 'du darfst'", "mahnend, mit Verweis auf die Diabetes-Diagnose", "kommentarlos hinstellen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson mit Diätassistentin und Diabetesberaterin – interprofessionell, nicht die Mutter, die selbst noch lernt), <strong>Wann</strong> (zu jeder Mahlzeit und Zwischenmahlzeit – häufige kleine Gelegenheiten statt einer großen Schulung), <strong>Was</strong> (Wunschkost mit Erklärung 'du darfst' – aktiv die Fehlannahme korrigieren, Essen positiv besetzen), <strong>Wie oft</strong> (5× täglich mindestens – die Häufigkeit unterstreicht die Botschaft 'du darfst'), <strong>Wo dokumentiert</strong> (Ernährungsprotokoll mit KE – Grundlage für die Insulindosierung und Verlaufskontrolle), <strong>Warum</strong> (Fehlannahme korrigieren – das ist der Schlüssel: Amira isst nicht, weil sie denkt, sie darf nicht)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson mit Diätassistentin und Diabetesberaterin – interprofessionell, nicht die Mutter, die selbst noch lernt), <strong>Wann</strong> (zu jeder Mahlzeit und Zwischenmahlzeit – häufige kleine Gelegenheiten statt einer großen Schulung), <strong>Was</strong> (Wunschkost mit Erklärung 'du darfst' – aktiv die Fehlannahme korrigieren, Essen positiv besetzen), <strong>Wie oft</strong> (5× täglich mindestens – die Häufigkeit unterstreicht die Botschaft 'du darfst'), <strong>Womit</strong> (Ernährungsprotokoll mit KE – Grundlage für die Insulindosierung und Verlaufskontrolle), <strong>Wie</strong> (positiv und ermutigend – das nimmt der Situation die Bedrohlichkeit). Ziel der Maßnahme: die Fehlannahme 'ich darf nichts mehr' korrigieren und die Nahrungsaufnahme schrittweise verbessern."
     },
     {
       cluster: "raum-zeit",
@@ -1977,13 +2018,13 @@ Die Mutter ist alleinerziehend (Verkäuferin, Teilzeit) und übernachtet auf Sta
         { luecke: true, id: "w3", wFrage: "Was?", correct: "einer altersgerechten Aktivität nach Wahl (Spielzimmer, Malen, Brettspiel, Klinikschule)", optionen: ["einer altersgerechten Aktivität nach Wahl (Spielzimmer, Malen, Brettspiel, Klinikschule)", "einem strukturierten Sportprogramm", "Fernsehen im Aufenthaltsraum"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich mindestens 1 Aktivität, idealerweise 2 kurze Einheiten", optionen: ["täglich mindestens 1 Aktivität, idealerweise 2 kurze Einheiten", "nur dreimal pro Woche", "nur wenn Amira es selbst möchte"] },
-        { text: " im " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "Spielzimmer oder Aufenthaltsraum (wo andere Kinder sind)", optionen: ["Spielzimmer oder Aufenthaltsraum (wo andere Kinder sind)", "im Patientenzimmer allein", "im Garten (unbeaufsichtigt)"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "den Rückzug zu durchbrechen, Tagesstruktur zu schaffen und Kontakt zu Gleichaltrigen zu ermöglichen", optionen: ["den Rückzug zu durchbrechen, Tagesstruktur zu schaffen und Kontakt zu Gleichaltrigen zu ermöglichen", "die Langeweile zu reduzieren", "die Station zu entlasten"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "im Spielzimmer oder Aufenthaltsraum (wo andere Kinder sind)", optionen: ["im Spielzimmer oder Aufenthaltsraum (wo andere Kinder sind)", "im Patientenzimmer allein", "im Garten (unbeaufsichtigt)"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "spielerisch und ohne Zwang, mit viel Ermutigung", optionen: ["spielerisch und ohne Zwang, mit viel Ermutigung", "verpflichtend nach festem Programm", "beiläufig, ohne Begleitung"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft, ggf. Erzieherin/Klinikclown – niedrigschwellige Motivation durch vertraute Person), <strong>Wann</strong> (nach dem Mittagessen – Kinder haben dann am meisten Energie; 7 Uhr morgens wäre kontraproduktiv), <strong>Was</strong> (altersgerechte Aktivität nach Wahl – Autonomie wahren, kein Zwang; TV ist keine aktivierende Maßnahme), <strong>Wie oft</strong> (täglich 1–2 kurze Einheiten – regelmäßigkeit durchbricht den Rückzug; Häufigkeit signalisiert: 'Du wirst nicht vergessen'), <strong>Wo</strong> (Spielzimmer/Aufenthaltsraum mit anderen Kindern – Peer-Kontakt ist das eigentliche Ziel), <strong>Warum</strong> (Rückzug durchbrechen und Normalität herstellen – für eine 11-Jährige sind Spielen und Peer-Kontakt essenziell)."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft, ggf. Erzieherin/Klinikclown – niedrigschwellige Motivation durch vertraute Person), <strong>Wann</strong> (nach dem Mittagessen – Kinder haben dann am meisten Energie; 7 Uhr morgens wäre kontraproduktiv), <strong>Was</strong> (altersgerechte Aktivität nach Wahl – Autonomie wahren, kein Zwang; TV ist keine aktivierende Maßnahme), <strong>Wie oft</strong> (täglich 1–2 kurze Einheiten – regelmäßigkeit durchbricht den Rückzug; Häufigkeit signalisiert: 'Du wirst nicht vergessen'), <strong>Womit</strong> (Spielzimmer/Aufenthaltsraum mit anderen Kindern – Peer-Kontakt ist das eigentliche Ziel), <strong>Wie</strong> (spielerisch, ohne Zwang, mit Ermutigung – Druck würde den Rückzug eher verstärken). Ziel der Maßnahme: den Rückzug durchbrechen, Tagesstruktur schaffen und Kontakt zu Gleichaltrigen ermöglichen."
     }
   ],
 
@@ -2279,12 +2320,12 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "bei jedem Auftreten nächtlicher Unruhe, mind. 1× pro Nacht", optionen: ["bei jedem Auftreten nächtlicher Unruhe, mind. 1× pro Nacht", "nur beim ersten Aufstehen", "einmal pro Woche"] },
         { text: " " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "dort, wo der Bewohner sich gerade befindet (Flur, Aufenthaltsbereich) – nicht zurück ins Zimmer zwingen", optionen: ["dort, wo der Bewohner sich gerade befindet (Flur, Aufenthaltsbereich) – nicht zurück ins Zimmer zwingen", "im Pflegezimmer nach Zurückführung", "im Zimmer bei geschlossener Tür"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "seine emotionale Realität zu respektieren, Agitation zu reduzieren und eine sichere Begleitung ohne Freiheitseinschränkung zu gewährleisten", optionen: ["seine emotionale Realität zu respektieren, Agitation zu reduzieren und eine sichere Begleitung ohne Freiheitseinschränkung zu gewährleisten", "ihn schnell wieder ins Bett zu bringen", "das Nachtprotokoll zu vervollständigen"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "am jeweiligen Aufenthaltsort des Bewohners (Flur, Aufenthaltsbereich) – nicht durch Zurückführung ins Zimmer", optionen: ["am jeweiligen Aufenthaltsort des Bewohners (Flur, Aufenthaltsbereich) – nicht durch Zurückführung ins Zimmer", "durch Zurückführung ins Pflegezimmer", "durch Schließen der Zimmertür"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "einfühlsam, im ruhigen Tonfall und ohne zu korrigieren", optionen: ["einfühlsam, im ruhigen Tonfall und ohne zu korrigieren", "sachlich-korrigierend, mit Hinweis auf die tatsächliche Uhrzeit", "bestimmend, um die Situation schnell zu beenden"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft/Nachtwache mit Biographie-Info – Validation funktioniert nur, wenn die Pflegekraft die Lebensgeschichte kennt), <strong>Wann</strong> (sofort, ohne Korrektur – Korrektur verstärkt die Agitation bei Demenz, Validation deeskaliert), <strong>Was</strong> (Validation nach Feil: Gefühl aufgreifen statt Realität korrigieren – 'Sie haben viel zu tun' bestätigt sein Erleben, Biographie nutzen öffnet den Zugang), <strong>Wie oft</strong> (bei jedem Auftreten – regelmäßige Validation verhindert, dass die Agitation eskaliert), <strong>Wo</strong> (dort wo er ist – Zurückführung erzeugt Widerstand und ist potenziell freiheitsentziehend), <strong>Warum</strong> (Emotionale Realität respektieren – der Bewohner lebt in seiner Erinnerungswelt, die ist für ihn real. Validation reduziert Agitation nachweislich besser als Korrektur)."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft/Nachtwache mit Biographie-Info – Validation funktioniert nur, wenn die Pflegekraft die Lebensgeschichte kennt), <strong>Wann</strong> (sofort, ohne Korrektur – Korrektur verstärkt die Agitation bei Demenz, Validation deeskaliert), <strong>Was</strong> (Validation nach Feil: Gefühl aufgreifen statt Realität korrigieren – 'Sie haben viel zu tun' bestätigt sein Erleben, Biographie nutzen öffnet den Zugang), <strong>Wie oft</strong> (bei jedem Auftreten – regelmäßige Validation verhindert, dass die Agitation eskaliert), <strong>Womit</strong> (am jeweiligen Aufenthaltsort – Zurückführung erzeugt Widerstand und ist potenziell freiheitsentziehend), <strong>Wie</strong> (einfühlsam, ruhig, ohne Korrektur – so wird Agitation nachweislich besser reduziert als durch Realitätsorientierung). Ziel der Maßnahme: seine emotionale Realität respektieren und eine sichere Begleitung ohne Freiheitseinschränkung gewährleisten."
     },
     {
       cluster: "essen-trinken",
@@ -2299,13 +2340,13 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
         { luecke: true, id: "w3", wFrage: "Was?", correct: "Eating by Doing (Hand führen, Handlungsimpulse geben, gemeinsam beginnen), Fingerfood anbieten, vertraute Gerichte (italienische Küche)", optionen: ["Eating by Doing (Hand führen, Handlungsimpulse geben, gemeinsam beginnen), Fingerfood anbieten, vertraute Gerichte (italienische Küche)", "vollständiges Anreichen (Mund zuführen) aller Mahlzeiten", "Essen pürieren und per Spritze eingeben"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "3× täglich zu den Mahlzeiten + Trinkangebote alle 1–2 Stunden", optionen: ["3× täglich zu den Mahlzeiten + Trinkangebote alle 1–2 Stunden", "nur zum Mittagessen", "einmal täglich"] },
-        { text: " und dokumentiert im " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "Ernährungs- und Trinkprotokoll", optionen: ["Ernährungs- und Trinkprotokoll", "nur im Pflegebericht", "Übergabebuch"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "die vorhandenen Fähigkeiten zu nutzen, die Selbstständigkeit beim Essen zu erhalten und die Flüssigkeitszufuhr zu sichern", optionen: ["die vorhandenen Fähigkeiten zu nutzen, die Selbstständigkeit beim Essen zu erhalten und die Flüssigkeitszufuhr zu sichern", "Zeit bei der Pflege zu sparen", "die Verantwortung an die Küche abzugeben"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Ernährungs- und Trinkprotokoll zur Dokumentation", optionen: ["mit dem Ernährungs- und Trinkprotokoll zur Dokumentation", "nur mit dem Pflegebericht", "ganz ohne Dokumentation"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "geduldig, mit Zeit zum eigenständigen Greifen", optionen: ["geduldig, mit Zeit zum eigenständigen Greifen", "zügig, um Zeit zu sparen", "vollständig übernehmend, ohne eigene Handlung zuzulassen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugsperson am Tisch – Vertrautheit und Kontinuität sind bei Demenz essenziell, wechselnde Kräfte verwirren), <strong>Wann</strong> (zu jeder Mahlzeit und zwischendurch – regelmäßige Angebote), <strong>Was</strong> (Eating by Doing – Handführung aktiviert prozedurale Erinnerung, Fingerfood ermöglicht selbstständiges Greifen, italienische Küche nutzt biographische Vertrautheit), <strong>Wie oft</strong> (3× täglich Mahlzeiten + Trinkangebote alle 1–2 Stunden – bei Apraxie braucht es häufige Impulse), <strong>Wo dokumentiert</strong> (Ernährungs- und Trinkprotokoll – Grundlage für Verlaufskontrolle), <strong>Warum</strong> (Fähigkeiten erhalten – kompensatorische Pflege statt übernehmende Pflege ist der Grundsatz)."
+      feedbackDetail: "<strong>Wer</strong> (Bezugsperson am Tisch – Vertrautheit und Kontinuität sind bei Demenz essenziell, wechselnde Kräfte verwirren), <strong>Wann</strong> (zu jeder Mahlzeit und zwischendurch – regelmäßige Angebote), <strong>Was</strong> (Eating by Doing – Handführung aktiviert prozedurale Erinnerung, Fingerfood ermöglicht selbstständiges Greifen, italienische Küche nutzt biographische Vertrautheit), <strong>Wie oft</strong> (3× täglich Mahlzeiten + Trinkangebote alle 1–2 Stunden – bei Apraxie braucht es häufige Impulse), <strong>Womit</strong> (Ernährungs- und Trinkprotokoll – Grundlage für Verlaufskontrolle), <strong>Wie</strong> (geduldig, mit Zeit zum eigenständigen Greifen – kompensatorische statt übernehmende Pflege). Ziel der Maßnahme: vorhandene Fähigkeiten nutzen, Selbstständigkeit beim Essen erhalten und Flüssigkeitszufuhr sichern."
     },
     {
       cluster: "sich-waschen",
@@ -2321,12 +2362,12 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "1× täglich zur Morgenpflege", optionen: ["1× täglich zur Morgenpflege", "nur wenn der Bewohner selbst fragt", "3× wöchentlich"] },
         { text: " " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im eigenen Bad des Bewohners, in vertrauter Umgebung mit seinen persönlichen Pflegeprodukten", optionen: ["im eigenen Bad des Bewohners, in vertrauter Umgebung mit seinen persönlichen Pflegeprodukten", "im Duschbad auf dem Flur", "am Bett mit Waschschüssel"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "das Kontrollerleben zu stärken, die Abwehr zu reduzieren und die Restfähigkeiten bei der Selbstversorgung zu erhalten", optionen: ["das Kontrollerleben zu stärken, die Abwehr zu reduzieren und die Restfähigkeiten bei der Selbstversorgung zu erhalten", "den Dienstablauf einzuhalten", "Hautschäden durch mangelnde Hygiene zu vermeiden"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "im eigenen Bad des Bewohners, mit seinen persönlichen Pflegeprodukten", optionen: ["im eigenen Bad des Bewohners, mit seinen persönlichen Pflegeprodukten", "im Duschbad auf dem Flur", "am Bett mit Waschschüssel"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig, mit viel Zeit und ohne Zeitdruck", optionen: ["ruhig, mit viel Zeit und ohne Zeitdruck", "zügig, damit die Prozedur schnell vorbei ist", "bestimmend, notfalls auch gegen Widerstand"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – bei Abwehrverhalten ist Vertrautheit der wichtigste Deeskalationsfaktor), <strong>Wann</strong> (nach natürlichem Aufwachen – Wecken erzeugt Desorientierung und verstärkt Abwehr), <strong>Was</strong> (Ankündigung, Blickkontakt, Handführung – gibt Kontrolle zurück, Kleidung vorbereiten kompensiert Apraxie), <strong>Wie oft</strong> (1× täglich zur Morgenpflege – tägliche Routine gibt Struktur und reduziert Resistenz), <strong>Wo</strong> (eigenes Bad mit vertrauten Produkten – Vertrautheit reduziert Verunsicherung, persönlicher Duft kann Erinnerungen aktivieren), <strong>Warum</strong> (Kontrollerleben stärken – die Abwehr ist Ausdruck von Kontrollverlust, nicht von Bösartigkeit. Wenn der Bewohner spürt, dass er mitbestimmt, sinkt die Abwehr)."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – bei Abwehrverhalten ist Vertrautheit der wichtigste Deeskalationsfaktor), <strong>Wann</strong> (nach natürlichem Aufwachen – Wecken erzeugt Desorientierung und verstärkt Abwehr), <strong>Was</strong> (Ankündigung, Blickkontakt, Handführung – gibt Kontrolle zurück, Kleidung vorbereiten kompensiert Apraxie), <strong>Wie oft</strong> (1× täglich zur Morgenpflege – tägliche Routine gibt Struktur und reduziert Resistenz), <strong>Womit</strong> (eigenes Bad mit vertrauten Produkten – Vertrautheit reduziert Verunsicherung, persönlicher Duft kann Erinnerungen aktivieren), <strong>Wie</strong> (ruhig, mit viel Zeit, ohne Zeitdruck – Hetze verstärkt Abwehr bei Demenz). Ziel der Maßnahme: Kontrollerleben stärken, Abwehr reduzieren und Restfähigkeiten bei der Selbstversorgung erhalten."
     }
   ],
 
@@ -2562,13 +2603,13 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
         { luecke: true, id: "w3", wFrage: "Was?", correct: "Gewichtskontrolle durch, legt Kompressionsstrümpfe an und erklärt den Zusammenhang zwischen Kompression, Ödemen und Atemnot", optionen: ["Gewichtskontrolle durch, legt Kompressionsstrümpfe an und erklärt den Zusammenhang zwischen Kompression, Ödemen und Atemnot", "Gewichtskontrolle durch und verordnet Diuretika", "Beinmassage durch und misst den Blutdruck"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich, konsistent zur gleichen Zeit", optionen: ["täglich, konsistent zur gleichen Zeit", "nur 3× pro Woche", "nur bei sichtbarer Verschlechterung"] },
-        { text: ". Die Werte werden dokumentiert im " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "Gewichtsprotokoll in der Pflegedokumentation (Grenzwert: bei >1 kg/3 Tage Hausärztin informieren)", optionen: ["Gewichtsprotokoll in der Pflegedokumentation (Grenzwert: bei >1 kg/3 Tage Hausärztin informieren)", "Notizbuch der Patientin", "Übergabebuch im Büro"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "Flüssigkeitseinlagerungen frühzeitig zu erkennen und durch Edukation die Adhärenz bei der Kompressionstherapie zu fördern", optionen: ["Flüssigkeitseinlagerungen frühzeitig zu erkennen und durch Edukation die Adhärenz bei der Kompressionstherapie zu fördern", "die Patientin zum Abnehmen zu motivieren", "die ärztliche Dokumentation zu ergänzen"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Gewichtsprotokoll in der Pflegedokumentation (Grenzwert: bei >1 kg/3 Tage Hausärztin informieren)", optionen: ["mit dem Gewichtsprotokoll in der Pflegedokumentation (Grenzwert: bei >1 kg/3 Tage Hausärztin informieren)", "mit dem Notizbuch der Patientin", "ganz ohne Dokumentation"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig erklärend, mit konkretem Bezug zur Atemnot im Alltag", optionen: ["ruhig erklärend, mit konkretem Bezug zur Atemnot im Alltag", "knapp anweisend, ohne weitere Erklärung", "mit Nachdruck, notfalls auch gegen ihren Willen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson Frühdienst – tägliche standardisierte Kontrolle, nicht die Tochter 2x/Woche), <strong>Wann</strong> (morgens nüchtern – nur so sind die Werte vergleichbar), <strong>Was</strong> (Gewichtskontrolle + Kompression + Edukation – das Anlegen wird mit Erklärung verbunden: 'Die Kompression hilft, damit weniger Wasser in den Beinen bleibt und Sie besser Luft bekommen'), <strong>Wie oft</strong> (täglich, gleiche Zeit – Konsistenz ist der Schlüssel für vergleichbare Messwerte und zur Gewöhnung an das Ritual), <strong>Wo dokumentiert</strong> (Gewichtsprotokoll mit Grenzwert – klare Handlungsanweisung bei Verschlechterung), <strong>Warum</strong> (Frühwarnsystem und Edukation – 'Das bringt doch nichts' zeigt, dass der Zusammenhang erklärt werden muss)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson Frühdienst – tägliche standardisierte Kontrolle, nicht die Tochter 2x/Woche), <strong>Wann</strong> (morgens nüchtern – nur so sind die Werte vergleichbar), <strong>Was</strong> (Gewichtskontrolle + Kompression + Edukation – das Anlegen wird mit Erklärung verbunden: 'Die Kompression hilft, damit weniger Wasser in den Beinen bleibt und Sie besser Luft bekommen'), <strong>Wie oft</strong> (täglich, gleiche Zeit – Konsistenz ist der Schlüssel für vergleichbare Messwerte und zur Gewöhnung an das Ritual), <strong>Womit</strong> (Gewichtsprotokoll mit Grenzwert – klare Handlungsanweisung bei Verschlechterung), <strong>Wie</strong> (ruhig erklärend, mit Alltagsbezug – 'Das bringt doch nichts' zeigt, dass der Zusammenhang erklärt werden muss). Ziel der Maßnahme: Flüssigkeitseinlagerungen frühzeitig erkennen und die Adhärenz bei der Kompressionstherapie fördern."
     },
     {
       cluster: "essen-trinken", clusterName: "Ernährung / Versorgungsdefizit",
@@ -2582,13 +2623,13 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
         { luecke: true, id: "w3", wFrage: "Was?", correct: "Essen auf Rädern (natriumarme, diabetesgerechte Kost), erstellt eine Einkaufsliste mit der Tochter und prüft beim Hausbesuch den Kühlschrankinhalt", optionen: ["Essen auf Rädern (natriumarme, diabetesgerechte Kost), erstellt eine Einkaufsliste mit der Tochter und prüft beim Hausbesuch den Kühlschrankinhalt", "einen Termin bei der Ernährungsberatung in der Klinik", "einen Vorrat an Fertiggerichten"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich 1 warme Mahlzeit durch Essen auf Rädern, 2× wöchentlich Kühlschrank-Check beim Hausbesuch", optionen: ["täglich 1 warme Mahlzeit durch Essen auf Rädern, 2× wöchentlich Kühlschrank-Check beim Hausbesuch", "nur dreimal pro Woche", "nur einmal monatlich"] },
-        { text: " und dokumentiert im " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "Pflegebericht und Maßnahmenplan (mit Info an Hausärztin)", optionen: ["Pflegebericht und Maßnahmenplan (mit Info an Hausärztin)", "Notizbuch der Patientin", "nur mündlich an die Tochter"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "eine regelmäßige, herzgesunde Ernährung sicherzustellen und die Tochter gezielt zu entlasten", optionen: ["eine regelmäßige, herzgesunde Ernährung sicherzustellen und die Tochter gezielt zu entlasten", "die Kosten für den Pflegedienst zu senken", "die Patientin zum Kochen zu motivieren"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Pflegebericht und Maßnahmenplan (inkl. Info an die Hausärztin)", optionen: ["mit dem Pflegebericht und Maßnahmenplan (inkl. Info an die Hausärztin)", "nur mit dem Notizbuch der Patientin", "nur mündlich, ohne Dokumentation"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "zuverlässig organisiert und in enger Absprache mit der Tochter", optionen: ["zuverlässig organisiert und in enger Absprache mit der Tochter", "spontan, ohne feste Absprachen", "über den Kopf der Tochter hinweg"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson mit Sozialdienst und Tochter – interprofessionelle Koordination in der ambulanten Pflege), <strong>Wann</strong> (erste Woche – die Ernährungssituation ist akut schlecht), <strong>Was</strong> (Essen auf Rädern + Einkaufsliste + Kühlschrankkontrolle – natriumarm wegen Herzinsuffizienz, diabetesgerecht wegen Diabetes), <strong>Wie oft</strong> (täglich Mahlzeit, zweimal pro Woche Check – regelmäßigkeit sichert die Versorgung und ermöglicht Monitoring), <strong>Wo dokumentiert</strong> (Pflegebericht mit Info an Hausärztin), <strong>Warum</strong> (Versorgung sichern und Tochter entlasten – die Tochter kann nicht allein die Versorgung leisten)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson mit Sozialdienst und Tochter – interprofessionelle Koordination in der ambulanten Pflege), <strong>Wann</strong> (erste Woche – die Ernährungssituation ist akut schlecht), <strong>Was</strong> (Essen auf Rädern + Einkaufsliste + Kühlschrankkontrolle – natriumarm wegen Herzinsuffizienz, diabetesgerecht wegen Diabetes), <strong>Wie oft</strong> (täglich Mahlzeit, zweimal pro Woche Check – regelmäßigkeit sichert die Versorgung und ermöglicht Monitoring), <strong>Womit</strong> (Pflegebericht mit Info an Hausärztin), <strong>Wie</strong> (zuverlässig, in enger Absprache mit der Tochter – die Tochter kann nicht allein die Versorgung leisten). Ziel der Maßnahme: eine regelmäßige, herzgesunde Ernährung sicherstellen und die Tochter gezielt entlasten."
     },
     {
       cluster: "sicherheit", clusterName: "Medikamenten-Adhärenz / Alltagssicherheit",
@@ -2602,13 +2643,13 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
         { luecke: true, id: "w3", wFrage: "Was?", correct: "misst den BZ, injiziert Insulin, schult die Patientin schrittweise in der Selbstkontrolle und prüft die Wohnung auf Stolperfallen", optionen: ["misst den BZ, injiziert Insulin, schult die Patientin schrittweise in der Selbstkontrolle und prüft die Wohnung auf Stolperfallen", "misst den BZ und legt die Insulin-Dokumentation auf den Tisch", "ruft die Hausärztin an und überträgt die Insulingabe"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich morgens und abends für BZ-Messung, täglich Wohnungsprüfung beim Morgenbesuch, wöchentliche Schulung", optionen: ["täglich morgens und abends für BZ-Messung, täglich Wohnungsprüfung beim Morgenbesuch, wöchentliche Schulung", "nur dreimal pro Woche", "nur einmal monatlich"] },
-        { text: ". Dokumentiert wird im " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "BZ-Tagebuch (doppelt: Exemplar bei Patientin und im Pflegedienst) und Maßnahmenplan", optionen: ["BZ-Tagebuch (doppelt: Exemplar bei Patientin und im Pflegedienst) und Maßnahmenplan", "nur in der Pflegedienstakte", "nur mündlich bei der Übergabe"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "die BZ-Einstellung zu sichern, die Patientin schrittweise zur Eigenständigkeit zu befähigen und das Sturzrisiko in der Wohnung zu senken", optionen: ["die BZ-Einstellung zu sichern, die Patientin schrittweise zur Eigenständigkeit zu befähigen und das Sturzrisiko in der Wohnung zu senken", "die Verantwortung vom Pflegedienst an die Patientin abzugeben", "die Pflegestufe zu erhalten"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem BZ-Tagebuch (doppelt: Exemplar bei Patientin und im Pflegedienst) und dem Maßnahmenplan", optionen: ["mit dem BZ-Tagebuch (doppelt: Exemplar bei Patientin und im Pflegedienst) und dem Maßnahmenplan", "nur mit der Pflegedienstakte", "ganz ohne schriftliche Dokumentation"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "schrittweise anleitend, mit wachsender Eigenverantwortung der Patientin", optionen: ["schrittweise anleitend, mit wachsender Eigenverantwortung der Patientin", "vollständig übernehmend, ohne die Patientin einzubeziehen", "einmalig erklärend und danach sich selbst überlassen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegedienst morgens + Patientin mit Hilfe abends – geteilte Verantwortung, schrittweise Befähigung), <strong>Wann</strong> (morgens Pflegedienst, abends Erinnerungshilfe – nutzt die vorhandenen Besuchszeiten und baut Selbstständigkeit auf), <strong>Was</strong> (BZ-Messung, Insulin, Schulung, Wohnungscheck – vier Maßnahmen, die zusammen die Sicherheit erhöhen. Die Schulung ist Patientenedukation: nicht alles auf einmal, sondern schrittweise), <strong>Wie oft</strong> (täglich für BZ und Medikamente, wöchentliche Schulung – Häufigkeit sichert die Adhärenz und ermöglicht den Lernprozess), <strong>Wo dokumentiert</strong> (doppeltes BZ-Tagebuch – Patientin sieht ihre Werte, Pflegedienst hat die Übersicht, Hausärztin kann beim nächsten Besuch einsehen), <strong>Warum</strong> (Sicherheit und Befähigung – das Ziel der ambulanten Pflege ist nicht dauerhafte Abhängigkeit, sondern größtmögliche Selbstständigkeit)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegedienst morgens + Patientin mit Hilfe abends – geteilte Verantwortung, schrittweise Befähigung), <strong>Wann</strong> (morgens Pflegedienst, abends Erinnerungshilfe – nutzt die vorhandenen Besuchszeiten und baut Selbstständigkeit auf), <strong>Was</strong> (BZ-Messung, Insulin, Schulung, Wohnungscheck – vier Maßnahmen, die zusammen die Sicherheit erhöhen. Die Schulung ist Patientenedukation: nicht alles auf einmal, sondern schrittweise), <strong>Wie oft</strong> (täglich für BZ und Medikamente, wöchentliche Schulung – Häufigkeit sichert die Adhärenz und ermöglicht den Lernprozess), <strong>Womit</strong> (doppeltes BZ-Tagebuch – Patientin sieht ihre Werte, Pflegedienst hat die Übersicht, Hausärztin kann beim nächsten Besuch einsehen), <strong>Wie</strong> (schrittweise anleitend, mit wachsender Eigenverantwortung – Ziel ist Befähigung, nicht Abhängigkeit). Ziel der Maßnahme: die BZ-Einstellung sichern, Eigenständigkeit fördern und das Sturzrisiko in der Wohnung senken."
     }
   ],
 
@@ -2845,13 +2886,13 @@ Er arbeitet als Buchhalter und spielt in seiner Freizeit gerne Schach. Seine Fra
         { luecke: true, id: "w3", wFrage: "Was?", correct: "Bedarfsmedikation (z.B. Oxycodon/Novamin) nach ärztlicher Anordnung und evaluiert den NRS-Wert sowie Puls/RR", optionen: ["Bedarfsmedikation (z.B. Oxycodon/Novamin) nach ärztlicher Anordnung und evaluiert den NRS-Wert sowie Puls/RR", "die Morgenmedikation ohne Schmerzmittel", "einen feuchtwarmen Bauchwickel"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "sofort bei Anforderung und präemptiv vor pflegerischen Maßnahmen, dann alle 4–6 Stunden oder bei Bedarf", optionen: ["sofort bei Anforderung und präemptiv vor pflegerischen Maßnahmen, dann alle 4–6 Stunden oder bei Bedarf", "nur einmal täglich zur Nachtruhe", "erst wenn der Patient mehrmals nachfragt"] },
-        { text: " direkt im Patientenzimmer, " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "dokumentiert in der Kurve (mit NRS, RR, Puls, Uhrzeit)", optionen: ["dokumentiert in der Kurve (mit NRS, RR, Puls, Uhrzeit)", "im Behandlungsraum aufbewahrt", "auf dem Stationsflur notiert"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "die akute Schmerzspitze zu durchbrechen, den vegetativen Stress zu mindern und tiefe Atmung sowie Bewegung überhaupt erst zu ermöglichen", optionen: ["die akute Schmerzspitze zu durchbrechen, den vegetativen Stress zu mindern und tiefe Atmung sowie Bewegung überhaupt erst zu ermöglichen", "den Patienten ruhigzustellen, damit er nicht mehr klingelt", "die ärztliche Anordnung abzuhaken"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit der Kurve zur Dokumentation (NRS, RR, Puls, Uhrzeit)", optionen: ["mit der Kurve zur Dokumentation (NRS, RR, Puls, Uhrzeit)", "mit einer Notiz im Behandlungsraum", "ganz ohne Dokumentation"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "konsequent, mit Wirkungskontrolle nach 30-45 Minuten", optionen: ["konsequent, mit Wirkungskontrolle nach 30-45 Minuten", "abwartend, erst bei wiederholter Nachfrage", "ohne anschließende Kontrolle der Wirkung"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson – BTM-Gabe/Bedarf ist delegierbar, aber Überwachung bleibt Fachaufgabe), <strong>Wann</strong> (Sofort und vor Pflegehandlungen – Prinzip 'Analgesie vor Aktivität'), <strong>Was</strong> (Bedarfsmedikation verabreichen & evaluieren – ohne Nachfrage bringt Schmerzmittel nichts), <strong>Wie oft</strong> (sofort bei Bedarf + präemptiv – in der Akutchirurgie ist Schmerzprophylaxe wichtiger als reaktive Gabe), <strong>Wo dokumentiert</strong> (Kurve mit Monitoring-Daten – erlaubt dem ärztlichen Team, die Wirksamkeit zu sehen), <strong>Warum</strong> (Schmerz durchbrechen – in der Chirurgie ist Schmerztherapie die absolute Voraussetzung für alle anderen Prophylaxen wie Bewegung und Atemtraining)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson – BTM-Gabe/Bedarf ist delegierbar, aber Überwachung bleibt Fachaufgabe), <strong>Wann</strong> (Sofort und vor Pflegehandlungen – Prinzip 'Analgesie vor Aktivität'), <strong>Was</strong> (Bedarfsmedikation verabreichen & evaluieren – ohne Nachfrage bringt Schmerzmittel nichts), <strong>Wie oft</strong> (sofort bei Bedarf + präemptiv – in der Akutchirurgie ist Schmerzprophylaxe wichtiger als reaktive Gabe), <strong>Womit</strong> (Kurve mit Monitoring-Daten – erlaubt dem ärztlichen Team, die Wirksamkeit zu sehen), <strong>Wie</strong> (konsequent, mit Wirkungskontrolle – ohne Nachkontrolle bleibt unklar, ob die Dosis reicht). Ziel der Maßnahme: die akute Schmerzspitze durchbrechen, vegetativen Stress mindern und tiefe Atmung sowie Bewegung überhaupt erst ermöglichen."
     },
     {
       cluster: "atmen", clusterName: "Atmung / Pneumonierisiko",
@@ -2865,13 +2906,13 @@ Er arbeitet als Buchhalter und spielt in seiner Freizeit gerne Schach. Seine Fra
         { luecke: true, id: "w3", wFrage: "Was?", correct: "schmerzarmen Atem- und Hustentechnik an (Ein kleines Kissen mit beiden Händen sanft auf die Wunde pressen = Wundkompression)", optionen: ["schmerzarmen Atem- und Hustentechnik an (Ein kleines Kissen mit beiden Händen sanft auf die Wunde pressen = Wundkompression)", "oberflächlichen Hechelatmung an", "Inhalation mit ätherischen Ölen an"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "stündlich, mindestens 5 tiefe Atemzüge mit Wundkompression", optionen: ["stündlich, mindestens 5 tiefe Atemzüge mit Wundkompression", "nur dreimal täglich", "nur auf Nachfrage des Patienten"] },
-        { text: " in leicht aufgerichteter Oberkörperposition " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im Bett", optionen: ["im Bett", "im Stehen vor dem Spiegel", "in völlig flacher Rückenlage"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "die Zugkräfte auf die frische Naht zu minimieren, ihm die Angst vor dem 'Aufreißen' zu nehmen und die Lunge tief zu belüften", optionen: ["die Zugkräfte auf die frische Naht zu minimieren, ihm die Angst vor dem 'Aufreißen' zu nehmen und die Lunge tief zu belüften", "die Bauchmuskeln zu trainieren", "den Blutdruck weiter zu erhöhen"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit einem festen Kissen zur Wundkompression, im Bett mit aufgerichtetem Oberkörper", optionen: ["mit einem festen Kissen zur Wundkompression, im Bett mit aufgerichtetem Oberkörper", "ganz ohne Hilfsmittel, flach liegend", "mit einer Wärmflasche auf der Wunde"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig, mit Ermutigung und ohne Zeitdruck", optionen: ["ruhig, mit Ermutigung und ohne Zeitdruck", "bestimmend, damit er es schnell hinter sich bringt", "beiläufig, ohne Anwesenheit der Pflegekraft"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – Anleitung ist Fachaufgabe), <strong>Wann</strong> (Nach Analgesie – mit Schmerzen klappt kein tiefes Einatmen), <strong>Was</strong> (Wundkompression mit Kissen – ein einfacher, aber extrem effektiver Trick in der Bauchchirurgie, um Dehnungsschmerz beim Husten/Atmen zu nehmen), <strong>Wie oft</strong> (stündlich – regelmäßigkeit ist Schlüssel für Pneumonieprophylaxe), <strong>Wo</strong> (Bett mit leicht aufgerichtetem Oberkörper – erleichtert die Zwerchfellatmung), <strong>Warum</strong> (Angst nehmen und Lunge belüften – die Wunde reißt durch tiefes Atmen nicht auf, aber die Angst davor blockiert den Patienten)."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – Anleitung ist Fachaufgabe), <strong>Wann</strong> (Nach Analgesie – mit Schmerzen klappt kein tiefes Einatmen), <strong>Was</strong> (Wundkompression mit Kissen – ein einfacher, aber extrem effektiver Trick in der Bauchchirurgie, um Dehnungsschmerz beim Husten/Atmen zu nehmen), <strong>Wie oft</strong> (stündlich – regelmäßigkeit ist Schlüssel für Pneumonieprophylaxe), <strong>Womit</strong> (festes Kissen, aufgerichteter Oberkörper im Bett – erleichtert die Zwerchfellatmung), <strong>Wie</strong> (ruhig, mit Ermutigung – die Angst vor dem 'Aufreißen' blockiert sonst den Patienten). Ziel der Maßnahme: Zugkräfte auf die frische Naht minimieren, Angst nehmen und die Lunge tief belüften."
     },
     {
       cluster: "sich-bewegen", clusterName: "Immobilität / Thromboserisiko",
@@ -2885,13 +2926,13 @@ Er arbeitet als Buchhalter und spielt in seiner Freizeit gerne Schach. Seine Fra
         { luecke: true, id: "w3", wFrage: "Was?", correct: "über die En-bloc-Technik (rückenschonend für die Bauchdecke) an die Bettkante und dann in den Stuhl, MTS vorher glattziehen", optionen: ["über die En-bloc-Technik (rückenschonend für die Bauchdecke) an die Bettkante und dann in den Stuhl, MTS vorher glattziehen", "mit schnellem Ruck an den Händen hochziehend", "per Patientenlifter"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich mindestens 1× (idealerweise 1–2×), Venenpumpe (Fußkreisen) stündlich im Bett", optionen: ["täglich mindestens 1× (idealerweise 1–2×), Venenpumpe (Fußkreisen) stündlich im Bett", "nur alle 2–3 Tage", "nur wenn der Patient vollständig schmerzfrei ist"] },
-        { text: " vom Bett in den Stuhl auf seiner Operations-zugewandten Seite " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "(kurzer Weg)", optionen: ["(kurzer Weg)", "direkt in den Rollstuhl für eine Raucherpause", "in den Speisesaal auf dem Flur"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "den Kreislauf anzuregen, die Lungenbelüftung zu verbessern, dem Dekubitus- und Thromboserisiko entgegenzuwirken und Vertrauen in den eigenen Körper zurückzugeben", optionen: ["den Kreislauf anzuregen, die Lungenbelüftung zu verbessern, dem Dekubitus- und Thromboserisiko entgegenzuwirken und Vertrauen in den eigenen Körper zurückzugeben", "das Bettlaken leichter wechseln zu können", "die Wundnaht bewusst zu belasten"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit angezogenen MTS (Kompressionsstrümpfen), auf kurzem Weg vom Bett in den Stuhl", optionen: ["mit angezogenen MTS (Kompressionsstrümpfen), auf kurzem Weg vom Bett in den Stuhl", "ohne MTS, direkt in den Rollstuhl für eine Raucherpause", "mit dem Patientenlifter in den Speisesaal"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig, schrittweise und mit Beobachtung des Kreislaufs", optionen: ["ruhig, schrittweise und mit Beobachtung des Kreislaufs", "zügig, um es schnell hinter sich zu bringen", "ohne Beobachtung, der Patient macht es allein"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Zu zweit – Patient hat starke Schmerzen und Kreislauf könnte bei Erstmobilisation instabil sein), <strong>Wann</strong> (Im Wirkmaximum – sonst blockiert der Schmerz jede Bewegung), <strong>Was</strong> (En-bloc-Technik – Rollen über die Seite, nicht über die Bauchmuskeln hochziehen; MTS richten!), <strong>Wie oft</strong> (täglich + stündliche Venenpumpe – regelmäßigkeit ist wichtig für Thromboseprophylaxe post-OP), <strong>Wo</strong> (Vom Bett in den Stuhl – kleiner, sicherer Radius am 2. Tag post-OP), <strong>Warum</strong> (Kreislauf/Atmung/Prophylaxen – Sitzen im Stuhl zwingt zu tieferer Atmung und entlastet den Rücken)."
+      feedbackDetail: "<strong>Wer</strong> (Zu zweit – Patient hat starke Schmerzen und Kreislauf könnte bei Erstmobilisation instabil sein), <strong>Wann</strong> (Im Wirkmaximum – sonst blockiert der Schmerz jede Bewegung), <strong>Was</strong> (En-bloc-Technik – Rollen über die Seite, nicht über die Bauchmuskeln hochziehen; MTS richten!), <strong>Wie oft</strong> (täglich + stündliche Venenpumpe – regelmäßigkeit ist wichtig für Thromboseprophylaxe post-OP), <strong>Womit</strong> (MTS und kurzer, sicherer Weg vom Bett in den Stuhl – kleiner Radius am 2. Tag post-OP), <strong>Wie</strong> (ruhig, schrittweise, mit Kreislaufbeobachtung – Erstmobilisation kann kreislaufinstabil verlaufen). Ziel der Maßnahme: Kreislauf anregen, Lungenbelüftung verbessern, Dekubitus- und Thromboserisiko senken und Vertrauen in den eigenen Körper zurückgeben."
     }
   ],
 
@@ -3115,13 +3156,13 @@ Der Ehemann sitzt am Bett und versucht, sie zu füttern, schiebt ihr den Löffel
         { luecke: true, id: "w3", wFrage: "Was?", correct: "angedickte Flüssigkeiten (Stufe 2) und homogene breiige Kost in kleinen Löffelportionen", optionen: ["angedickte Flüssigkeiten (Stufe 2) und homogene breiige Kost in kleinen Löffelportionen", "klare Suppe und Zwieback (Mischkonsistenz)", "Wasser aus der Schnabeltasse"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "zu allen Mahlzeiten und bei Durstäußerung, kontinuierliche Überwachung durch Logopädie", optionen: ["zu allen Mahlzeiten und bei Durstäußerung, kontinuierliche Überwachung durch Logopädie", "nur beim Mittagessen", "einmal täglich probieren"] },
-        { text: " in " },
-        { luecke: true, id: "w5", wFrage: "Wo / Wie?", correct: "aufrechter Sitzposition (90°) mit leicht geneigtem Kopf (Chin-Tuck-Manöver)", optionen: ["aufrechter Sitzposition (90°) mit leicht geneigtem Kopf (Chin-Tuck-Manöver)", "Rückenlage mit erhöhtem Kopfteil", "Kopf weit in den Nacken gelegt"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "den Atemweg zu schützen, die Schluckgeschwindigkeit zu verlangsamen und Aspiration zu verhindern", optionen: ["den Atemweg zu schützen, die Schluckgeschwindigkeit zu verlangsamen und Aspiration zu verhindern", "die Patientin schneller satt zu bekommen", "den Ehemann zu entlasten"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit Andickungsmittel (Stufe 2) und einem Teelöffel für kleine Portionen", optionen: ["mit Andickungsmittel (Stufe 2) und einem Teelöffel für kleine Portionen", "mit einem normalen Trinkbecher ohne Andickung", "mit einer Spritze zum schnellen Einflößen"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "in aufrechter Sitzposition (90°) mit leicht geneigtem Kopf (Chin-Tuck-Manöver), langsam und schluckweise", optionen: ["in aufrechter Sitzposition (90°) mit leicht geneigtem Kopf (Chin-Tuck-Manöver), langsam und schluckweise", "in Rückenlage mit erhöhtem Kopfteil, zügig", "mit Kopf weit in den Nacken gelegt"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Fachperson muss Erstgabe überwachen, Ehemann erst nach Anleitung), <strong>Wann</strong> (Wachheit ist essenziell für den Schluckreflex), <strong>Was</strong> (Andicken bremst die Fließgeschwindigkeit, gibt Zeit zum Schlucken. Mischkonsistenzen wie Suppe mit Einlage sind gefährlich!), <strong>Wie oft</strong> (zu den Mahlzeiten + Logopädie – Regelmäßigkeit mit professionellem Monitoring), <strong>Wo / Wie</strong> (90° Sitz, Kinn zur Brust/Chin-Tuck verengt den Kehlkopfeingang und schützt die Luftröhre), <strong>Warum</strong> (Aspirationspneumonie verhindern)."
+      feedbackDetail: "<strong>Wer</strong> (Fachperson muss Erstgabe überwachen, Ehemann erst nach Anleitung), <strong>Wann</strong> (Wachheit ist essenziell für den Schluckreflex), <strong>Was</strong> (Andicken bremst die Fließgeschwindigkeit, gibt Zeit zum Schlucken. Mischkonsistenzen wie Suppe mit Einlage sind gefährlich!), <strong>Wie oft</strong> (zu den Mahlzeiten + Logopädie – Regelmäßigkeit mit professionellem Monitoring), <strong>Womit</strong> (Andickungsmittel und Teelöffel – kleine Portionen lassen sich sicherer schlucken), <strong>Wie</strong> (90° Sitz, Chin-Tuck-Manöver, langsam – verengt den Kehlkopfeingang und schützt die Luftröhre). Ziel der Maßnahme: den Atemweg schützen, die Schluckgeschwindigkeit verlangsamen und Aspiration verhindern."
     },
     {
       cluster: "sich-waschen", clusterName: "Selbstversorgungsdefizit / Hemihypästhesie",
@@ -3133,15 +3174,15 @@ Der Ehemann sitzt am Bett und versucht, sie zu füttern, schiebt ihr den Löffel
         { luecke: true, id: "w2", wFrage: "Wann?", correct: "täglich zur Morgenpflege", optionen: ["täglich zur Morgenpflege", "nur bei Bedarf", "wöchentlich"] },
         { text: " mit " },
         { luecke: true, id: "w3", wFrage: "Was?", correct: "Guiding-Technik (Führen der gelähmten Hand, gezielter Berührungsreiz rechts)", optionen: ["Guiding-Technik (Führen der gelähmten Hand, gezielter Berührungsreiz rechts)", "vollständiger Übernahme der Körperpflege", "ausschließlich verbaler Anleitung"] },
-        { text: " durch, nähert sich dabei " },
+        { text: " durch, " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich, mehrfach gezielt auf die betroffene Seite fokussierend", optionen: ["täglich, mehrfach gezielt auf die betroffene Seite fokussierend", "nur einmal pro Woche", "nur wenn die Patientin danach fragt"] },
-        { text: " von der " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "betroffenen (rechten) Seite, um die Aufmerksamkeit dorthin zu lenken", optionen: ["betroffenen (rechten) Seite, um die Aufmerksamkeit dorthin zu lenken", "gesunden (linken) Seite, damit es einfacher ist", "Fußseite"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "die Sensibilitätswahrnehmung der betroffenen Seite zu stimulieren und neuronale Plastizität zu fördern (Bobath-Konzept)", optionen: ["die Sensibilitätswahrnehmung der betroffenen Seite zu stimulieren und neuronale Plastizität zu fördern (Bobath-Konzept)", "die Zeit effizient zu nutzen", "die gesunde Seite zu schonen"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit Annäherung von der betroffenen (rechten) Seite, um die Aufmerksamkeit dorthin zu lenken", optionen: ["mit Annäherung von der betroffenen (rechten) Seite, um die Aufmerksamkeit dorthin zu lenken", "mit Annäherung von der gesunden (linken) Seite, damit es einfacher ist", "von der Fußseite aus"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig und geduldig, damit die Berührung bewusst wahrgenommen werden kann", optionen: ["ruhig und geduldig, damit die Berührung bewusst wahrgenommen werden kann", "zügig, um die Pflegezeit zu verkürzen", "vollständig übernehmend, ohne die betroffene Hand zu führen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bobath-Schulung nötig – das Guiding-Prinzip muss korrekt angewendet werden, sonst keine therapeutische Wirkung), <strong>Wann</strong> (Morgenpflege – tägliche Routine schafft neuronale Lernbedingungen), <strong>Was</strong> (Guiding: Nicht *für* die Patientin waschen, sondern *mit* ihrer Hand. Das gibt sensorisches Feedback an das Gehirn), <strong>Wie oft</strong> (täglich mit mehrfachem Fokus – Häufigkeit ist kritisch für neuronale Plastizität), <strong>Wo</strong> (Annäherung von der betroffenen Seite setzt gezielt Berührungsreize auf der hypästhetischen Seite – Bobath-Prinzip), <strong>Warum</strong> (Neuronale Plastizität: Das Gehirn lernt durch Spüren. 'Use it or lose it' – Sensibilitätsreize regen die Reorganisation der Hirnrinde an)."
+      feedbackDetail: "<strong>Wer</strong> (Bobath-Schulung nötig – das Guiding-Prinzip muss korrekt angewendet werden, sonst keine therapeutische Wirkung), <strong>Wann</strong> (Morgenpflege – tägliche Routine schafft neuronale Lernbedingungen), <strong>Was</strong> (Guiding: Nicht *für* die Patientin waschen, sondern *mit* ihrer Hand. Das gibt sensorisches Feedback an das Gehirn), <strong>Wie oft</strong> (täglich mit mehrfachem Fokus – Häufigkeit ist kritisch für neuronale Plastizität), <strong>Womit</strong> (Annäherung von der betroffenen Seite setzt gezielt Berührungsreize auf der hypästhetischen Seite – Bobath-Prinzip), <strong>Wie</strong> (ruhig und geduldig – nur bewusst wahrgenommene Reize wirken therapeutisch). Ziel der Maßnahme: die Sensibilitätswahrnehmung der betroffenen Seite stimulieren und neuronale Plastizität fördern (Bobath-Konzept)."
     },
     {
       cluster: "kommunizieren", clusterName: "Kommunikation / Aphasie",
@@ -3155,13 +3196,13 @@ Der Ehemann sitzt am Bett und versucht, sie zu füttern, schiebt ihr den Löffel
         { luecke: true, id: "w3", wFrage: "Was?", correct: "geschlossene Fragen (Ja/Nein), Bildkarten und geduldiges Warten auf Reaktion", optionen: ["geschlossene Fragen (Ja/Nein), Bildkarten und geduldiges Warten auf Reaktion", "lange, komplexe Sätze", "lautes Sprechen und mehrfaches Wiederholen"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "bei jeder Kontaktaufnahme, auch mehrfach pro Tag – Konsistenz ist wichtig", optionen: ["bei jeder Kontaktaufnahme, auch mehrfach pro Tag – Konsistenz ist wichtig", "nur einmal pro Schicht", "nur wenn die Patientin keine Antwort gibt"] },
-        { text: " auf Augenhöhe, " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "mit Blickkontakt und möglichst reizarm", optionen: ["mit Blickkontakt und möglichst reizarm", "vom Türrahmen aus", "während mehrere Personen gleichzeitig sprechen"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "Frustration zu senken und der Patientin eine verlässliche Verständigung über Grundbedürfnisse zu ermöglichen", optionen: ["Frustration zu senken und der Patientin eine verlässliche Verständigung über Grundbedürfnisse zu ermöglichen", "Zeit zu sparen und Nachfragen zu vermeiden", "die Sprachtherapie zu ersetzen"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "auf Augenhöhe, mit Blickkontakt und in möglichst reizarmer Umgebung", optionen: ["auf Augenhöhe, mit Blickkontakt und in möglichst reizarmer Umgebung", "vom Türrahmen aus", "während mehrere Personen gleichzeitig sprechen"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "geduldig, mit ausreichend Zeit zum Antworten", optionen: ["geduldig, mit ausreichend Zeit zum Antworten", "schnell nachfragend, wenn keine sofortige Reaktion kommt", "mit vorformulierten Antworten, die die Patientin nur bestätigen muss"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Kommunikationsstrategie muss im Team einheitlich sein – sonst wird Frau Nguyen jedes Mal neu überfordert), <strong>Wann</strong> (Konsequent bei jeder Kontaktaufnahme), <strong>Was</strong> (kurze Ja/Nein-Fragen, Bildkarten, Pausen lassen), <strong>Wie oft</strong> (konsequent + mehrfach täglich – Häufigkeit reduziert Frustration), <strong>Wo</strong> (Augenhöhe und reizarm unterstützen die Konzentration), <strong>Warum</strong> (Aphasie bedeutet nicht fehlendes Verstehen – die Patientin braucht eine passende Ausdrucksmöglichkeit)."
+      feedbackDetail: "<strong>Wer</strong> (Kommunikationsstrategie muss im Team einheitlich sein – sonst wird Frau Nguyen jedes Mal neu überfordert), <strong>Wann</strong> (Konsequent bei jeder Kontaktaufnahme), <strong>Was</strong> (kurze Ja/Nein-Fragen, Bildkarten, Pausen lassen), <strong>Wie oft</strong> (konsequent + mehrfach täglich – Häufigkeit reduziert Frustration), <strong>Womit</strong> (Augenhöhe, Blickkontakt, reizarme Umgebung – unterstützen die Konzentration), <strong>Wie</strong> (geduldig, mit Zeit zum Antworten – Aphasie bedeutet nicht fehlendes Verstehen). Ziel der Maßnahme: Frustration senken und eine verlässliche Verständigung über Grundbedürfnisse ermöglichen."
     }
   ],
 
@@ -3379,13 +3420,13 @@ Auf ihrem Nachttisch steht noch fast der gesamte Tee von gestern. Sie hat in den
         { luecke: true, id: "w3", wFrage: "Was?", correct: "komplette Fersenfreilagerung (mit Kissen unter den Waden, Fersen 'schweben' in der Luft)", optionen: ["komplette Fersenfreilagerung (mit Kissen unter den Waden, Fersen 'schweben' in der Luft)", "Einreibung mit Vaseline", "Wickelung der Füße"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "kontinuierlich 24/7, spätestens alle 2 Stunden Positionskontrolle", optionen: ["kontinuierlich 24/7, spätestens alle 2 Stunden Positionskontrolle", "nur tagsüber", "nur einmal täglich"] },
-        { text: " im Pflegebett, um " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im Pflegebett", optionen: ["im Pflegebett", "im Rollstuhl", "auf dem Boden"] },
-        { text: " durch, um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "den Auflagedruck zu 100% zu entfernen und eine Durchblutung des Gewebes wiederherzustellen", optionen: ["den Auflagedruck zu 100% zu entfernen und eine Durchblutung des Gewebes wiederherzustellen", "die Beine zu wärmen", "den Fußabwärtsreflex zu trainieren"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit weichen Kissen unter den Waden im Pflegebett", optionen: ["mit weichen Kissen unter den Waden im Pflegebett", "mit einem Fersenring aus Schaumstoff", "ganz ohne Hilfsmittel"] },
+        { text: " durch, " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "konsequent bei jeder Position, mit Hautkontrolle bei jedem Wechsel", optionen: ["konsequent bei jeder Position, mit Hautkontrolle bei jedem Wechsel", "nur wenn gerade Zeit ist", "ohne regelmäßige Hautkontrolle"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Basisaufgabe der Pflege), <strong>Wann</strong> (Ab sofort: Bei Grad 1 zählt jede Minute Druck), <strong>Was</strong> (Fersenfreilagerung [die Ferse muss hohlliegen] ist die einzige evidenzbasierte Maßnahme bei Fersendekubitus, Salben oder Ringe sind obsolet!), <strong>Wie oft</strong> (kontinuierlich – nicht einzelne Momente, sondern dauerhafte Entlastung), <strong>Wo</strong> (Im Bett), <strong>Warum</strong> (Wo kein Druck, da kein Dekubitus)."
+      feedbackDetail: "<strong>Wer</strong> (Basisaufgabe der Pflege), <strong>Wann</strong> (Ab sofort: Bei Grad 1 zählt jede Minute Druck), <strong>Was</strong> (Fersenfreilagerung [die Ferse muss hohlliegen] ist die einzige evidenzbasierte Maßnahme bei Fersendekubitus, Salben oder Ringe sind obsolet!), <strong>Wie oft</strong> (kontinuierlich – nicht einzelne Momente, sondern dauerhafte Entlastung), <strong>Womit</strong> (weiche Kissen im Pflegebett – Fersenringe sind evidenzbasiert obsolet), <strong>Wie</strong> (konsequent, mit Hautkontrolle bei jedem Wechsel). Ziel der Maßnahme: den Auflagedruck vollständig entfernen und die Durchblutung des Gewebes wiederherstellen."
     },
     {
       cluster: "essen-trinken", clusterName: "Flüssigkeitsdefizit / Exsikkosegefahr",
@@ -3399,13 +3440,13 @@ Auf ihrem Nachttisch steht noch fast der gesamte Tee von gestern. Sie hat in den
         { luecke: true, id: "w3", wFrage: "Was?", correct: "Nachtstuhl (Toilettenstuhl) direkt griffbereit ans Bett und füllt 800ml Lieblingstee in kleine, leichte Becher", optionen: ["Nachtstuhl (Toilettenstuhl) direkt griffbereit ans Bett und füllt 800ml Lieblingstee in kleine, leichte Becher", "Blasenkatheter bereit", "Kaffeeautomaten ein"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "kontinuierlich verfügbar, Becher wird alle 2–3 Stunden nachgefüllt und angeboten", optionen: ["kontinuierlich verfügbar, Becher wird alle 2–3 Stunden nachgefüllt und angeboten", "nur zweimal täglich", "einmal täglich probieren"] },
-        { text: " in direkte Sicht- und Greifweite auf den Nachttisch, um " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "in direkte Sicht- und Greifweite auf den Nachttisch", optionen: ["in direkte Sicht- und Greifweite auf den Nachttisch", "auf das Fensterbrett", "in den Flur"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "der Patientin die Angst vor dem langen Weg zum Bad zu nehmen und sie dadurch indirekt zum Trinken zu motivieren", optionen: ["der Patientin die Angst vor dem langen Weg zum Bad zu nehmen und sie dadurch indirekt zum Trinken zu motivieren", "sie an den Stuhl zu fesseln", "die Nieren zu spülen"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "in direkter Sicht- und Greifweite auf dem Nachttisch", optionen: ["in direkter Sicht- und Greifweite auf dem Nachttisch", "auf dem Fensterbrett außer Reichweite", "im Flur vor der Zimmertür"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "einladend und ohne Druck, mit kleinen wiederholten Angeboten", optionen: ["einladend und ohne Druck, mit kleinen wiederholten Angeboten", "bestimmend, mit Aufforderung den ganzen Becher auf einmal zu trinken", "kommentarlos hinstellen, ohne aktiv anzubieten"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wann & Was</strong> (Die Lösung für das Trinkproblem ist hier paradoxerweise die Toilette! Wenn der Nachtstuhl direkt am Bett steht, ist der 'gefährliche' Weg zum Bad weg. Das nimmt die Sturzängste und die Patientin traut sich wieder, Flüssigkeit aufzunehmen. Kleine Becher sind leichter zu heben als volle Krüge.), <strong>Wie oft</strong> (kontinuierlich Verfügbarkeit + regelmäßige Angebote – Häufigkeit überwundet die Trinkverweigerung)"
+      feedbackDetail: "<strong>Wann & Was</strong> (Die Lösung für das Trinkproblem ist hier paradoxerweise die Toilette! Wenn der Nachtstuhl direkt am Bett steht, ist der 'gefährliche' Weg zum Bad weg. Das nimmt die Sturzängste und die Patientin traut sich wieder, Flüssigkeit aufzunehmen. Kleine Becher sind leichter zu heben als volle Krüge.), <strong>Wie oft</strong> (kontinuierlich Verfügbarkeit + regelmäßige Angebote – Häufigkeit überwindet die Trinkverweigerung), <strong>Womit</strong> (Sicht- und Greifweite auf dem Nachttisch – nur was sichtbar ist, wird auch getrunken), <strong>Wie</strong> (einladend, ohne Druck – Zwang würde die Ablehnung eher verstärken)."
     },
     {
       cluster: "sich-bewegen", clusterName: "Beeinträchtigte Mobilität & Sturzangst",
@@ -3419,13 +3460,13 @@ Auf ihrem Nachttisch steht noch fast der gesamte Tee von gestern. Sie hat in den
         { luecke: true, id: "w3", wFrage: "Was?", correct: "schrittweise über die Bettkante, lässt sie dort kurz sitzen (Kreislauf) und begleitet sie dann mit dem Rollator", optionen: ["schrittweise über die Bettkante, lässt sie dort kurz sitzen (Kreislauf) und begleitet sie dann mit dem Rollator", "durch hastiges Hochziehen an den Armen", "mit dem Rollstuhl"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich mindestens 1–2× (graduelles Aufbautraining)", optionen: ["täglich mindestens 1–2× (graduelles Aufbautraining)", "nur einmal pro Woche", "nur wenn der Patient es fordert"] },
-        { text: " vom Bett zum Waschbecken im Zimmer, um " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "vom Bett zum Waschbecken im Zimmer", optionen: ["vom Bett zum Waschbecken im Zimmer", "über den gesamten Flur", "in den Speisesaal"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "durch Präsenz maximale Sicherheit zu vermitteln, die Sturzangst abzubauen und Thrombose/Pneumonie vorzubeugen", optionen: ["durch Präsenz maximale Sicherheit zu vermitteln, die Sturzangst abzubauen und Thrombose/Pneumonie vorzubeugen", "die Muskeln maximal zu überlasten", "das Bettlaken leichter wechseln zu können"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Rollator, auf kurzem Weg vom Bett zum Waschbecken im Zimmer", optionen: ["mit dem Rollator, auf kurzem Weg vom Bett zum Waschbecken im Zimmer", "ohne Rollator, über den gesamten Flur", "mit dem Rollstuhl bis in den Speisesaal"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig, mit viel Zuspruch und in unmittelbarer Nähe", optionen: ["ruhig, mit viel Zuspruch und in unmittelbarer Nähe", "zügig, um den Transfer kurz zu halten", "aus einiger Entfernung beobachtend"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Zu zweit: Eine PK sichert den Rollator, die andere steht eng an der operierten Seite = maximale Sicherheit bei Panik), <strong>Wann</strong> (Morgens ist die meiste Energie da), <strong>Was</strong> (Schrittweise: Erst Kreislauf an Bettkante stabilisieren lassen!), <strong>Wie oft</strong> (täglich mit gradueller Steigerung – Häufigkeit überwindet die Sturzangst), <strong>Wo</strong> (Kurzer, machbarer Weg zum Waschbecken), <strong>Warum</strong> (Sicherheit geben ist der einzige Weg, die Sturzangst zu überwinden)."
+      feedbackDetail: "<strong>Wer</strong> (Zu zweit: Eine PK sichert den Rollator, die andere steht eng an der operierten Seite = maximale Sicherheit bei Panik), <strong>Wann</strong> (Morgens ist die meiste Energie da), <strong>Was</strong> (Schrittweise: Erst Kreislauf an Bettkante stabilisieren lassen!), <strong>Wie oft</strong> (täglich mit gradueller Steigerung – Häufigkeit überwindet die Sturzangst), <strong>Womit</strong> (Rollator, kurzer machbarer Weg zum Waschbecken), <strong>Wie</strong> (ruhig, mit Zuspruch, in unmittelbarer Nähe – Präsenz vermittelt Sicherheit). Ziel der Maßnahme: die Sturzangst abbauen und Thrombose/Pneumonie vorbeugen."
     }
   ],
 
@@ -3681,12 +3722,12 @@ Die Mutter berichtet, Luka werde seit einigen Wochen in der Schule von Mitschül
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "2× täglich (morgens und abends) + nach Bedarf bei Juckreizspitzen", optionen: ["2× täglich (morgens und abends) + nach Bedarf bei Juckreizspitzen", "nur abends", "einmal täglich"] },
         { text: " " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "an Ellenbeugen, Hals und allen weiteren betroffenen Arealen", optionen: ["an Ellenbeugen, Hals und allen weiteren betroffenen Arealen", "nur an der stärksten Stelle", "am gesamten Körper gleichzeitig"] },
-        { text: " an, um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "den Juckreiz durch Kühlung zu lindern, die Hautfeuchtigkeit zu erhöhen und das Kratzen in der Nacht zu reduzieren", optionen: ["den Juckreiz durch Kühlung zu lindern, die Hautfeuchtigkeit zu erhöhen und das Kratzen in der Nacht zu reduzieren", "die Haut vollständig trocken zu halten", "die ärztliche Verordnung zu dokumentieren"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "an Ellenbeugen, Hals und allen weiteren betroffenen Arealen", optionen: ["an Ellenbeugen, Hals und allen weiteren betroffenen Arealen", "nur an der stärksten Stelle", "am gesamten Körper gleichzeitig"] },
+        { text: " an, " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig und behutsam, Luka altersgerecht einbezogen", optionen: ["ruhig und behutsam, Luka altersgerecht einbezogen", "zügig, ohne Erklärung, damit es schnell vorbei ist", "bestimmend, notfalls auch gegen seinen Widerstand"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson zunächst – wet wraps erfordern korrekte Technik; danach Eltern anleiten, damit sie die Maßnahme zu Hause fortführen können), <strong>Wann</strong> (abends vor dem Schlafen – die Nacht ist die kritischste Phase für das Kratzen), <strong>Was</strong> (wet wraps = rückfettende Creme zuerst einziehen lassen, dann feuchter Innenverband, dann trockener Außenverband – Reihenfolge ist entscheidend!), <strong>Wie oft</strong> (2× täglich + nach Bedarf – konsequente Wiederholung verstärkt die Gewöhnung und reduziert den Kratzzwang), <strong>Wo</strong> (gezielt auf betroffene Areale – flächendeckende Anwendung am ganzen Körper kann austrocknen), <strong>Warum</strong> (Kühlwirkung senkt den Juckreiz sofort; Okklusion erhöht die Feuchtigkeitsaufnahme der Haut; Verband schützt vor unkontrolliertem Kratzen im Schlaf)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson zunächst – wet wraps erfordern korrekte Technik; danach Eltern anleiten, damit sie die Maßnahme zu Hause fortführen können), <strong>Wann</strong> (abends vor dem Schlafen – die Nacht ist die kritischste Phase für das Kratzen), <strong>Was</strong> (wet wraps = rückfettende Creme zuerst einziehen lassen, dann feuchter Innenverband, dann trockener Außenverband – Reihenfolge ist entscheidend!), <strong>Wie oft</strong> (2× täglich + nach Bedarf – konsequente Wiederholung verstärkt die Gewöhnung und reduziert den Kratzzwang), <strong>Womit</strong> (gezielt auf betroffene Areale – flächendeckende Anwendung am ganzen Körper kann austrocknen), <strong>Wie</strong> (ruhig und behutsam, Luka altersgerecht einbezogen – das senkt die Abwehr gegen die Prozedur). Ziel der Maßnahme: den Juckreiz durch Kühlung lindern, die Hautfeuchtigkeit erhöhen und das Kratzen in der Nacht reduzieren."
     },
     {
       cluster: "schlafen", clusterName: "Schlafstörung durch nächtlichen Pruritus",
@@ -3701,12 +3742,12 @@ Die Mutter berichtet, Luka werde seit einigen Wochen in der Schule von Mitschül
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich, jede Nacht", optionen: ["täglich, jede Nacht", "nur bei Schlafstörungen", "2× wöchentlich"] },
         { text: " " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im abgedunkelten, kühlen Patientenzimmer", optionen: ["im abgedunkelten, kühlen Patientenzimmer", "auf dem beleuchteten Stationsflur", "im Aufenthaltsraum mit anderen Kindern"] },
-        { text: " vor und dokumentiert Kratzepisoden, um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "den Juckreiz-Kratz-Zyklus in der Nacht zu unterbrechen und die Schlafqualität systematisch zu verbessern", optionen: ["den Juckreiz-Kratz-Zyklus in der Nacht zu unterbrechen und die Schlafqualität systematisch zu verbessern", "Luka zu kontrollieren", "die Eltern zu entlasten"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "im abgedunkelten, kühlen Patientenzimmer", optionen: ["im abgedunkelten, kühlen Patientenzimmer", "auf dem beleuchteten Stationsflur", "im Aufenthaltsraum mit anderen Kindern"] },
+        { text: " vor und dokumentiert Kratzepisoden, " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "als feste, ruhige Abendroutine ohne Hektik", optionen: ["als feste, ruhige Abendroutine ohne Hektik", "spontan und je nach Tagesform unterschiedlich", "hastig, um Zeit zu sparen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegeperson und Mutter gemeinsam – Routine braucht Kontinuität), <strong>Wann</strong> (30–45 Min. vorher: Creme braucht Einziehzeit, bevor Verbände angelegt werden), <strong>Was</strong> (Dreiklang: Hautpflege + Kühlung + Routine – jede Maßnahme allein reicht nicht; Wärme ist ein Juckreiz-Trigger!), <strong>Wie oft</strong> (täglich, jede Nacht – Konsequenz ist bei Neurodermitis-Schlafstörungen der Schlüssel zur Besserung), <strong>Wo</strong> (kühles, ruhiges Zimmer: Wärme und Reizüberflutung verstärken den Pruritus), <strong>Warum</strong> (die Schlafqualität bei Neurodermitis-Kindern ist durch konsequente Abendpflege messbar verbesserbar – das ist evidenzbasiert)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegeperson und Mutter gemeinsam – Routine braucht Kontinuität), <strong>Wann</strong> (30–45 Min. vorher: Creme braucht Einziehzeit, bevor Verbände angelegt werden), <strong>Was</strong> (Dreiklang: Hautpflege + Kühlung + Routine – jede Maßnahme allein reicht nicht; Wärme ist ein Juckreiz-Trigger!), <strong>Wie oft</strong> (täglich, jede Nacht – Konsequenz ist bei Neurodermitis-Schlafstörungen der Schlüssel zur Besserung), <strong>Womit</strong> (kühles, ruhiges Zimmer: Wärme und Reizüberflutung verstärken den Pruritus), <strong>Wie</strong> (feste, ruhige Routine ohne Hektik – Konsequenz ist bei Neurodermitis-Schlafstörungen der Schlüssel). Ziel der Maßnahme: den Juckreiz-Kratz-Zyklus in der Nacht unterbrechen und die Schlafqualität systematisch verbessern."
     },
     {
       cluster: "kommunizieren", clusterName: "Psychosoziale Belastung / Stigmatisierung",
@@ -3721,12 +3762,12 @@ Die Mutter berichtet, Luka werde seit einigen Wochen in der Schule von Mitschül
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "1–2× täglich in kurzen Einheiten (10–15 Min.)", optionen: ["1–2× täglich in kurzen Einheiten (10–15 Min.)", "einmal zur Entlassung", "nur bei Nachfrage"] },
         { text: " " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im ruhigen Patientenzimmer auf Augenhöhe mit Luka", optionen: ["im ruhigen Patientenzimmer auf Augenhöhe mit Luka", "auf dem belebten Stationsflur", "ausschließlich beim Arztgespräch"] },
-        { text: " durch, um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "Fehlannahmen zu korrigieren, Handlungskompetenz zu stärken und Luka zu ermutigen, trotz Erkrankung am sozialen Leben teilzunehmen", optionen: ["Fehlannahmen zu korrigieren, Handlungskompetenz zu stärken und Luka zu ermutigen, trotz Erkrankung am sozialen Leben teilzunehmen", "die Eltern zu beruhigen", "den Entlassungstermin zu beschleunigen"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "im ruhigen Patientenzimmer, auf Augenhöhe mit Luka", optionen: ["im ruhigen Patientenzimmer, auf Augenhöhe mit Luka", "auf dem belebten Stationsflur", "ausschließlich beim Arztgespräch"] },
+        { text: " durch, " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "kindgerecht, ermutigend und ohne Fachsprache", optionen: ["kindgerecht, ermutigend und ohne Fachsprache", "mit medizinischer Fachsprache wie bei Erwachsenen", "beiläufig, ohne feste Zeit dafür einzuplanen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegeperson ist oft erste Anlaufstelle für Alltagsfragen – Kinderpsychologie oder Sozialdienst können ergänzen), <strong>Wann</strong> (täglich, nicht nur einmal: Wissen braucht Wiederholung und Vertrauen Zeit), <strong>Was</strong> (Kernbotschaft: 'Du darfst fast alles – du musst nur wissen wie.' Schwimmen mit Nachfettung ist möglich! Ernährung ist bei Neurodermitis individuell, selten pauschale Verbote), <strong>Wie oft</strong> (1–2× täglich in kurzen Einheiten – Kinder können sich nicht lange konzentrieren, Wiederholung ist wichtiger als Länge), <strong>Wo</strong> (Augenhöhe mit dem Kind – keine Fachsprache, sondern Alltagssprache), <strong>Warum</strong> (Stigma abbauen und Selbstwirksamkeit stärken sind Schutzfaktoren für den Umgang mit chronischer Erkrankung)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegeperson ist oft erste Anlaufstelle für Alltagsfragen – Kinderpsychologie oder Sozialdienst können ergänzen), <strong>Wann</strong> (täglich, nicht nur einmal: Wissen braucht Wiederholung und Vertrauen Zeit), <strong>Was</strong> (Kernbotschaft: 'Du darfst fast alles – du musst nur wissen wie.' Schwimmen mit Nachfettung ist möglich! Ernährung ist bei Neurodermitis individuell, selten pauschale Verbote), <strong>Wie oft</strong> (1–2× täglich in kurzen Einheiten – Kinder können sich nicht lange konzentrieren, Wiederholung ist wichtiger als Länge), <strong>Womit</strong> (ruhiges Zimmer, Augenhöhe mit dem Kind), <strong>Wie</strong> (kindgerecht, ermutigend, ohne Fachsprache – Alltagssprache statt Fachbegriffe). Ziel der Maßnahme: Fehlannahmen korrigieren, Handlungskompetenz stärken und Luka ermutigen, trotz Erkrankung am sozialen Leben teilzunehmen."
     },
   ],
 
@@ -4024,13 +4065,13 @@ Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Be
         { luecke: true, id: "w3", wFrage: "Was?", correct: "ruhige Ansprache, Schritte ankündigen ('Jetzt waschen wir das Gesicht'), Handtuch, Kleidung bereitgelegt, Eigenanteile einfordern ohne Druck", optionen: ["ruhige Ansprache, Schritte ankündigen ('Jetzt waschen wir das Gesicht'), Handtuch, Kleidung bereitgelegt, Eigenanteile einfordern ohne Druck", "vollständige Übernahme der Körperpflege, damit es schnell geht", "Anna allein lassen, bis sie eigenständig anfängt"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "1× täglich", optionen: ["1× täglich", "nur wenn Anna darum bittet", "2× wöchentlich"] },
-        { text: " und dokumentiert den Verlauf " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im Pflegebericht (Aktivitätsdokumentation, Eigenanteil, Stimmung)", optionen: ["im Pflegebericht (Aktivitätsdokumentation, Eigenanteil, Stimmung)", "nur mündlich in der Übergabe", "im Medikamentenblatt"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "Tagesstruktur zu etablieren, Selbstwirksamkeit zu stärken und Eigenanteile schrittweise zu fördern", optionen: ["Tagesstruktur zu etablieren, Selbstwirksamkeit zu stärken und Eigenanteile schrittweise zu fördern", "die Körperpflege möglichst schnell abzuhaken", "Hygieneverordnungen der Station einzuhalten"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Pflegebericht zur Dokumentation (Eigenanteil, Stimmung)", optionen: ["mit dem Pflegebericht zur Dokumentation (Eigenanteil, Stimmung)", "nur mündlich in der Übergabe", "im Medikamentenblatt"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "geduldig und wertschätzend, im Tempo von Anna", optionen: ["geduldig und wertschätzend, im Tempo von Anna", "zügig, um Zeit zu sparen", "auffordernd, bis sie schneller mitmacht"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – bei Depression ist Vertrauen und Kontinuität essenziell; wechselnde Kräfte erzeugen zusätzliche Erschöpfung), <strong>Wann</strong> (8:30–9:00 Uhr – das morgendliche Tief ist neurobiologisch bedingt; früher zu kommen verschlechtert die Kooperation), <strong>Was</strong> (Ankündigen, Bereitlegung, Eigenanteile ohne Druck – aktiviert Restressourcen, stärkt Selbstwirksamkeit statt Abhängigkeit), <strong>Wie oft</strong> (1× täglich – regelmäßigkeit ist wichtig, tägliche Ritual gibt Halt), <strong>Wo dokumentiert</strong> (Pflegebericht mit Eigenanteil und Stimmung – Verlauf sichtbar machen, Pflegeplanung anpassen), <strong>Warum</strong> (Tagesstruktur und Selbstwirksamkeit – Struktur gibt Halt bei Depression, jeder vollendete Schritt wirkt antidepressiv durch Kompetenzerleben)."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – bei Depression ist Vertrauen und Kontinuität essenziell; wechselnde Kräfte erzeugen zusätzliche Erschöpfung), <strong>Wann</strong> (8:30–9:00 Uhr – das morgendliche Tief ist neurobiologisch bedingt; früher zu kommen verschlechtert die Kooperation), <strong>Was</strong> (Ankündigen, Bereitlegung, Eigenanteile ohne Druck – aktiviert Restressourcen, stärkt Selbstwirksamkeit statt Abhängigkeit), <strong>Wie oft</strong> (1× täglich – regelmäßigkeit ist wichtig, tägliche Ritual gibt Halt), <strong>Womit</strong> (Pflegebericht mit Eigenanteil und Stimmung – Verlauf sichtbar machen, Pflegeplanung anpassen), <strong>Wie</strong> (geduldig, wertschätzend, im Tempo der Patientin – Druck würde bei Depression eher blockieren). Ziel der Maßnahme: Tagesstruktur etablieren, Selbstwirksamkeit stärken und Eigenanteile schrittweise fördern."
     },
     {
       cluster: "schlafen",
@@ -4046,12 +4087,12 @@ Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Be
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich, jede Nacht", optionen: ["täglich, jede Nacht", "nur bei Schlafklagen", "3× wöchentlich"] },
         { text: " und notiert " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im Schlafprotokoll (Einschlafzeit, Aufwachzeit, Schlafdauer, subjektive Qualität)", optionen: ["im Schlafprotokoll (Einschlafzeit, Aufwachzeit, Schlafdauer, subjektive Qualität)", "nur im Übergabebuch", "im Medikamentenblatt neben der Nachtmedikation"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "einen stabilen Schlaf-Wach-Rhythmus aufzubauen, Grübeln vor dem Einschlafen zu reduzieren und den Verlauf zu dokumentieren", optionen: ["einen stabilen Schlaf-Wach-Rhythmus aufzubauen, Grübeln vor dem Einschlafen zu reduzieren und den Verlauf zu dokumentieren", "die Patientin schnell zum Schlafen zu bringen", "Schlafmittelgaben zu vermeiden"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "im Schlafprotokoll (Einschlafzeit, Aufwachzeit, Schlafdauer, subjektive Qualität)", optionen: ["im Schlafprotokoll (Einschlafzeit, Aufwachzeit, Schlafdauer, subjektive Qualität)", "nur im Übergabebuch", "im Medikamentenblatt neben der Nachtmedikation"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "als feste Routine, ruhig und ohne Abweichung", optionen: ["als feste Routine, ruhig und ohne Abweichung", "unterschiedlich, je nach Tagesform", "hastig, damit es schnell vorbei ist"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Spätdienst mit Übergabe – Kontinuität beim Ritual ist wichtig; Nachtdienst muss wissen, was etabliert wurde), <strong>Wann</strong> (21:30 Uhr täglich – fester Zeitpunkt gibt dem Gehirn ein Signal; Unregelmäßigkeit zerstört das Ritual), <strong>Was</strong> (Tee, Musik, Gespräch – sensorische Ruhe signalisiert dem Nervensystem Sicherheit; kein Grübeln fördern heißt: aktiv lenken, nicht passiv zuhören), <strong>Wie oft</strong> (täglich, jede Nacht – Konsequenz ist der Schlüssel zu zirkadianer Stabilität), <strong>Wo dokumentiert</strong> (Schlafprotokoll – messbare Grundlage für Zielevaluation und Therapieentscheidungen), <strong>Warum</strong> (Schlaf-Wach-Rhythmus stabilisieren – circadiane Stabilität ist eine der wirksamsten nichtpharmakologischen Interventionen bei Depression)."
+      feedbackDetail: "<strong>Wer</strong> (Spätdienst mit Übergabe – Kontinuität beim Ritual ist wichtig; Nachtdienst muss wissen, was etabliert wurde), <strong>Wann</strong> (21:30 Uhr täglich – fester Zeitpunkt gibt dem Gehirn ein Signal; Unregelmäßigkeit zerstört das Ritual), <strong>Was</strong> (Tee, Musik, Gespräch – sensorische Ruhe signalisiert dem Nervensystem Sicherheit; kein Grübeln fördern heißt: aktiv lenken, nicht passiv zuhören), <strong>Wie oft</strong> (täglich, jede Nacht – Konsequenz ist der Schlüssel zu zirkadianer Stabilität), <strong>Womit</strong> (Schlafprotokoll – messbare Grundlage für Zielevaluation und Therapieentscheidungen), <strong>Wie</strong> (feste, ruhige Routine ohne Abweichung – Unregelmäßigkeit zerstört das Ritual). Ziel der Maßnahme: einen stabilen Schlaf-Wach-Rhythmus aufbauen und Grübeln vor dem Einschlafen reduzieren."
     },
     {
       cluster: "kommunizieren",
@@ -4067,12 +4108,12 @@ Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Be
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "1× täglich", optionen: ["1× täglich", "nur bei Suizidgedanken", "2× wöchentlich"] },
         { text: " und führt dies in einem ruhigen Raum " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "mit Sichtschutz, ohne Ablenkungen und Zeitdruck", optionen: ["mit Sichtschutz, ohne Ablenkungen und Zeitdruck", "im Stationsflur zwischen anderen Tätigkeiten", "am Bett mit offener Zimmertür"] },
-        { text: " durch, um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "Vertrauen aufzubauen, Suizidalität einzuschätzen, Hoffnung zu stärken und soziale Isolation zu durchbrechen", optionen: ["Vertrauen aufzubauen, Suizidalität einzuschätzen, Hoffnung zu stärken und soziale Isolation zu durchbrechen", "die Dokumentationspflichten zu erfüllen", "die Patientin abzulenken und aufzuheitern"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit Sichtschutz, ohne Ablenkungen und Zeitdruck", optionen: ["mit Sichtschutz, ohne Ablenkungen und Zeitdruck", "im Stationsflur zwischen anderen Tätigkeiten", "am Bett mit offener Zimmertür"] },
+        { text: " durch, " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "direkt fragend, einfühlsam und ohne Zeitdruck", optionen: ["direkt fragend, einfühlsam und ohne Zeitdruck", "vorsichtig andeutend, ohne das Thema direkt zu benennen", "knapp abfragend, wie ein Formular"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – bei passiver Suizidalität ist Beziehungskontinuität lebensrettend; Anna muss wissen, wer morgen wieder fragt), <strong>Wann</strong> (nachmittags 14–15 Uhr – das morgendliche Tief ist dann abgeklungen; Anna kann besser kommunizieren), <strong>Was</strong> (Suizidgedanken direkt ansprechen – das ENTLASTET, es verleitet nicht. Sicherheitsplan: eine Person nennen lassen gibt konkreten Handlungsanker), <strong>Wie oft</strong> (1× täglich – kontinuierliche Präsenz und Verfügbarkeit ist bei suizidalen Patienten essentiell; Alltag wird zur Gelegenheit für Vertrauensaufbau), <strong>Wo</strong> (ruhiger Raum ohne Ablenkung – Geborgenheit und Privatheit ermöglichen Öffnung), <strong>Warum</strong> (Vertrauen und Suizideinschätzung – regelmäßiges Gespräch ist die wichtigste pflegerische Schutzmaßnahme bei Suizidalität)."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – bei passiver Suizidalität ist Beziehungskontinuität lebensrettend; Anna muss wissen, wer morgen wieder fragt), <strong>Wann</strong> (nachmittags 14–15 Uhr – das morgendliche Tief ist dann abgeklungen; Anna kann besser kommunizieren), <strong>Was</strong> (Suizidgedanken direkt ansprechen – das ENTLASTET, es verleitet nicht. Sicherheitsplan: eine Person nennen lassen gibt konkreten Handlungsanker), <strong>Wie oft</strong> (1× täglich – kontinuierliche Präsenz und Verfügbarkeit ist bei suizidalen Patienten essentiell; Alltag wird zur Gelegenheit für Vertrauensaufbau), <strong>Womit</strong> (ruhiger Raum ohne Ablenkung – Geborgenheit und Privatheit ermöglichen Öffnung), <strong>Wie</strong> (direkt fragend, einfühlsam, ohne Zeitdruck – nur direktes Ansprechen erlaubt eine verlässliche Sicherheitseinschätzung). Ziel der Maßnahme: Vertrauen aufbauen, Suizidalität einschätzen, Hoffnung stärken und soziale Isolation durchbrechen."
     }
   ],
 
@@ -4361,12 +4402,12 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich (Protokollführung und Reflexion)", optionen: ["täglich (Protokollführung und Reflexion)", "nur bei Schlafproblemen", "2× wöchentlich"] },
         { text: " und dokumentiert den Verlauf " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im Schlafprotokoll (Einschlafzeit, Aufwachzeit, Schlafqualität subjektiv, Koffeinkonsum)", optionen: ["im Schlafprotokoll (Einschlafzeit, Aufwachzeit, Schlafqualität subjektiv, Koffeinkonsum)", "nur mündlich beim nächsten Termin", "im Medikamentenblatt"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "den Schlaf-Wach-Rhythmus zu stabilisieren, Koffein als Verstärker der Einschlafstörung zu reduzieren und den Behandlungsfortschritt zu messen", optionen: ["den Schlaf-Wach-Rhythmus zu stabilisieren, Koffein als Verstärker der Einschlafstörung zu reduzieren und den Behandlungsfortschritt zu messen", "Ben zu kontrollieren und zu überwachen", "das Schlafmittel zu ersetzen"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Schlafprotokoll (Einschlafzeit, Aufwachzeit, Schlafqualität subjektiv, Koffeinkonsum)", optionen: ["mit dem Schlafprotokoll (Einschlafzeit, Aufwachzeit, Schlafqualität subjektiv, Koffeinkonsum)", "nur mündlich beim nächsten Termin", "im Medikamentenblatt"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "unterstützend beratend, mit Eigenverantwortung bei Ben", optionen: ["unterstützend beratend, mit Eigenverantwortung bei Ben", "anordnend, mit strikter Kontrolle der Umsetzung", "einmalig erklärend, danach ohne weitere Begleitung"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegekraft berät, Ben setzt um – bei der Anpassungsstörung ist die Eigenverantwortung zentral; die Pflegekraft begleitet und befähigt, übernimmt aber nicht), <strong>Wann</strong> (täglich – zirkadiane Rhythmusstabilisierung braucht Kontinuität; einmalige Beratung reicht nicht aus), <strong>Was</strong> (Koffeinverzicht, feste Zubettgehzeit, Handyverzicht, Atemübung – vier evidenzbasierte Schlafhygieneelemente, die synergistisch wirken), <strong>Wie oft</strong> (täglich – nur tägliche Protokollführung ermöglicht Mustererkennung und Zielevaluation), <strong>Wo dokumentiert</strong> (Schlafprotokoll mit subjektiver Qualität – die subjektive Erholungsqualität ist ebenso wichtig wie die Dauer), <strong>Warum</strong> (Rhythmusstabilisierung und Koffeinreduktion – Schlafhygiene ist die erste Interventionslinie bei nicht-organischen Schlafstörungen im Rahmen von Anpassungsstörungen)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegekraft berät, Ben setzt um – bei der Anpassungsstörung ist die Eigenverantwortung zentral; die Pflegekraft begleitet und befähigt, übernimmt aber nicht), <strong>Wann</strong> (täglich – zirkadiane Rhythmusstabilisierung braucht Kontinuität; einmalige Beratung reicht nicht aus), <strong>Was</strong> (Koffeinverzicht, feste Zubettgehzeit, Handyverzicht, Atemübung – vier evidenzbasierte Schlafhygieneelemente, die synergistisch wirken), <strong>Wie oft</strong> (täglich – nur tägliche Protokollführung ermöglicht Mustererkennung und Zielevaluation), <strong>Womit</strong> (Schlafprotokoll mit subjektiver Qualität – die subjektive Erholungsqualität ist ebenso wichtig wie die Dauer), <strong>Wie</strong> (unterstützend beratend, mit Eigenverantwortung bei Ben – die Pflegekraft begleitet und befähigt, übernimmt aber nicht). Ziel der Maßnahme: den Schlaf-Wach-Rhythmus stabilisieren, Koffein als Verstärker der Einschlafstörung reduzieren und den Behandlungsfortschritt messen."
     },
     {
       cluster: "alltagsgestaltung",
@@ -4382,12 +4423,12 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich (1× pro Tageskliniktag)", optionen: ["täglich (1× pro Tageskliniktag)", "nur an Tagen, an denen Ben Gruppenangebote besucht", "wöchentlich zu Beginn der Woche"] },
         { text: " und dokumentiert Teilnahme und Erleben " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im Pflegebericht (Tagesplan, Teilnahme ja/nein, kurze Einschätzung des Befindens)", optionen: ["im Pflegebericht (Tagesplan, Teilnahme ja/nein, kurze Einschätzung des Befindens)", "nur mündlich in der Teambesprechung", "im Medikationsplan"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "Tagesstruktur als antidepressiven Schutzfaktor aufzubauen, soziale Isolation zu durchbrechen und Selbstwirksamkeitserfahrungen zu ermöglichen", optionen: ["Tagesstruktur als antidepressiven Schutzfaktor aufzubauen, soziale Isolation zu durchbrechen und Selbstwirksamkeitserfahrungen zu ermöglichen", "die Anwesenheitspflicht in der Tagesklinik zu dokumentieren", "Ben zu beschäftigen und abzulenken"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Pflegebericht (Tagesplan, Teilnahme ja/nein, kurze Einschätzung des Befindens)", optionen: ["mit dem Pflegebericht (Tagesplan, Teilnahme ja/nein, kurze Einschätzung des Befindens)", "nur mündlich in der Teambesprechung", "im Medikationsplan"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "partizipativ, gemeinsam mit Ben statt für ihn", optionen: ["partizipativ, gemeinsam mit Ben statt für ihn", "als fertige Vorgabe, die Ben nur abzeichnet", "unverbindlich, ohne feste Absprache"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft gemeinsam mit Ben – Partizipation ist entscheidend; Ben muss den Plan als seinen eigenen erleben, nicht als Fremdvorgabe), <strong>Wann</strong> (morgens bei Ankunft – der Tagesstart setzt den Rahmen; wer morgens strukturiert beginnt, hat weniger Rückzugsimpulse), <strong>Was</strong> (Aufstehzeit, Mahlzeiten, Gruppe, Aktivität – die vier Grundpfeiler der Tagesstruktur; kleinschrittig und mit Bens Prioritäten abgestimmt schützt vor Überforderung), <strong>Wie oft</strong> (täglich – Struktur wirkt nur durch Wiederholung; Konsequenz ist das wichtigste Element), <strong>Wo dokumentiert</strong> (Pflegebericht mit Teilnahme und Befinden – Verlaufsdokumentation macht Fortschritte sichtbar und motiviert), <strong>Warum</strong> (Tagesstruktur als antidepressiver Schutzfaktor – regelmäßige Aktivität und soziale Einbindung sind nachgewiesenermaßen wirksam bei depressiven Anpassungsstörungen und verhindern die Chronifizierung)."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft gemeinsam mit Ben – Partizipation ist entscheidend; Ben muss den Plan als seinen eigenen erleben, nicht als Fremdvorgabe), <strong>Wann</strong> (morgens bei Ankunft – der Tagesstart setzt den Rahmen; wer morgens strukturiert beginnt, hat weniger Rückzugsimpulse), <strong>Was</strong> (Aufstehzeit, Mahlzeiten, Gruppe, Aktivität – die vier Grundpfeiler der Tagesstruktur; kleinschrittig und mit Bens Prioritäten abgestimmt schützt vor Überforderung), <strong>Wie oft</strong> (täglich – Struktur wirkt nur durch Wiederholung; Konsequenz ist das wichtigste Element), <strong>Womit</strong> (Pflegebericht mit Teilnahme und Befinden – Verlaufsdokumentation macht Fortschritte sichtbar und motiviert), <strong>Wie</strong> (partizipativ, gemeinsam mit Ben – Partizipation ist entscheidend, Ben muss den Plan als seinen eigenen erleben). Ziel der Maßnahme: Tagesstruktur als antidepressiven Schutzfaktor aufbauen, soziale Isolation durchbrechen und Selbstwirksamkeitserfahrungen ermöglichen."
     },
     {
       cluster: "essen",
@@ -4403,12 +4444,12 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "3× täglich (alle Hauptmahlzeiten)", optionen: ["3× täglich (alle Hauptmahlzeiten)", "1× täglich zum Mittagessen", "nur wenn Ben sich selbst meldet"] },
         { text: " und dokumentiert Mahlzeiteneinnahme und Gewicht " },
-        { luecke: true, id: "w5", wFrage: "Wo?", correct: "im Ernährungsprotokoll (Mahlzeit eingenommen ja/nein, ungefähre Menge, Getränkeaufnahme) und im Verlaufsbericht (Gewicht 2×/Woche)", optionen: ["im Ernährungsprotokoll (Mahlzeit eingenommen ja/nein, ungefähre Menge, Getränkeaufnahme) und im Verlaufsbericht (Gewicht 2×/Woche)", "nur mündlich in der Übergabe", "ausschließlich in der Fieberkurve"] },
-        { text: ", um " },
-        { luecke: true, id: "w6", wFrage: "Warum?", correct: "eine regelmäßige Nahrungsaufnahme zu etablieren, den Gewichtsverlust zu stoppen und gemeinsames Essen als soziales Ritual zur Tagesstrukturierung zu nutzen", optionen: ["eine regelmäßige Nahrungsaufnahme zu etablieren, den Gewichtsverlust zu stoppen und gemeinsames Essen als soziales Ritual zur Tagesstrukturierung zu nutzen", "Ben zur Selbstständigkeit zu zwingen", "kalorienreiche Kost zu erzwingen, damit das Gewicht schnell steigt"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Ernährungsprotokoll (Menge, Getränkeaufnahme) und dem Verlaufsbericht (Gewicht 2×/Woche)", optionen: ["mit dem Ernährungsprotokoll (Menge, Getränkeaufnahme) und dem Verlaufsbericht (Gewicht 2×/Woche)", "nur mündlich in der Übergabe", "ausschließlich in der Fieberkurve"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "einladend, ohne Druck und mit Berücksichtigung seiner Vorlieben", optionen: ["einladend, ohne Druck und mit Berücksichtigung seiner Vorlieben", "mit Nachdruck, bis die volle Portion gegessen ist", "kommentarlos servieren, ohne Begleitung"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegekraft begleitet, Ben isst selbst – keine Übernahme, sondern Begleitung; die soziale Einbettung in die Gruppe ist therapeutisch wirksam), <strong>Wann</strong> (3× täglich zu festen Zeiten – die Regelmäßigkeit der Mahlzeiten ist ein zentrales Element der Tagesstruktur und wirkt auch auf den zirkadianen Rhythmus), <strong>Was</strong> (Gruppenessen, angepasste Portion, Lieblingsspeisen, Flüssigkeit – kein Druck, aber konsequente Einladung; Vorlieben berücksichtigen erhöht die Compliance), <strong>Wie oft</strong> (3× täglich – nur bei allen 3 Mahlzeiten entsteht eine echte Struktur), <strong>Wo dokumentiert</strong> (Ernährungsprotokoll mit Menge und Gewicht – macht Fortschritt sichtbar und ermöglicht frühzeitiges Handeln bei weiterer Gewichtsabnahme), <strong>Warum</strong> (gemeinsames Essen als soziales Ritual – Mahlzeiten sind nicht nur Ernährung, sondern Tagesanker und soziale Teilhabe; bei Anpassungsstörungen ist die Normalisierung des Alltags der wichtigste therapeutische Ansatz)."
+      feedbackDetail: "<strong>Wer</strong> (Pflegekraft begleitet, Ben isst selbst – keine Übernahme, sondern Begleitung; die soziale Einbettung in die Gruppe ist therapeutisch wirksam), <strong>Wann</strong> (3× täglich zu festen Zeiten – die Regelmäßigkeit der Mahlzeiten ist ein zentrales Element der Tagesstruktur und wirkt auch auf den zirkadianen Rhythmus), <strong>Was</strong> (Gruppenessen, angepasste Portion, Lieblingsspeisen, Flüssigkeit – kein Druck, aber konsequente Einladung; Vorlieben berücksichtigen erhöht die Compliance), <strong>Wie oft</strong> (3× täglich – nur bei allen 3 Mahlzeiten entsteht eine echte Struktur), <strong>Womit</strong> (Ernährungsprotokoll mit Menge und Gewicht – macht Fortschritt sichtbar und ermöglicht frühzeitiges Handeln bei weiterer Gewichtsabnahme), <strong>Wie</strong> (einladend, ohne Druck, mit Berücksichtigung seiner Vorlieben – erhöht die Wahrscheinlichkeit, dass er tatsächlich isst). Ziel der Maßnahme: eine regelmäßige Nahrungsaufnahme etablieren, den Gewichtsverlust stoppen und gemeinsames Essen als soziales Ritual zur Tagesstrukturierung nutzen."
     }
   ],
 
@@ -4481,6 +4522,33 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
 
 const faelle = [fall1, fall2, fall3, fall4, fall5, fall6, fall7, fall8, fall9, fall10, fall11];
 
+// Konsistenz-Check für die Evaluations-Fragen: "correct" und die feedback-Keys werden bei
+// zielErreicht/massnahme direkt über den Optionstext nachgeschlagen (bei begruendung über
+// stabile ids). Ein Tippfehler-Fix im Optionstext, der nicht überall mitgezogen wird, würde
+// sonst Scoring/Feedback still (ohne Fehler) kaputt machen - das hier macht so etwas laut.
+function validateFallData() {
+  faelle.forEach(function(f) {
+    (f.evaluation || []).forEach(function(ev, evIdx) {
+      ['zielErreicht', 'massnahme', 'begruendung'].forEach(function(key) {
+        var frage = ev.fragen && ev.fragen[key];
+        if (!frage) return;
+        var ids = frage.optionen.map(function(o) { return (typeof o === 'string') ? o : o.id; });
+        if (ids.indexOf(frage.correct) === -1) {
+          console.error('[Falldaten] "' + f.titel + '" – evaluation[' + evIdx + '].' + key +
+            ': "correct" ("' + frage.correct + '") ist in keiner der optionen (' + ids.join(', ') + ').');
+        }
+        ids.forEach(function(id) {
+          if (!(id in frage.feedback)) {
+            console.error('[Falldaten] "' + f.titel + '" – evaluation[' + evIdx + '].' + key +
+              ': kein feedback-Eintrag für Option "' + id + '".');
+          }
+        });
+      });
+    });
+  });
+}
+validateFallData();
+
 // --- Schwierigkeitsfilter (Tastatur: l/m/s/a) ---
 let fallFilter = (function(){
   try { return localStorage.getItem('fallFilter') || 'alle'; } catch(e) { return 'alle'; }
@@ -4522,7 +4590,7 @@ function cycleFallFilter() {
   resetVerbleibendeFaelle();
   // Wenn du gerade den Startscreen siehst: direkt passenden Fall ziehen
   if (currentStep === 0) {
-    fall = verbleibendeFaelle.pop();
+    naechsterFall();
   }
   updateFilterDisplay();
   render();
@@ -4559,10 +4627,20 @@ resetVerbleibendeFaelle();
 let fall = verbleibendeFaelle.pop();
 
 function naechsterFall() {
+  var justFinished = fall;
+  if (justFinished) {
+    Object.keys(justFinished).forEach(function(k) { if (k.charAt(0) === '_') delete justFinished[k]; });
+  }
   if (verbleibendeFaelle.length === 0) {
     resetVerbleibendeFaelle();
+    // Den gerade abgeschlossenen Fall nicht sofort wieder ziehen, wenn es Alternativen gibt
+    if (justFinished && verbleibendeFaelle.length > 1) {
+      var idx = verbleibendeFaelle.indexOf(justFinished);
+      if (idx !== -1) verbleibendeFaelle.splice(idx, 1);
+    }
   }
   fall = verbleibendeFaelle.pop();
+  resetCaseState();
 }
 
 
@@ -4571,25 +4649,72 @@ let currentStep = 0;
 let maxUnlockedStep = 0; // bis zu diesem Schritt darf per Stepper gesprungen werden
 let selectedCues = new Set();
 let clusterAssignments = {};
-let pesAssignmentsAll = [{}, {}, {}];
-let pesFeedbackShownAll = [false, false, false];
+let pesAssignmentsAll = fall.pes.map(function() { return {}; });
+let pesFeedbackShownAll = fall.pes.map(function() { return false; });
+let pesFreitext = fall.pes.map(function() { return ''; });
 let currentPES = 0;
-let smartSelections = [null, null, null];
-let smartFeedbackShownAll = [false, false, false];
+// Vertiefung nach Abschluss aller PESR-Diagnosen: Priorisierung + Fehler-Spotting (nur Lernmodus, ungewertet)
+let pesPrioStage = false;
+let pesPrioSelections = {};
+let pesPrioChecked = false;
+let pesFehlerSelection = null;
+let pesFehlerChecked = false;
+let smartSelections = fall.smartZiele.map(function() { return null; });
+let smartFeedbackShownAll = fall.smartZiele.map(function() { return false; });
 let currentSMART = 0;
-let sechsWSelections = [{}, {}, {}];
-let sechsWFeedbackShownAll = [false, false, false];
+let sechsWSelections = fall.sechsW.map(function() { return {}; });
+let sechsWFeedbackShownAll = fall.sechsW.map(function() { return false; });
 let currentSechsW = 0;
-let evalSelections = [{}, {}, {}];
-let evalFeedbackShownAll = [false, false, false];
+let evalSelections = fall.evaluation.map(function() { return {}; });
+let evalFeedbackShownAll = fall.evaluation.map(function() { return false; });
 let currentEval = 0;
 let stepScores = [0, 0, 0, 0, 0, 0]; // cues, cluster, pes, smart, 6w, eval
-let pesScores = [0, 0, 0];
-let smartScores = [0, 0, 0];
-let sechsWScores = [0, 0, 0];
-let evalScores = [0, 0, 0];
+let pesScores = fall.pes.map(function() { return 0; });
+let smartScores = fall.smartZiele.map(function() { return 0; });
+let sechsWScores = fall.sechsW.map(function() { return 0; });
+let evalScores = fall.evaluation.map(function() { return 0; });
 let cuesFeedbackShown = false;
 let clusterFeedbackShown = false;
+let resultRecorded = false;
+let resultIsNewRecord = false;
+
+// Setzt den gesamten fallspezifischen Zustand zurück (Auswahl, Feedback, Scores, Streak).
+// Muss laufen, sobald `fall` neu zugewiesen wird - sonst bleibt z.B. cuesFeedbackShown
+// vom vorherigen Fall stehen (etwa beim Filterwechsel per Tastenkürzel).
+function resetCaseState() {
+  maxUnlockedStep = 0;
+  selectedCues = new Set();
+  clusterAssignments = {};
+  pesAssignmentsAll = fall.pes.map(function() { return {}; });
+  pesFeedbackShownAll = fall.pes.map(function() { return false; });
+  pesScores = fall.pes.map(function() { return 0; });
+  pesFreitext = fall.pes.map(function() { return ''; });
+  currentPES = 0;
+  pesPrioStage = false;
+  pesPrioSelections = {};
+  pesPrioChecked = false;
+  pesFehlerSelection = null;
+  pesFehlerChecked = false;
+  smartSelections = fall.smartZiele.map(function() { return null; });
+  smartFeedbackShownAll = fall.smartZiele.map(function() { return false; });
+  smartScores = fall.smartZiele.map(function() { return 0; });
+  currentSMART = 0;
+  sechsWSelections = fall.sechsW.map(function() { return {}; });
+  sechsWFeedbackShownAll = fall.sechsW.map(function() { return false; });
+  sechsWScores = fall.sechsW.map(function() { return 0; });
+  currentSechsW = 0;
+  evalSelections = fall.evaluation.map(function() { return {}; });
+  evalFeedbackShownAll = fall.evaluation.map(function() { return false; });
+  evalScores = fall.evaluation.map(function() { return 0; });
+  currentEval = 0;
+  stepScores = [0, 0, 0, 0, 0, 0];
+  cuesFeedbackShown = false;
+  clusterFeedbackShown = false;
+  currentStreak = 0;
+  bestStreak = 0;
+  resultRecorded = false;
+  resultIsNewRecord = false;
+}
 
 // Modus
 let modus = 'lernen'; // 'lernen' | 'pruefung' (Standard vorausgewählt)
@@ -4616,14 +4741,6 @@ function getHighscoreForFall(fallTitel) {
   var hs = getHighscores();
   var key = fallTitel.replace(/[^a-zA-Z0-9]/g, '_');
   return hs[key] || null;
-}
-function getBestOverall() {
-  var hs = getHighscores();
-  var best = null;
-  Object.keys(hs).forEach(function(k) {
-    if (!best || hs[k].xp > best.xp) best = hs[k];
-  });
-  return best;
 }
 function getCompletedFaelleCount() {
   return Object.keys(getHighscores()).length;
@@ -4667,6 +4784,12 @@ const btnBack = document.getElementById('btnBack');
 
 // XP-Konfiguration
 const xpMax = [100, 100, 150, 100, 150, 100]; // cues, cluster, pes, smart, 6w, eval
+const STREAK_PASS_THRESHOLD = 70; // ab diesem Prozentsatz zählt ein Schritt für den Streak
+
+// XP-Anteil für einen einzelnen Teilschritt (PES/SMART/6W/Eval haben mehrere Items pro Step)
+function itemXPMax(stepIndex, itemCount) {
+  return Math.round(xpMax[stepIndex] / itemCount);
+}
 
 function showXPFlash(earned, maxXP) {
   var existing = document.getElementById('xp-flash');
@@ -4709,7 +4832,7 @@ document.addEventListener('keydown', function(e) {
   // sofort passend neu ziehen, wenn wir noch in der Fall-Startansicht sind
   resetVerbleibendeFaelle();
   if (typeof currentStep !== 'undefined' && currentStep === 0) {
-    fall = verbleibendeFaelle.pop();
+    naechsterFall();
     render();
   }
 });
@@ -4726,7 +4849,7 @@ updateStepper();
     case 0: renderStep0(); break;
     case 1: renderStep1(); break;
     case 2: renderStep2(); break;
-    case 3: renderStep3(); break;
+    case 3: (pesPrioStage ? renderStep3Vertiefung() : renderStep3()); break;
     case 4: renderStep4SMART(); break;
     case 5: renderStep5SechsW(); break;
     case 6: renderStep6Eval(); break;
@@ -4738,6 +4861,7 @@ updateStepper();
   if (currentStep === 0) btnNext.textContent = 'Weiter \u2192';
   else if (currentStep === 1) btnNext.textContent = (modus === 'pruefung' ? 'Weiter \u2192' : 'Auswertung: Cues prüfen');
   else if (currentStep === 2) btnNext.textContent = (modus === 'pruefung' ? 'Weiter \u2192' : 'Auswertung: Cluster prüfen');
+  else if (currentStep === 3 && pesPrioStage) btnNext.textContent = (pesPrioChecked ? 'Weiter zu SMART-Zielen \u2192' : 'Einschätzung prüfen');
   else if (currentStep === 3) btnNext.textContent = (modus === 'pruefung' ? 'Weiter \u2192' : 'Auswertung: PESR prüfen');
   else if (currentStep === 4) btnNext.textContent = (modus === 'pruefung' ? 'Weiter \u2192' : 'Auswertung: Ziel prüfen');
   else if (currentStep === 5) btnNext.textContent = (modus === 'pruefung' ? 'Weiter \u2192' : 'Auswertung: Maßnahme prüfen');
@@ -4931,7 +5055,7 @@ function showCueFeedback() {
 
   stepScores[0] = Math.round((correct / total) * 100);
   showXPFlash(Math.round((stepScores[0] / 100) * xpMax[0]), xpMax[0]);
-  updateStreak(stepScores[0] >= 70);
+  updateStreak(stepScores[0] >= STREAK_PASS_THRESHOLD);
 
   const fb = document.getElementById('cueFeedback');
   const missed = fall.cues.filter(c => c.relevant && !selectedCues.has(c.id));
@@ -5049,8 +5173,8 @@ function createChip(cue) {
       return;
     }
     // Toggle selection
-    document.querySelectorAll('.cluster-chip').forEach(c => c.style.outline = '');
-    chip.style.outline = '2px solid var(--accent)';
+    document.querySelectorAll('.cluster-chip').forEach(c => c.classList.remove('chip-selected'));
+    chip.classList.add('chip-selected');
     selectedChip = cue.id;
   });
 
@@ -5125,7 +5249,7 @@ function showClusterFeedback() {
 
   stepScores[1] = Math.round((correct / allRelevant) * 100);
   showXPFlash(Math.round((stepScores[1] / 100) * xpMax[1]), xpMax[1]);
-  updateStreak(stepScores[1] >= 70);
+  updateStreak(stepScores[1] >= STREAK_PASS_THRESHOLD);
 
   var fb = document.getElementById('clusterFeedback');
   fb.innerHTML = '<div class="feedback-box ' + (correct === allRelevant ? 'success' : 'info') + '" style="margin-top:10px">' +
@@ -5177,11 +5301,24 @@ function renderStep3() {
     '</div>' +
     '<div id="pesPool" style="margin-bottom:16px;"></div>' +
     '<div id="pesFields"></div>' +
+    (modus !== 'pruefung' ?
+      '<div class="freitext-box">' +
+        '<label for="pesFreitextInput">Bevor du das Ergebnis siehst: Formuliere die Pflegediagnose in einem zusammenhängenden Satz (Problem – Ursache – Symptome – Ressource).</label>' +
+        '<textarea id="pesFreitextInput" rows="3" placeholder="z. B.: Bei … besteht …, erkennbar an … Als Ressource steht … zur Verfügung."></textarea>' +
+      '</div>'
+    : '') +
     '<div id="pesFeedback"></div>' +
   '</div>';
 
   var pool = document.getElementById('pesPool');
   var fields = document.getElementById('pesFields');
+
+  var freitextEl = document.getElementById('pesFreitextInput');
+  if (freitextEl) {
+    freitextEl.value = pesFreitext[currentPES];
+    freitextEl.readOnly = pesFeedbackShownAll[currentPES];
+    freitextEl.addEventListener('input', function() { pesFreitext[currentPES] = freitextEl.value; });
+  }
 
   // PESR fields
   var labels = { P: 'Problem (Pflegediagnose)', E: 'Etiologie (Ursache/n)', S: 'Symptome / Zeichen', R: 'Ressourcen (Stärken / Vorhandenes)' };
@@ -5232,8 +5369,8 @@ function renderStep3() {
         renderStep3();
         return;
       }
-      document.querySelectorAll('#pesPool .cluster-chip').forEach(function(c) { c.style.outline = ''; });
-      chip.style.outline = '2px solid var(--accent)';
+      document.querySelectorAll('.cluster-chip').forEach(function(c) { c.classList.remove('chip-selected'); });
+      chip.classList.add('chip-selected');
       selectedPESChip = b.id;
     });
 
@@ -5287,16 +5424,131 @@ function showPESFeedback() {
     var totalPesScore = pesScores.reduce(function(a,b,i){ return pesFeedbackShownAll[i] ? a+b : a; }, 0);
     stepScores[2] = Math.round(totalPesScore / completedCount);
   }
-  showXPFlash(Math.round((pesScores[currentPES] / 100) * Math.round(xpMax[2] / fall.pes.length)), Math.round(xpMax[2] / fall.pes.length));
-  updateStreak(pesScores[currentPES] >= 70);
+  var pesItemMax = itemXPMax(2, fall.pes.length);
+  showXPFlash(Math.round((pesScores[currentPES] / 100) * pesItemMax), pesItemMax);
+  updateStreak(pesScores[currentPES] >= STREAK_PASS_THRESHOLD);
+
+  var rBaustein = pes.bausteine.find(function(b) { return b.type === 'R'; });
 
   var fb = document.getElementById('pesFeedback');
   fb.innerHTML = '<div class="feedback-box ' + (correct === pes.bausteine.length ? 'success' : 'info') + '" style="margin-top:10px">' +
     '<strong>' + correct + ' von ' + pes.bausteine.length + '</strong> Bausteinen korrekt zugeordnet.' +
     '</div>' +
     '<div class="feedback-box info" style="margin-top:8px">' +
-      '<strong>Erklärung:</strong> ' + pes.explanation +
+      '<strong>' + (pesFreitext[currentPES].trim() ? 'Musterformulierung zum Vergleich mit deinem Satz oben' : 'Erklärung') + ':</strong> ' + pes.explanation +
+    '</div>' +
+    (modus !== 'pruefung' && rBaustein ?
+      '<div class="feedback-box resource-box" style="margin-top:8px">' +
+        '<strong>Ressourcen-Fokus:</strong> Pflege heißt nicht nur, Probleme zu behandeln, sondern auch vorhandene Stärken zu nutzen. Hier: ' + rBaustein.text +
+      '</div>'
+    : '');
+}
+
+// ---- STEP 3 VERTIEFUNG: Priorisierung + Fehler-Spotting (nur Lernmodus, ungewertet) ----
+var PRIO_ORDER = { 'Akutes Problem': 1, 'Potenzielles Problem': 2, 'Chronisches Problem': 3 };
+var PRIO_OPTIONS = ['Akutes Problem', 'Potenzielles Problem', 'Chronisches Problem'];
+
+function renderStep3Vertiefung() {
+  var orderKey = '_shuffledPesVertiefung';
+  if (!fall[orderKey]) {
+    fall[orderKey] = fall.pes.map(function(p, i) { return i; }).sort(function() { return Math.random() - 0.5; });
+  }
+  var order = fall[orderKey];
+
+  var prioRowsHtml = order.map(function(i) {
+    var p = fall.pes[i];
+    var sel = pesPrioSelections[i] || '';
+    var statusClass = '';
+    if (pesPrioChecked) statusClass = (sel === p.prioritaet) ? ' correct' : ' incorrect';
+    var optionsHtml = PRIO_OPTIONS.map(function(opt) {
+      return '<option value="' + opt + '"' + (sel === opt ? ' selected' : '') + '>' + opt + '</option>';
+    }).join('');
+    return '<div class="prio-row">' +
+      '<span class="prio-row-label">' + p.clusterName + '</span>' +
+      '<span class="w-select' + statusClass + '">' +
+        '<select data-idx="' + i + '" style="font-size:16px"' + (pesPrioChecked ? ' disabled' : '') + '>' +
+          '<option value="">- auswaehlen -</option>' + optionsHtml +
+        '</select>' +
+      '</span>' +
     '</div>';
+  }).join('');
+
+  var recommendedHtml = '';
+  if (pesPrioChecked) {
+    var sorted = fall.pes.slice().sort(function(a, b) { return PRIO_ORDER[a.prioritaet] - PRIO_ORDER[b.prioritaet]; });
+    recommendedHtml = '<div class="feedback-box info" style="margin-top:12px">' +
+      '<strong>Empfohlene Bearbeitungsreihenfolge:</strong> ' +
+      sorted.map(function(p) { return p.clusterName + ' (' + p.prioritaet + ')'; }).join(' → ') +
+      '<br><span style="opacity:.7">Bei gleicher Dringlichkeitsstufe entscheidest du situativ, was zuerst drankommt.</span>' +
+    '</div>';
+  }
+
+  // Fehler-Spotting: nutzt das erste PESR-Cluster des Falls, P und E vertauscht angezeigt
+  var demo = fall.pes[0];
+  var pBaustein = demo.bausteine.find(function(b) { return b.type === 'P'; });
+  var eBaustein = demo.bausteine.find(function(b) { return b.type === 'E'; });
+
+  var fehlerOptionsData = [
+    { id: 'pe', text: 'Problem und Ursache (P und E) sind vertauscht', correct: true },
+    { id: 'none', text: 'Die Zuordnung ist korrekt', correct: false },
+    { id: 'sr', text: 'Symptom und Ressource (S und R) sind vertauscht', correct: false }
+  ];
+  var fehlerShuffleKey = '_shuffledPesFehler';
+  if (!fall[fehlerShuffleKey]) {
+    fall[fehlerShuffleKey] = fehlerOptionsData.slice().sort(function() { return Math.random() - 0.5; });
+  }
+  var fehlerOptions = fall[fehlerShuffleKey];
+
+  var fehlerOptionsHtml = fehlerOptions.map(function(opt) {
+    var style = 'display:block;width:100%;text-align:left;padding:12px 16px;margin:8px 0;border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;font-size:13px;line-height:1.5;transition:var(--transition);background:' + cardBg() + ';color:' + cardFg() + ';box-shadow:var(--shadow-sm)';
+    if (!pesFehlerChecked && pesFehlerSelection === opt.id) {
+      style += ';border-color:var(--accent);background:var(--accent-light)';
+    }
+    if (pesFehlerChecked) {
+      if (opt.correct) style += ';border-color:var(--success);background:var(--success-bg)';
+      else if (pesFehlerSelection === opt.id) style += ';border-color:var(--error);background:var(--error-bg)';
+    }
+    return '<div class="fehler-opt" data-id="' + opt.id + '" style="' + style + '">' + opt.text + '</div>';
+  }).join('');
+
+  var fehlerFeedbackHtml = '';
+  if (pesFehlerChecked) {
+    var wasCorrect = pesFehlerSelection === 'pe';
+    fehlerFeedbackHtml = '<div class="feedback-box ' + (wasCorrect ? 'success' : 'info') + '" style="margin-top:10px">' +
+      (wasCorrect
+        ? '<strong>Genau!</strong> "' + pBaustein.text + '" ist das Problem (P), "' + eBaustein.text + '" ist die Ursache (E) - nicht umgekehrt.'
+        : '<strong>Nicht ganz.</strong> "' + pBaustein.text + '" wurde hier faelschlich als Ursache (E) beschriftet, "' + eBaustein.text + '" als Problem (P). Richtig ist es umgekehrt.') +
+    '</div>';
+  }
+
+  contentEl.innerHTML = '<div class="card">' +
+    '<h2>Zwischenschritt: Prioritaet einschaetzen</h2>' +
+    '<div class="instruction">' +
+      'Du hast alle Pflegediagnosen dieses Falls formuliert. Bevor es mit den Zielen weitergeht: Ordne jeder Diagnose ihre Dringlichkeitsstufe zu. Merksatz: <strong>akut vor potenziell vor chronisch</strong>.' +
+    '</div>' +
+    prioRowsHtml +
+    recommendedHtml +
+    '<div class="instruction" style="margin-top:20px">' +
+      '<strong>Blick ueber die Schulter:</strong> Eine Mitschuelerin hat die erste Diagnose so zugeordnet: "' + eBaustein.text + '" als <strong>Problem</strong>, "' + pBaustein.text + '" als <strong>Ursache</strong>. Was wurde hier vertauscht?' +
+    '</div>' +
+    fehlerOptionsHtml +
+    fehlerFeedbackHtml +
+  '</div>';
+
+  document.querySelectorAll('.prio-row select').forEach(function(sel) {
+    sel.addEventListener('change', function() {
+      if (pesPrioChecked) return;
+      pesPrioSelections[parseInt(sel.dataset.idx, 10)] = sel.value;
+    });
+  });
+
+  document.querySelectorAll('.fehler-opt').forEach(function(div) {
+    div.addEventListener('click', function() {
+      if (pesFehlerChecked) return;
+      pesFehlerSelection = div.dataset.id;
+      renderStep3Vertiefung();
+    });
+  });
 }
 
 // ---- STEP 4: Ergebnis ----
@@ -5406,8 +5658,9 @@ function showSMARTFeedback() {
     var totalSmartScore = smartScores.reduce(function(a,b,i){ return smartFeedbackShownAll[i] ? a+b : a; }, 0);
     stepScores[3] = Math.round(totalSmartScore / completedCount);
   }
-  showXPFlash(Math.round((smartScores[currentSMART] / 100) * Math.round(xpMax[3] / fall.smartZiele.length)), Math.round(xpMax[3] / fall.smartZiele.length));
-  updateStreak(smartScores[currentSMART] >= 70);
+  var smartItemMax = itemXPMax(3, fall.smartZiele.length);
+  showXPFlash(Math.round((smartScores[currentSMART] / 100) * smartItemMax), smartItemMax);
+  updateStreak(smartScores[currentSMART] >= STREAK_PASS_THRESHOLD);
 
   var fb = document.getElementById('smartFeedback');
   var isCorrect = selected === correctOpt.id;
@@ -5428,7 +5681,7 @@ function renderStep5SechsW() {
       '<div class="ori-icon">6</div>' +
       '<div class="ori-body">' +
         '<div class="ori-what">Was passiert hier?</div>' +
-        '<div class="ori-why">Jetzt planst du eine konkrete Maßnahme. Damit sie umsetzbar und überprüfbar ist, muss sie alle <strong>' + fach('6 W', '6 W-Fragen') + '</strong> beantworten: <strong>Wer</strong> führt es durch? <strong>Was</strong> genau wird getan? <strong>Wann</strong> (Zeitpunkt)? <strong>Wie oft</strong> (Häufigkeit)? <strong>Wo</strong>? <strong>Warum</strong> (Begründung)?</div>' +
+        '<div class="ori-why">Jetzt planst du eine konkrete Maßnahme. Damit sie umsetzbar und überprüfbar ist, muss sie alle <strong>' + fach('6 W', '6 W-Fragen') + '</strong> beantworten: <strong>Wer</strong> führt es durch? <strong>Was</strong> genau wird getan? <strong>Wann</strong> (Zeitpunkt)? <strong>Wie oft</strong> (Häufigkeit)? <strong>Womit</strong> (Hilfsmittel/Ort)? <strong>Wie</strong> (Art und Weise)?</div>' +
         '<div class="ori-next">Danach: Ergebnis bewerten (Evaluation) \u2192</div>' +
       '</div>' +
     '</div>' +
@@ -5464,7 +5717,7 @@ function renderStep5SechsW() {
 
     var sel = document.createElement('select');
     sel.dataset.id = teil.id;
-    sel.style.cssText = 'width:100%;padding:10px 12px;font-size:14px;border:1px solid var(--accent);border-radius:var(--radius-sm);background:'+cardBg()+';color:'+cardFg()+';font-family:inherit;cursor:pointer;box-shadow:var(--shadow-sm);-webkit-appearance:auto;appearance:auto;transition:var(--transition)';
+    sel.style.cssText = 'width:100%;padding:10px 12px;font-size:16px;border:1px solid var(--accent);border-radius:var(--radius-sm);background:'+cardBg()+';color:'+cardFg()+';font-family:inherit;cursor:pointer;box-shadow:var(--shadow-sm);-webkit-appearance:auto;appearance:auto;transition:var(--transition)';
 
     var defOpt = document.createElement('option');
     defOpt.value = ''; defOpt.textContent = '-- wählen --'; defOpt.disabled = true;
@@ -5527,8 +5780,9 @@ function showSechsWFeedback() {
     var total6W = sechsWScores.reduce(function(a,b,i){ return sechsWFeedbackShownAll[i] ? a+b : a; }, 0);
     stepScores[4] = Math.round(total6W / completedCount);
   }
-  showXPFlash(Math.round((sechsWScores[currentSechsW] / 100) * Math.round(xpMax[4] / fall.sechsW.length)), Math.round(xpMax[4] / fall.sechsW.length));
-  updateStreak(sechsWScores[currentSechsW] >= 70);
+  var sechsWItemMax = itemXPMax(4, fall.sechsW.length);
+  showXPFlash(Math.round((sechsWScores[currentSechsW] / 100) * sechsWItemMax), sechsWItemMax);
+  updateStreak(sechsWScores[currentSechsW] >= STREAK_PASS_THRESHOLD);
 
   // Show correct answers for incorrect ones
   var correctionHtml = '';
@@ -5680,8 +5934,9 @@ function showEvalFeedback() {
     var totalEval = evalScores.reduce(function(a,b,i){ return evalFeedbackShownAll[i] ? a+b : a; }, 0);
     stepScores[5] = Math.round(totalEval / completedCount);
   }
-  showXPFlash(Math.round((evalScores[currentEval] / 100) * Math.round(xpMax[5] / fall.evaluation.length)), Math.round(xpMax[5] / fall.evaluation.length));
-  updateStreak(evalScores[currentEval] >= 70);
+  var evalItemMax = itemXPMax(5, fall.evaluation.length);
+  showXPFlash(Math.round((evalScores[currentEval] / 100) * evalItemMax), evalItemMax);
+  updateStreak(evalScores[currentEval] >= STREAK_PASS_THRESHOLD);
 
   var fb = document.getElementById('evalFeedback');
   fb.innerHTML = '<div class="feedback-box ' + (correct === 3 ? 'success' : 'info') + '" style="margin-top:12px">' +
@@ -5689,135 +5944,9 @@ function showEvalFeedback() {
   '</div>';
 }
 
-// ---- SESSION: Ergebnisse sammeln ----
-function sessionPush(entry) {
-  try {
-    var arr = JSON.parse(localStorage.getItem('crt_session_v1') || '[]');
-    arr.push(entry);
-    localStorage.setItem('crt_session_v1', JSON.stringify(arr));
-  } catch(e) {}
-}
-function sessionCount() {
-  try { return JSON.parse(localStorage.getItem('crt_session_v1') || '[]').length; } catch(e) { return 0; }
-}
-function clearSession() {
-  showConfirm(
-    'Session leeren?',
-    'Alle ' + sessionCount() + ' gespeicherten Ergebnisse werden gelöscht.',
-    'Leeren',
-    function() {
-      try { localStorage.removeItem('crt_session_v1'); } catch(e) {}
-      var btn = document.getElementById('btn-session-export');
-      if (btn) btn.textContent = 'Session exportieren (0 Fälle)';
-    }
-  );
-}
-function exportSession() {
-  var kuerzelInput = document.getElementById('export-kuerzel');
-  var typed = kuerzelInput ? kuerzelInput.value.trim() : '';
-  var saved = '';
-  try { saved = localStorage.getItem('crt_kuerzel') || ''; } catch(e) {}
-  var kuerzel = typed || saved || 'anonym';
-  if (kuerzel !== 'anonym') try { localStorage.setItem('crt_kuerzel', kuerzel); } catch(e) {}
-  if (!typed && kuerzel !== 'anonym' && kuerzelInput) kuerzelInput.value = kuerzel;
-  try {
-    var arr = JSON.parse(localStorage.getItem('crt_session_v1') || '[]');
-    if (arr.length === 0) { showToast('Noch keine Ergebnisse in dieser Session.'); return; }
-    var exportData = arr.map(function(e) {
-      var d = { kuerzel: kuerzel, datum: e.datum, uhrzeit: e.uhrzeit,
-        fall: e.fall, setting: e.setting, schwierigkeit: e.schwierigkeit,
-        modus: e.modus, gesamtXP: e.gesamtXP, maxXP: e.maxXP,
-        level: e.level, levelLabel: e.levelLabel, schritte: {} };
-      for (var i = 0; i < (e.xpLabels || []).length; i++) {
-        d.schritte[e.xpLabels[i]] = { prozent: e.stepScores[i], xpErreicht: e.xpEarned[i], xpMax: e.xpMax[i] };
-      }
-      return d;
-    });
-    var safe = function(s) { return String(s).replace(/[^a-zA-Z0-9äöüÄÖÜß_-]+/g, '-'); };
-    var datum = new Date().toISOString().slice(0, 10);
-    downloadBlob(JSON.stringify(exportData, null, 2),
-      'CRT_Session_' + safe(kuerzel) + '_' + datum + '_' + arr.length + 'Faelle.json',
-      'application/json');
-  } catch(e) { showToast('Fehler: ' + e.message); }
-}
-
-// ---- EXPORT: Ergebnisse lokal herunterladen ----
-function exportResultJSON() {
-  if (!window.lastResult) { showToast('Kein Ergebnis zum Exportieren vorhanden.'); return; }
-  var r = window.lastResult;
-  var kuerzelInput = document.getElementById('export-kuerzel');
-  var kuerzel = (kuerzelInput && kuerzelInput.value.trim()) || 'anonym';
-  if (kuerzel !== 'anonym') try { localStorage.setItem('crt_kuerzel', kuerzel); } catch(e) {}
-  var jetzt = new Date();
-
-  var data = {
-    kuerzel: kuerzel,
-    datum: jetzt.toISOString().slice(0, 10),
-    uhrzeit: jetzt.toTimeString().slice(0, 5),
-    fall: r.fall,
-    setting: r.setting,
-    schwierigkeit: r.schwierigkeit,
-    modus: r.modus,
-    gesamtXP: r.totalXP,
-    maxXP: r.maxXP,
-    level: r.level,
-    levelLabel: r.levelLabel,
-    schritte: {}
-  };
-  for (var i = 0; i < r.xpLabels.length; i++) {
-    data.schritte[r.xpLabels[i]] = {
-      prozent: r.stepScores[i],
-      xpErreicht: r.xpEarned[i],
-      xpMax: r.xpMax[i]
-    };
-  }
-
-  var safe = function(s) { return String(s).replace(/[^a-zA-Z0-9äöüÄÖÜß_-]+/g, '-'); };
-  var dateiname = 'CRT_' + safe(kuerzel) + '_' + data.datum + '_' + safe(r.fall) + '.json';
-  downloadBlob(JSON.stringify(data, null, 2), dateiname, 'application/json');
-}
-
-function exportResultCSV() {
-  if (!window.lastResult) { showToast('Kein Ergebnis zum Exportieren vorhanden.'); return; }
-  var r = window.lastResult;
-  var kuerzelInput = document.getElementById('export-kuerzel');
-  var kuerzel = (kuerzelInput && kuerzelInput.value.trim()) || 'anonym';
-  if (kuerzel !== 'anonym') try { localStorage.setItem('crt_kuerzel', kuerzel); } catch(e) {}
-  var jetzt = new Date();
-  var datum = jetzt.toISOString().slice(0, 10);
-
-  var header = ['Kuerzel','Datum','Fall','Setting','Schwierigkeit','Modus','GesamtXP','MaxXP','Level'];
-  for (var i = 0; i < r.xpLabels.length; i++) header.push(r.xpLabels[i] + ' (%)');
-
-  var row = [kuerzel, datum, r.fall, r.setting, r.schwierigkeit, r.modus, r.totalXP, r.maxXP, r.level];
-  for (var j = 0; j < r.stepScores.length; j++) row.push(r.stepScores[j]);
-
-  var csv = '\ufeff' + header.join(';') + '\n' + row.map(function(v) {
-    var s = String(v);
-    return s.indexOf(';') >= 0 ? '"' + s.replace(/"/g, '""') + '"' : s;
-  }).join(';') + '\n';
-
-  var safe = function(s) { return String(s).replace(/[^a-zA-Z0-9äöüÄÖÜß_-]+/g, '-'); };
-  var dateiname = 'CRT_' + safe(kuerzel) + '_' + datum + '.csv';
-  downloadBlob(csv, dateiname, 'text/csv;charset=utf-8');
-}
-
-function downloadBlob(inhalt, dateiname, mime) {
-  var blob = new Blob([inhalt], { type: mime });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = dateiname;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(function() { URL.revokeObjectURL(url); }, 100);
-}
-
 // ---- STEP 7: Ergebnis ----
 function renderStepResult() {
-  // XP-System: max XP pro Schritt
-  var xpMax = [100, 100, 150, 100, 150, 100]; // cues, cluster, pes, smart, 6w, eval
+  // XP-System: max XP pro Schritt (siehe xpMax-Konstante weiter oben)
   var xpLabels = ['Cues erkennen', 'ATL-Zuordnung', 'PESR-Diagnosen', 'SMART-Ziele', '6-W Maßnahmen', 'Evaluation'];
   var totalMaxXP = 700;
 
@@ -5829,9 +5958,14 @@ function renderStepResult() {
     totalXP += earned;
   }
 
-  // Highscore prüfen und speichern
-  var isNewRecord = saveHighscore(fall.titel, totalXP);
-  var prevHighscore = getHighscoreForFall(fall.titel);
+  // Highscore prüfen und speichern (nur beim ersten Rendern dieses Ergebnisses -
+  // sonst würde z.B. ein Dark-Mode-Toggle auf der Ergebnisseite den Rekord erneut
+  // "auswerten" und das Badge inkonsistent ein-/ausblenden)
+  if (!resultRecorded) {
+    resultIsNewRecord = saveHighscore(fall.titel, totalXP);
+    resultRecorded = true;
+  }
+  var isNewRecord = resultIsNewRecord;
 
   // Level-System
   var levels = [
@@ -5859,7 +5993,7 @@ function renderStepResult() {
     'Arbeite die ATL nach Juchli nochmals durch. Welche Beobachtungen gehören zu Mobilität, welche zu Ernährung, welche zu Kommunikation? Thematisches Ordnen ist die Grundlage jeder Pflegediagnose.',
     'Beim PESR-Schema immer in dieser Reihenfolge vorgehen: erst das <strong>Problem</strong> benennen, dann die <strong>Ursache</strong> (Etiologie), dann erkennbare <strong>Zeichen</strong> (Symptome), dann <strong>Ressourcen</strong>. Baustein für Baustein.',
     'Prüfe Ziele auf alle 5 SMART-Kriterien – besonders <em>Messbar</em> (wie viel, wie oft?) und <em>Terminiert</em> (bis wann?) werden häufig zu vage formuliert.',
-    'Eine vollständige Pflegemaßnahme beantwortet alle 6 W. Besonders <em>Was</em> (konkret benennen, nicht nur „unterstützen") und <em>Warum</em> (pflegerische Begründung, kein Allgemeinplatz) sind entscheidend.',
+    'Eine vollständige Pflegemaßnahme beantwortet alle 6 W. Besonders <em>Was</em> (konkret benennen, nicht nur „unterstützen") und <em>Wie</em> (die Art und Weise der Durchführung, nicht nur die Begründung) sind entscheidend.',
     'Bei der Evaluation: erst prüfen, ob das Ziel tatsächlich erreicht wurde – dann begründen, warum die Maßnahme beibehalten, angepasst oder beendet werden soll. Beides gehört zusammen.'
   ];
 
@@ -5967,72 +6101,7 @@ function renderStepResult() {
         '<strong>Hinweis:</strong> Dieser Trainer ist eine <em>Lernhilfe</em>, kein Prüfungsinstrument. Im echten Pflegealltag gibt es oft mehrere vertretbare Wege.' +
       '</p>' +
     '</div>' +
-    /* Ergebnis-Senden-Funktion (Session-Export) aktuell deaktiviert
-    '<details style="margin-top:14px">' +
-      '<summary style="font-size:12px;color:var(--text-muted,#9ca3af);cursor:pointer;user-select:none;list-style:none;display:flex;align-items:center;gap:5px">' +
-        '&#9656; Ergebnis an Dozent/in senden' +
-      '</summary>' +
-      '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">' +
-        '<input type="text" id="export-kuerzel" maxlength="12" placeholder="Kürzel z.B. FM98" ' +
-               'title="1. Buchstabe Vorname + 1. Buchstabe Nachname + letzte 2 Ziffern Geburtsjahr. Immer gleich eingeben!" ' +
-               'style="-webkit-appearance:none;appearance:none;box-sizing:border-box;padding:2px 2px;border:none;border-bottom:1px dotted var(--border,#aaa);border-radius:0;font-size:13px;font-family:inherit;width:140px;color:var(--text,#374151);background:transparent;outline:none">' +
-        '<button type="button" id="btn-session-export" onclick="exportSession()" ' +
-                'style="border:none;background:transparent;cursor:pointer;font-size:13px;font-family:inherit;color:var(--text-muted,#4b5563);padding:0;text-decoration:underline;text-decoration-style:dotted;white-space:nowrap">' +
-          '&#8595; Session exportieren (… F\u00e4lle)' +
-        '</button>' +
-        '<span style="color:var(--text-muted,#ccc);font-size:12px;user-select:none">&middot;</span>' +
-        '<button type="button" onclick="clearSession()" ' +
-                'style="border:none;background:transparent;cursor:pointer;font-size:12px;font-family:inherit;color:var(--text-muted,#aaa);padding:0;text-decoration:underline;text-decoration-style:dotted;white-space:nowrap">' +
-          'leeren' +
-        '</button>' +
-      '</div>' +
-    '</details>' +
-    */
   '</div>';
-
-  // --- Ergebnis speichern (muss zuerst!) ---
-  var jetzt = new Date();
-  window.lastResult = {
-    fall: fall.titel,
-    setting: fall.setting,
-    schwierigkeit: fall.schwierigkeit,
-    modus: modus,
-    totalXP: totalXP,
-    maxXP: totalMaxXP,
-    level: levels.indexOf(currentLevel) + 1,
-    levelLabel: currentLevel.label,
-    stepScores: stepScores.slice(),
-    xpEarned: xpEarned.slice(),
-    xpMax: xpMax.slice(),
-    xpLabels: xpLabels.slice()
-  };
-
-  // --- In Session schreiben ---
-  sessionPush({
-    datum: jetzt.toISOString().slice(0, 10),
-    uhrzeit: jetzt.toTimeString().slice(0, 5),
-    fall: window.lastResult.fall,
-    setting: window.lastResult.setting,
-    schwierigkeit: window.lastResult.schwierigkeit,
-    modus: window.lastResult.modus,
-    gesamtXP: window.lastResult.totalXP,
-    maxXP: window.lastResult.maxXP,
-    level: window.lastResult.level,
-    levelLabel: window.lastResult.levelLabel,
-    stepScores: window.lastResult.stepScores.slice(),
-    xpEarned: window.lastResult.xpEarned.slice(),
-    xpMax: window.lastResult.xpMax.slice(),
-    xpLabels: window.lastResult.xpLabels.slice()
-  });
-
-  // --- Kürzel vorausfüllen + Button-Zähler ---
-  (function() {
-    var saved = localStorage.getItem('crt_kuerzel');
-    var inp = document.getElementById('export-kuerzel');
-    if (inp && saved) inp.value = saved;
-    var btn = document.getElementById('btn-session-export');
-    if (btn) btn.textContent = '\u2193 Session exportieren (' + sessionCount() + ' F\u00e4lle)';
-  })();
 }
 
 // ---- NAVIGATION ----
@@ -6081,6 +6150,23 @@ btnNext.addEventListener('click', function() {
     currentStep = 3;
     currentPES = 0;
     render();
+  } else if (currentStep === 3 && pesPrioStage) {
+    if (!pesPrioChecked) {
+      var allPrioSet = fall.pes.every(function(p, i) { return !!pesPrioSelections[i]; });
+      if (!allPrioSet || !pesFehlerSelection) {
+        showToast('Bitte fülle beide Übungen aus, bevor du weitermachst.');
+        return;
+      }
+      pesPrioChecked = true;
+      pesFehlerChecked = true;
+      renderStep3Vertiefung();
+      btnNext.textContent = 'Weiter zu SMART-Zielen \u2192';
+      return;
+    }
+    pesPrioStage = false;
+    currentStep = 4;
+    currentSMART = 0;
+    render();
   } else if (currentStep === 3) {
     if (!pesFeedbackShownAll[currentPES]) {
       var assignedPES = Object.keys(pesAssignmentsAll[currentPES]).length;
@@ -6113,10 +6199,14 @@ btnNext.addEventListener('click', function() {
       currentPES++;
       renderStep3();
       btnNext.textContent = 'Auswertung: PESR prüfen';
-    } else {
+    } else if (modus === 'pruefung') {
       currentStep = 4;
       currentSMART = 0;
       render();
+    } else {
+      pesPrioStage = true;
+      renderStep3Vertiefung();
+      btnNext.textContent = 'Einschätzung prüfen';
     }
   } else if (currentStep === 4) {
     if (!smartFeedbackShownAll[currentSMART]) {
@@ -6228,32 +6318,7 @@ btnNext.addEventListener('click', function() {
     }
   } else if (currentStep === 7) {
     currentStep = 0;
-    maxUnlockedStep = 0;
-    selectedCues = new Set();
-    clusterAssignments = {};
-    pesAssignmentsAll = [{}, {}, {}];
-    pesFeedbackShownAll = [false, false, false];
-    pesScores = [0, 0, 0];
-    currentPES = 0;
-    smartSelections = [null, null, null];
-    smartFeedbackShownAll = [false, false, false];
-    smartScores = [0, 0, 0];
-    currentSMART = 0;
-    sechsWSelections = [{}, {}, {}];
-    sechsWFeedbackShownAll = [false, false, false];
-    sechsWScores = [0, 0, 0];
-    currentSechsW = 0;
-    evalSelections = [{}, {}, {}];
-    evalFeedbackShownAll = [false, false, false];
-    evalScores = [0, 0, 0];
-    currentEval = 0;
-    stepScores = [0, 0, 0, 0, 0, 0];
-    cuesFeedbackShown = false;
-    clusterFeedbackShown = false;
-    currentStreak = 0;
-    bestStreak = 0;
-    Object.keys(fall).forEach(function(k) { if (k.charAt(0) === '_') delete fall[k]; });
-    // Neuer Fall
+    // Neuer Fall (naechsterFall() räumt den alten Fall auf und resettet den gesamten Zustand)
     naechsterFall();
     render();
   }
@@ -6294,6 +6359,11 @@ btnBack.addEventListener('click', function() {
       btnNext.textContent = 'Auswertung: Ziel prüfen';
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (currentStep === 3 && pesPrioStage) {
+    pesPrioStage = false;
+    renderStep3();
+    btnNext.textContent = 'Weiter zu SMART-Zielen →';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   } else if (currentStep === 3 && currentPES > 0) {
     currentPES--;
     renderStep3();
@@ -6320,7 +6390,8 @@ btnBack.addEventListener('click', function() {
 (function() {
   var html = document.documentElement;
   var logo = document.getElementById('appLogo');
-  var stored = localStorage.getItem('cr-theme');
+  var stored = null;
+  try { stored = localStorage.getItem('cr-theme'); } catch(e) {}
   var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   var isDark = stored ? stored === 'dark' : prefersDark;
 
@@ -6339,7 +6410,7 @@ btnBack.addEventListener('click', function() {
     var logoStrokes = document.getElementById('logoStrokes');
     if (logoStrokes) logoStrokes.style.stroke = dark ? '#2dd4bf' : '#0d7377';
     if (logo) logo.title = dark ? 'Light Mode aktivieren' : 'Dark Mode aktivieren';
-    localStorage.setItem('cr-theme', dark ? 'dark' : 'light');
+    try { localStorage.setItem('cr-theme', dark ? 'dark' : 'light'); } catch(e) {}
     syncThemeIcon();
     var toggle = document.getElementById('sett-toggle-theme');
     if (toggle) toggle.classList.toggle('on', dark);
@@ -6402,7 +6473,7 @@ btnBack.addEventListener('click', function() {
         fallFilter = btn.dataset.filter;
         try { localStorage.setItem('fallFilter', fallFilter); } catch(e) {}
         resetVerbleibendeFaelle();
-        if (currentStep === 0) fall = verbleibendeFaelle.pop();
+        if (currentStep === 0) naechsterFall();
         updateFilterDisplay();
         settingsPanel.classList.remove('open');
         btnSettings.classList.remove('panel-open');
