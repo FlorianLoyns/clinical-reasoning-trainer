@@ -175,10 +175,13 @@
     /* Feedback markers */
     .cue-item.correct { border-color:var(--success); background:var(--success-bg); }
     .cue-item.correct .check { border-color:var(--success); background:var(--success); }
+    .cue-item.correct .check::after { content:'✓'; color:#fff; font-size:13px; font-weight:700; }
     .cue-item.incorrect { border-color:var(--error); background:var(--error-bg); }
     .cue-item.incorrect .check { border-color:var(--error); background:var(--error); }
+    .cue-item.incorrect .check::after { content:'✗'; color:#fff; font-size:13px; font-weight:700; }
     .cue-item.missed { border-color:var(--success); border-style:dashed; background:var(--bg); }
     .cue-item.missed .check { border-color:var(--success); background:var(--bg); }
+    .cue-item.missed .check::after { content:'!'; color:var(--success); font-size:13px; font-weight:700; }
 
     /* Cluster zones */
     .cluster-zone {
@@ -192,7 +195,7 @@
     }
     .cluster-chip {
       display:inline-block; border:1px solid var(--border);
-      border-radius:var(--radius-full); padding:6px 14px; margin:3px 4px;
+      border-radius:var(--radius-md); padding:6px 14px; margin:3px 4px;
       font-size:13px; background:var(--bg); cursor:grab;
       user-select:none; transition:var(--transition);
       box-shadow:var(--shadow-sm);
@@ -201,6 +204,9 @@
     .cluster-chip:active { cursor:grabbing; opacity:.7; transform:scale(.97); }
     .cluster-chip.correct-chip { border-color:var(--success); background:var(--success-bg); }
     .cluster-chip.incorrect-chip { border-color:var(--error); background:var(--error-bg); }
+    /* Nicht nur Farbe: Icon ergänzt richtig/falsch für Rot-Grün-Sehschwäche */
+    .cluster-chip.correct-chip::after { content:' ✓'; color:var(--success); font-weight:700; }
+    .cluster-chip.incorrect-chip::after { content:' ✗'; color:var(--error); font-weight:700; }
     /* Tap-to-place (Touch): deutlich sichtbarer Zustand für den gerade "in der Hand" gehaltenen Chip */
     .cluster-chip.chip-selected {
       border-color:var(--accent); background:var(--accent-light);
@@ -237,6 +243,9 @@
 
     /* Freitext-Reflexion (z.B. PESR in eigenen Worten formulieren) */
     .freitext-box { margin-top:16px; }
+    .freitext-box summary { cursor:pointer; font-size:13px; font-weight:700; color:var(--accent); padding:4px 0; }
+    .freitext-box summary:hover { text-decoration:underline; }
+    .freitext-box[open] summary { margin-bottom:8px; }
     .freitext-box label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; }
     .freitext-box textarea {
       width:100%; padding:12px; font-size:16px; font-family:inherit; line-height:1.5;
@@ -2810,15 +2819,15 @@ Er arbeitet als Buchhalter und spielt in seiner Freizeit gerne Schach. Seine Fra
     },
     {
       cluster: "atmen", clusterName: "Atmung / Pneumonierisiko",
-      prioritaet: "Akutes Problem",
+      prioritaet: "Potenzielles Problem",
       bausteine: [
         { id: "b2a", text: "Gefahr einer Lungenkomplikation (Pneumonie/Atelektasen) durch beeinträchtigte Atemfunktion", type: "P" },
         { id: "b2b", text: "Schmerzbedingte Schonatmung und Zurückhalten von Hustenstoß wegen Schmerzangst", type: "E" },
-        { id: "b2c", text: "Flache, oberflächliche Atmung, Temperatur 37,8 °C, Aussage 'bloß nicht husten'", type: "S" },
+        { id: "b2c", text: "Hauseigene Risikoeinschätzung Pneumonie/Atelektase, Tag 2: 3 von 3 Risikofaktoren erfüllt (flache Schonatmung, vermiedener Hustenstoß, subfebrile Temperatur 37,8 °C) = erhöhtes Risiko", type: "S" },
         { id: "b2e", text: "Bauchverband ist trocken und intakt (objektiver Beweis für Wundsicherheit), Patient ist intelligent und kann Techniken verstehen (Buchhalter, spielt Schach)", type: "R" },
         { id: "b2d", text: "Bauchverband ist trocken und intakt", type: "X" },
       ],
-      explanation: "Die Gefahr der Lungenkomplikation (Pneumonierisiko) ist das <strong>Problem</strong> (P). Die <strong>Ursachen</strong> (E) liegen im Schmerz: Es tut weh, also atmet er nicht tief ein und hustet nicht ab. Die <strong>Symptome/Risikoindikatoren</strong> (S) sind die sichtbare Schonatmung und das subfebrile Fieber. Der trockene Verband zeigt, dass die Wunde okay ist, gehört aber nicht in die Atem-Diagnose."
+      explanation: "Die Gefahr der Lungenkomplikation (Pneumonierisiko) ist das <strong>Problem</strong> (P). Die <strong>Ursachen</strong> (E) liegen im Schmerz: Es tut weh, also atmet er nicht tief ein und hustet nicht ab. Bei potenziellen Problemen gibt es keine Symptome im eigentlichen Sinn, sondern eine <strong>Risikoeinschätzung</strong> (S) mit Datum und Einstufung - hier: 3 von 3 Risikofaktoren erfüllt, erhöhtes Risiko. Der trockene Verband zeigt, dass die Wunde okay ist, gehört aber nicht in die Atem-Diagnose."
     },
     {
       cluster: "sich-bewegen", clusterName: "Immobilität / Thromboserisiko",
@@ -3068,15 +3077,15 @@ Der Ehemann sitzt am Bett und versucht, sie zu füttern, schiebt ihr den Löffel
   pes: [
     {
       cluster: "essen-trinken", clusterName: "Schluckstörung / Aspirationsgefahr",
-      prioritaet: "Akutes Problem",
+      prioritaet: "Potenzielles Problem",
       bausteine: [
         { id: "b1a", text: "Hohe Aspirationsgefahr (Verschlucken) bei Dysphagie", type: "P" },
         { id: "b1b", text: "Neurologische Schluckstörung nach Apoplex, herabgesetzter Schutzreflex, zu schnelle Nahrungsangabe durch Ehemann", type: "E" },
-        { id: "b1c", text: "Husten bei Wasseraufnahme, 'belegte' gurgelnde Stimme nach Schlucken, Tränen in den Augen", type: "S" },
+        { id: "b1c", text: "Hauseigene Risikoeinschätzung Aspiration, Aufnahmetag: 3 von 3 Risikofaktoren erfüllt (Husten bei Wasseraufnahme, gurgelnde Stimme nach dem Schlucken, Tränen in den Augen) = hohes Risiko", type: "S" },
         { id: "b1e", text: "Ehemann ist präsent und lernfähig, Temperatur stabil (kein Fieber), Patientin ist wach und orientiert", type: "R" },
         { id: "b1d", text: "Temperatur 37,2 °C", type: "X" },
       ],
-      explanation: "Die Aspirationsgefahr ist das lebensbedrohliche <strong>Problem</strong> (P). Die <strong>Ursache</strong> (E) ist der Schlaganfall, verschlimmert durch ungeeignete Konsistenz (Wasser) und schnelles Füttern. Die <strong>Symptome</strong> (S) sind Husten und die 'wet voice' (gurgelnde Stimme). Temperatur ist (noch) normal, also kein Symptom einer Pneumonie."
+      explanation: "Die Aspirationsgefahr ist das lebensbedrohliche <strong>Problem</strong> (P). Die <strong>Ursache</strong> (E) ist der Schlaganfall, verschlimmert durch ungeeignete Konsistenz (Wasser) und schnelles Füttern. Bei potenziellen Problemen gibt es keine Symptome im eigentlichen Sinn, sondern eine <strong>Risikoeinschätzung</strong> (S) mit Datum und Einstufung - hier: der beobachtete Verschluckvorgang (Husten, 'wet voice') als Risikoindikator, 3 von 3 Risikofaktoren erfüllt. Temperatur ist (noch) normal, also kein Hinweis auf eine bereits eingetretene Pneumonie."
     },
     {
       cluster: "sich-waschen", clusterName: "Selbstversorgungsdefizit / Hemihypästhesie",
@@ -5266,6 +5275,13 @@ function cardFg() {
   return getComputedStyle(document.documentElement).getPropertyValue('--fg').trim() || '#1e293b';
 }
 
+// Richtig/Falsch nicht nur über Farbe zeigen (wichtig bei Rot-Grün-Sehschwäche): Icon ergänzen.
+function markCorrectness(el, isCorrect) {
+  el.insertAdjacentHTML('afterbegin', isCorrect
+    ? '<strong style="color:var(--success);margin-right:6px">✓</strong>'
+    : '<strong style="color:var(--error);margin-right:6px">✗</strong>');
+}
+
 function renderStep3() {
   var pes = fall.pes[currentPES];
   var pesAssignments = pesAssignmentsAll[currentPES];
@@ -5302,10 +5318,11 @@ function renderStep3() {
     '<div id="pesPool" style="margin-bottom:16px;"></div>' +
     '<div id="pesFields"></div>' +
     (modus !== 'pruefung' ?
-      '<div class="freitext-box">' +
-        '<label for="pesFreitextInput">Bevor du das Ergebnis siehst: Formuliere die Pflegediagnose in einem zusammenhängenden Satz (Problem – Ursache – Symptome – Ressource).</label>' +
+      '<details class="freitext-box"' + ((pesFeedbackShownAll[currentPES] || pesFreitext[currentPES].trim()) ? ' open' : '') + '>' +
+        '<summary>Bevor du das Ergebnis siehst: Formuliere die Pflegediagnose selbst in einem Satz</summary>' +
+        '<label for="pesFreitextInput">Problem – Ursache – Symptome – Ressource, in einem zusammenhängenden Satz:</label>' +
         '<textarea id="pesFreitextInput" rows="3" placeholder="z. B.: Bei … besteht …, erkennbar an … Als Ressource steht … zur Verfügung."></textarea>' +
-      '</div>'
+      '</details>'
     : '') +
     '<div id="pesFeedback"></div>' +
   '</div>';
@@ -5437,7 +5454,7 @@ function showPESFeedback() {
     '<div class="feedback-box info" style="margin-top:8px">' +
       '<strong>' + (pesFreitext[currentPES].trim() ? 'Musterformulierung zum Vergleich mit deinem Satz oben' : 'Erklärung') + ':</strong> ' + pes.explanation +
     '</div>' +
-    (modus !== 'pruefung' && rBaustein ?
+    (modus !== 'pruefung' && rBaustein && currentPES === fall.pes.length - 1 ?
       '<div class="feedback-box resource-box" style="margin-top:8px">' +
         '<strong>Ressourcen-Fokus:</strong> Pflege heißt nicht nur, Probleme zu behandeln, sondern auch vorhandene Stärken zu nutzen. Hier: ' + rBaustein.text +
       '</div>'
@@ -5459,12 +5476,17 @@ function renderStep3Vertiefung() {
     var p = fall.pes[i];
     var sel = pesPrioSelections[i] || '';
     var statusClass = '';
-    if (pesPrioChecked) statusClass = (sel === p.prioritaet) ? ' correct' : ' incorrect';
+    var statusIcon = '';
+    if (pesPrioChecked) {
+      var isRight = sel === p.prioritaet;
+      statusClass = isRight ? ' correct' : ' incorrect';
+      statusIcon = isRight ? ' <strong style="color:var(--success)">✓</strong>' : ' <strong style="color:var(--error)">✗</strong>';
+    }
     var optionsHtml = PRIO_OPTIONS.map(function(opt) {
       return '<option value="' + opt + '"' + (sel === opt ? ' selected' : '') + '>' + opt + '</option>';
     }).join('');
     return '<div class="prio-row">' +
-      '<span class="prio-row-label">' + p.clusterName + '</span>' +
+      '<span class="prio-row-label">' + p.clusterName + statusIcon + '</span>' +
       '<span class="w-select' + statusClass + '">' +
         '<select data-idx="' + i + '" style="font-size:16px"' + (pesPrioChecked ? ' disabled' : '') + '>' +
           '<option value="">- auswaehlen -</option>' + optionsHtml +
@@ -5501,14 +5523,15 @@ function renderStep3Vertiefung() {
 
   var fehlerOptionsHtml = fehlerOptions.map(function(opt) {
     var style = 'display:block;width:100%;text-align:left;padding:12px 16px;margin:8px 0;border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;font-size:13px;line-height:1.5;transition:var(--transition);background:' + cardBg() + ';color:' + cardFg() + ';box-shadow:var(--shadow-sm)';
+    var icon = '';
     if (!pesFehlerChecked && pesFehlerSelection === opt.id) {
       style += ';border-color:var(--accent);background:var(--accent-light)';
     }
     if (pesFehlerChecked) {
-      if (opt.correct) style += ';border-color:var(--success);background:var(--success-bg)';
-      else if (pesFehlerSelection === opt.id) style += ';border-color:var(--error);background:var(--error-bg)';
+      if (opt.correct) { style += ';border-color:var(--success);background:var(--success-bg)'; icon = '<strong style="color:var(--success);margin-right:6px">✓</strong>'; }
+      else if (pesFehlerSelection === opt.id) { style += ';border-color:var(--error);background:var(--error-bg)'; icon = '<strong style="color:var(--error);margin-right:6px">✗</strong>'; }
     }
-    return '<div class="fehler-opt" data-id="' + opt.id + '" style="' + style + '">' + opt.text + '</div>';
+    return '<div class="fehler-opt" data-id="' + opt.id + '" style="' + style + '">' + icon + opt.text + '</div>';
   }).join('');
 
   var fehlerFeedbackHtml = '';
@@ -5637,9 +5660,11 @@ function showSMARTFeedback() {
     if (opt.correct) {
       div.style.borderColor = 'var(--success)';
       div.style.background = 'var(--success-bg)';
+      markCorrectness(div, true);
     } else if (optId === selected) {
       div.style.borderColor = 'var(--error)';
       div.style.background = 'var(--error-bg)';
+      markCorrectness(div, false);
     }
 
     // Add feedback below each option
@@ -5739,6 +5764,13 @@ function renderStep5SechsW() {
       sel.disabled = true;
       if (selections[teil.id] === teil.correct) {
         sel.style.borderColor = 'var(--success)'; sel.style.background = 'var(--success-bg)';
+        var okHint = document.createElement('div');
+        okHint.style.cssText = 'font-size:12px;margin-top:8px;color:var(--success);font-weight:700;line-height:1.4;';
+        okHint.textContent = '✓ Richtig';
+        card.appendChild(sel);
+        card.appendChild(okHint);
+        container.appendChild(card);
+        return;
       } else {
         sel.style.borderColor = 'var(--error)'; sel.style.background = 'var(--error-bg)';
         var hint = document.createElement('div');
@@ -5848,8 +5880,8 @@ function renderStep6Eval() {
       btn.addEventListener('click', function() { evalSelections[currentEval].zielErreicht = opt; renderStep6Eval(); });
     } else {
       btn.style.cursor = 'default';
-      if (opt === ev.fragen.zielErreicht.correct) { btn.style.borderColor = 'var(--success)'; btn.style.background = 'var(--success-bg)'; }
-      else if (sel.zielErreicht === opt) { btn.style.borderColor = 'var(--error)'; btn.style.background = 'var(--error-bg)'; }
+      if (opt === ev.fragen.zielErreicht.correct) { btn.style.borderColor = 'var(--success)'; btn.style.background = 'var(--success-bg)'; markCorrectness(btn, true); }
+      else if (sel.zielErreicht === opt) { btn.style.borderColor = 'var(--error)'; btn.style.background = 'var(--error-bg)'; markCorrectness(btn, false); }
     }
     q1.appendChild(btn);
   });
@@ -5876,8 +5908,8 @@ function renderStep6Eval() {
       btn.addEventListener('click', function() { evalSelections[currentEval].massnahme = opt; renderStep6Eval(); });
     } else {
       btn.style.cursor = 'default';
-      if (opt === ev.fragen.massnahme.correct) { btn.style.borderColor = 'var(--success)'; btn.style.background = 'var(--success-bg)'; }
-      else if (sel.massnahme === opt) { btn.style.borderColor = 'var(--error)'; btn.style.background = 'var(--error-bg)'; }
+      if (opt === ev.fragen.massnahme.correct) { btn.style.borderColor = 'var(--success)'; btn.style.background = 'var(--success-bg)'; markCorrectness(btn, true); }
+      else if (sel.massnahme === opt) { btn.style.borderColor = 'var(--error)'; btn.style.background = 'var(--error-bg)'; markCorrectness(btn, false); }
     }
     q2Options.appendChild(btn);
   });
@@ -5903,8 +5935,8 @@ function renderStep6Eval() {
       btn.addEventListener('click', function() { evalSelections[currentEval].begruendung = opt.id; renderStep6Eval(); });
     } else {
       btn.style.cursor = 'default';
-      if (opt.id === ev.fragen.begruendung.correct) { btn.style.borderColor = 'var(--success)'; btn.style.background = 'var(--success-bg)'; }
-      else if (sel.begruendung === opt.id) { btn.style.borderColor = 'var(--error)'; btn.style.background = 'var(--error-bg)'; }
+      if (opt.id === ev.fragen.begruendung.correct) { btn.style.borderColor = 'var(--success)'; btn.style.background = 'var(--success-bg)'; markCorrectness(btn, true); }
+      else if (sel.begruendung === opt.id) { btn.style.borderColor = 'var(--error)'; btn.style.background = 'var(--error-bg)'; markCorrectness(btn, false); }
     }
     q3.appendChild(btn);
   });
