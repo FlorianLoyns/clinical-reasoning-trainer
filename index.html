@@ -550,27 +550,28 @@
       text-decoration:none;
     }
     .fach .fach-tip {
-      visibility:hidden; opacity:0;
+      display:none;
       position:absolute; bottom:calc(100% + 8px); left:50%;
-      transform:translateX(-50%);
+      transform:translateX(calc(-50% + var(--shift, 0px)));
       background:var(--fg); color:#fff;
       font-size:12px; font-weight:400; line-height:1.5;
       padding:11px 14px; border-radius:var(--radius-sm);
-      width:max-content; max-width:280px;
+      width:max-content; max-width:min(280px, calc(100vw - 24px));
       box-shadow:var(--shadow-md);
       z-index:100; pointer-events:none;
-      transition:opacity .2s ease, visibility .2s ease;
     }
     .fach .fach-tip::after {
       content:''; position:absolute; top:100%; left:50%;
-      transform:translateX(-50%);
+      transform:translateX(calc(-50% - var(--shift, 0px)));
       border:6px solid transparent; border-top-color:var(--fg);
     }
+    .fach.unten .fach-tip { bottom:auto; top:calc(100% + 8px); }
+    .fach.unten .fach-tip::after { top:auto; bottom:100%; border-top-color:transparent; border-bottom-color:var(--fg); }
     .fach:hover .fach-tip,
     .fach:focus .fach-tip,
-    .fach.active .fach-tip { visibility:visible; opacity:1; pointer-events:auto; }
+    .fach.active .fach-tip { display:block; pointer-events:auto; }
     @media (max-width:600px) {
-      .fach .fach-tip { max-width:220px; font-size:11px; padding:8px 12px; }
+      .fach .fach-tip { max-width:min(240px, calc(100vw - 24px)); font-size:11px; padding:8px 12px; }
     }
 
     /* Modus-Auswahl */
@@ -1056,6 +1057,27 @@ function fach(term, display) {
   return '<span class="fach" tabindex="0"><span class="fach-tip">' + tip + '</span>' + (display || term) + '</span>';
 }
 
+// Tooltip im sichtbaren Bereich halten (12 px Rand)
+function placeTip(el) {
+  var tip = el && el.querySelector('.fach-tip');
+  if (!tip) return;
+  tip.style.setProperty('--shift', '0px');
+  el.classList.remove('unten');
+  var r = tip.getBoundingClientRect();
+  if (!r.width) return;
+  var rand = 12, vw = document.documentElement.clientWidth, shift = 0;
+  if (r.left < rand) shift = rand - r.left;
+  else if (r.right > vw - rand) shift = (vw - rand) - r.right;
+  tip.style.setProperty('--shift', Math.round(shift) + 'px');
+  if (r.top < rand) el.classList.add('unten');
+}
+['mouseover', 'focusin'].forEach(function(ev) {
+  document.addEventListener(ev, function(e) {
+    var t = e.target.closest && e.target.closest('.fach');
+    if (t) placeTip(t);
+  });
+});
+
 // Touch: tap toggles tooltip
 document.addEventListener('click', function(e) {
   var target = e.target.closest('.fach');
@@ -1065,6 +1087,7 @@ document.addEventListener('click', function(e) {
   });
   if (target) {
     target.classList.toggle('active');
+    if (target.classList.contains('active')) placeTip(target);
     e.preventDefault();
   }
 });
