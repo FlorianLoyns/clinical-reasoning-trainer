@@ -49,7 +49,7 @@ Im Gespräch erzählt sie, dass ihre Tochter in München lebt und nur selten zu 
       grund: "Fehlende Eigenmobilisation ist die zentrale Ursache für die Druckschädigung. Pflegerisch steuerbar durch Lagerungsplan und Mobilisationsförderung.",
       clusterGrund: "Fehlende Positionswechsel sind ein klares Zeichen für die beeinträchtigte ATL Sich bewegen." },
     { id: "c10", text: "BMI 19,2",                                        relevant: true,  cluster: "essen-trinken",
-      grund: "Ein BMI unter 20 bei älteren Menschen gilt als Indikator für Mangelernährung und erhöht gleichzeitig das Dekubitusrisiko.",
+      grund: "Ein BMI unter 20 gilt als Indikator für Mangelernährung – für Menschen über 65 liegt die Risikogrenze laut I care sogar schon bei einem BMI unter 24. Mangelernährung erhöht gleichzeitig das Dekubitusrisiko.",
       clusterGrund: "Der niedrige BMI zeigt ein Ernährungsdefizit – ATL Essen und Trinken (auch wenn er als Risikofaktor die Bewegung beeinflusst)." },
     { id: "c11", text: "Trinkmenge 650 ml / 24 h",                        relevant: true,  cluster: "essen-trinken",
       grund: "Deutlich unter der empfohlenen Menge (ca. 1500 ml/Tag). Pflegerisch relevant: Trinkplan erstellen, Flüssigkeitsbilanzierung, Infusionsbedarf einschätzen.",
@@ -58,7 +58,7 @@ Im Gespräch erzählt sie, dass ihre Tochter in München lebt und nur selten zu 
       grund: "Kann mit Immobilität, Flüssigkeitsmangel und reduzierter Nahrungsaufnahme zusammenhängen. Pflegerisch relevant für Ausscheidungsförderung.",
       clusterGrund: "Obstipation ist Folge der geringen Nahrungs- und Flüssigkeitsaufnahme – ATL Essen und Trinken." },
     { id: "c13", text: "RR 105/60, Puls 92, Temp. 38,4 Grad, SpO2 93 %", relevant: true,  cluster: "atmen-temperatur",
-      grund: "Abweichende Vitalzeichen (niedriger RR, Tachykardie, Fieber, grenzwertige SpO2) zeigen den aktuellen Gesundheitszustand und erfordern engmaschige Überwachung.",
+      grund: "Abweichende Vitalzeichen (RR niedrig-normal – Hypotonie erst < 100/60 mmHg; Puls 92/min im oberen Normbereich – Tachykardie erst > 100/min; Fieber; grenzwertige SpO2 trotz O2) zeigen den aktuellen Gesundheitszustand und erfordern engmaschige Überwachung.",
       clusterGrund: "Die Vitalzeichen spiegeln die beeinträchtigte Atmung und Temperaturregulation wider – ATL Atmen / Körpertemperatur regulieren." },
     { id: "c14", text: "Ehemann vor einem Jahr verstorben",               relevant: true,  cluster: "psycho-sicherheit",
       grund: "Trauer und fehlende häusliche Unterstützung beeinflussen das psychische Befinden und die Entlassungsplanung.",
@@ -460,7 +460,7 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
         { id: "b1a", text: "Hoffnungslosigkeit und Antriebsverlust mit passiven Todeswünschen", type: "P" },
         { id: "b1b", text: "Schwere depressive Episode, Verlust der beruflichen Rolle, eingeschränkte Krankheitsbewältigung", type: "E" },
         { id: "b1c", text: "Psychomotorische Verlangsamung, vermeidet Blickkontakt, Aussage 'Mir kann keiner helfen', passive Todeswünsche", type: "S" },
-        { id: "b1e", text: "Kann Schmerz auf NRS benennen; kooperiert bei Beobachtung; motiviert zur Genesung", type: "R" },
+        { id: "b1e", text: "Nimmt Kontaktangebote wahr und bleibt im Gespräch; äußert Todeswünsche offen (Gesprächszugang vorhanden); Ehefrau als tägliche Bezugsperson", type: "R" },
         { id: "b1d", text: "Mirtazapin 30 mg zur Nacht", type: "X" },
       ],
       explanation: "Hoffnungslosigkeit mit passiven Todeswünschen ist das <strong>Problem</strong> (P) – es erfordert pflegerische Sicherheitsmaßnahmen und Beziehungsgestaltung. Die <strong>Ursachen</strong> (E) liegen in der schweren Depression und dem Verlust der bisherigen Identität als Geschäftsführer. Die <strong>Symptome</strong> (S) sind beobachtbar: Verlangsamung, Rückzug und die Aussagen des Patienten. Die Medikation ist eine ärztliche Anordnung, kein Bestandteil der Pflegediagnose."
@@ -622,7 +622,7 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
         { text: "Die " },
         { luecke: true, id: "w1", wFrage: "Wer?", correct: "Bezugspflegekraft", optionen: ["Bezugspflegekraft", "Reinigungspersonal", "Mitpatient"] },
         { text: " motiviert und begleitet Herrn Kowalski " },
-        { luecke: true, id: "w2", wFrage: "Wann?", correct: "jeden zweiten Morgen nach dem Aufstehen", optionen: ["jeden zweiten Morgen nach dem Aufstehen", "nur auf ausdrücklichen Wunsch", "einmal pro Woche"] },
+        { luecke: true, id: "w2", wFrage: "Wann?", correct: "jeden Morgen nach dem Aufstehen", optionen: ["jeden Morgen nach dem Aufstehen", "nur auf ausdrücklichen Wunsch", "einmal pro Woche"] },
         { text: " bei der " },
         { luecke: true, id: "w3", wFrage: "Was?", correct: "Grundkörperpflege (Waschen, Zähne putzen, frische Kleidung) am Waschbecken", optionen: ["Grundkörperpflege (Waschen, Zähne putzen, frische Kleidung) am Waschbecken", "vollständigen Ganzkörperpflege in der Badewanne", "Rasur und Haarstyling"] },
         { text: " " },
@@ -633,7 +633,7 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
         { luecke: true, id: "w6", wFrage: "Wie?", correct: "motivierend, in kleinen Schritten und mit Anerkennung", optionen: ["motivierend, in kleinen Schritten und mit Anerkennung", "mit vollständiger Übernahme, ohne den Patienten selbst tun zu lassen", "auffordernd und ungeduldig, wenn es zu lange dauert"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – Vertrautheit senkt die Hemmschwelle), <strong>Wann</strong> (jeden zweiten Morgen – realistischer Rhythmus bei Antriebsverlust, feste Routine gibt Struktur), <strong>Was</strong> (Grundkörperpflege am Waschbecken – niedrigschwellig, keine Überforderung), <strong>Wie oft</strong> (1× täglich im Frühdienst – Regelmäßigkeit hilft bei Antriebsstörungen), <strong>Womit</strong> (eigenes Bad – Intimsphäre gewahrt), <strong>Wie</strong> (motivierend, in kleinen Schritten, mit Anerkennung – Körperpflege ist ein Aktivierungsinstrument, keine Übernahme). Ziel der Maßnahme: Antrieb schrittweise fördern und Selbstwertgefühl stärken."
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – Vertrautheit senkt die Hemmschwelle), <strong>Wann</strong> (jeden Morgen nach dem Aufstehen – feste Routine gibt Struktur; der Umfang kann klein sein, der Zeitpunkt sollte verlässlich sein), <strong>Was</strong> (Grundkörperpflege am Waschbecken – niedrigschwellig, keine Überforderung), <strong>Wie oft</strong> (1× täglich im Frühdienst – Regelmäßigkeit hilft bei Antriebsstörungen), <strong>Womit</strong> (eigenes Bad – Intimsphäre gewahrt), <strong>Wie</strong> (motivierend, in kleinen Schritten, mit Anerkennung – Körperpflege ist ein Aktivierungsinstrument, keine Übernahme). Ziel der Maßnahme: Antrieb schrittweise fördern und Selbstwertgefühl stärken."
     }
   ],
 
@@ -689,7 +689,7 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
           feedback: { "Vollständig erreicht": "Fast geschafft, aber noch nicht stabil: Er hat gestern die Pflege durchgeführt – ein toller Schritt! Aber der Rhythmus 'jeden zweiten Tag' ist noch nicht etabliert.", "Teilweise erreicht": "Richtig! Er hat die Grundpflege mit Unterstützung einmal durchgeführt und zeigt heute zumindest Bereitschaft ('Vielleicht gleich'). Der Rhythmus ist noch nicht stabil, aber die Richtung stimmt.", "Nicht erreicht": "Genauer hinsehen: Er hat sich waschen lassen, Kleidung gewechselt und sagt 'Vielleicht gleich'. Für eine schwere Antriebsstörung ist das ein bedeutender Schritt – unterschätze das nicht." }
         },
         massnahme: { correct: "Beibehalten", optionen: ["Beibehalten", "Anpassen", "Beenden"],
-          feedback: { "Beibehalten": "Richtig! Die Struktur (jeden zweiten Tag, mit Begleitung) zeigt erste Erfolge. 'Vielleicht gleich' ist ein Zeichen von beginnendem Eigenantrieb. Jetzt die Routine festigen.", "Anpassen": "Die Maßnahme wirkt gerade erst – er hat sich zum ersten Mal gewaschen. Anpassung (z.B. tägliche Pflege) wäre jetzt Überforderung. Erst den Rhythmus stabilisieren.", "Beenden": "Er braucht weiterhin Anleitung und Motivation. Ohne die Begleitung würde er wahrscheinlich wieder aufhören." }
+          feedback: { "Beibehalten": "Richtig! Die Struktur (täglich, mit Begleitung) zeigt erste Erfolge. 'Vielleicht gleich' ist ein Zeichen von beginnendem Eigenantrieb. Jetzt die Routine festigen.", "Anpassen": "Die Maßnahme wirkt gerade erst – er hat sich zum ersten Mal gewaschen. Anpassung (z.B. tägliche Pflege) wäre jetzt Überforderung. Erst den Rhythmus stabilisieren.", "Beenden": "Er braucht weiterhin Anleitung und Motivation. Ohne die Begleitung würde er wahrscheinlich wieder aufhören." }
         },
         begruendung: { correct: "bg3b",
           optionen: [
@@ -711,7 +711,7 @@ const fall3 = {
   schwierigkeit: "schwer",
   text: `Amira Haddad (11 Jahre) wurde vor vier Tagen mit einer diabetischen Ketoazidose (DKA) auf die Kinderintensivstation aufgenommen und gestern auf die Normalstation verlegt. Diagnose: Diabetes mellitus Typ 1, Erstmanifestation. Die Insulintherapie wird aktuell eingestellt (ICT mit Pen), die Blutzuckerwerte schwanken noch zwischen 80 und 280 mg/dl.
 
-Bei der Übernahme im Frühdienst berichtet die Nachtwache: Amira habe wieder geweint und gefragt: 'Muss ich mir jetzt jeden Tag spritzen? Für immer?' Sie sei erst gegen Mitternacht eingeschlafen und um 5 Uhr wieder wach gewesen. Das Abendessen habe sie kaum angerührt, beim Frühstück nimmt sie nur ein halbes Brötchen ohne Belag. Sie sagt: 'Ich darf ja eh nichts mehr.' Gewicht: 34 kg bei 148 cm (BMI 15,5 – abgerutscht unter die 10. Perzentile durch Gewichtsverlust vor Diagnose).
+Bei der Übernahme im Frühdienst berichtet die Nachtwache: Amira habe wieder geweint und gefragt: 'Muss ich mir jetzt jeden Tag spritzen? Für immer?' Sie sei erst gegen Mitternacht eingeschlafen und um 5 Uhr wieder wach gewesen. Das Abendessen habe sie kaum angerührt, beim Frühstück nimmt sie nur ein halbes Brötchen ohne Belag. Sie sagt: 'Ich darf ja eh nichts mehr.' Gewicht: 34 kg bei 148 cm (BMI 15,5 – durch den Gewichtsverlust vor der Diagnose unter die 25. Perzentile abgerutscht).
 
 Amira ist sonst eine aufgeweckte Fünftklässlerin, wirkt aber seit der Diagnose still und zurückgezogen. Sie liegt viel im Bett, hat die mitgebrachten Bücher und Spiele nicht angerührt. Das Blutzuckermessen lässt sie über sich ergehen, schaut dabei weg und verkrampft. Beim ersten Pen-Training mit der Diabetesberaterin hat sie sich geweigert, sich selbst zu spritzen.
 
@@ -766,7 +766,7 @@ Die Mutter ist alleinerziehend (Verkäuferin, Teilzeit) und übernachtet auf Sta
     { id: "c16", text: "Klassenlehrerin fragt nach Rückkehr",                            relevant: true,  cluster: "raum-zeit",
       grund: "Schulthema ist für eine 11-Jährige identitätsrelevant – Wiedereingliederung gehört zur Pflegeplanung.",
       clusterGrund: "Schule ist zentral für die Tagesstruktur und Normalität – ATL Raum und Zeit gestalten." },
-    { id: "c17", text: "DKA-Behandlung auf Intensivstation (2 Tage)",                    relevant: false, cluster: null,
+    { id: "c17", text: "DKA-Behandlung auf Intensivstation (3 Tage)",                    relevant: false, cluster: null,
       grund: "Medizinische Vorgeschichte, abgeschlossene Akutbehandlung – kein aktuelles Pflegeproblem.",
       clusterGrund: "" },
     { id: "c18", text: "Still und zurückgezogen seit Diagnose",                           relevant: true,  cluster: "raum-zeit",
@@ -1216,15 +1216,15 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
       optionen: [
         {
           id: "sz2a",
-          text: "Herr Esposito isst innerhalb von 1 Woche mit Unterstützung (Eating by Doing, verbale und nonverbale Impulse) wieder mehr und trinkt ausreichend. Die Mahlzeiten und die Trinkmenge werden im Pflegebericht beschrieben.",
+          text: "Herr Esposito isst innerhalb von 1 Woche mit Unterstützung (Handführung, verbale und nonverbale Impulse) wieder mehr und trinkt ausreichend. Die Mahlzeiten und die Trinkmenge werden im Pflegebericht beschrieben.",
           correct: false,
           feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Mehr“ und „ausreichend“ sind keine Kriterien. Das richtige Ziel sagt: 2 von 3 Hauptmahlzeiten, mindestens 1000 ml/Tag, tägliches Trinkprotokoll."
         },
         {
           id: "sz2b",
-          text: "Herr Esposito nimmt innerhalb von 1 Woche mit Unterstützung (Eating by Doing, verbale und nonverbale Impulse) mindestens 2 von 3 Hauptmahlzeiten zu sich. Die Trinkmenge steigt auf mindestens 1000 ml/Tag. Trinkprotokoll wird täglich geführt.",
+          text: "Herr Esposito nimmt innerhalb von 1 Woche mit Unterstützung (Handführung, verbale und nonverbale Impulse) mindestens 2 von 3 Hauptmahlzeiten zu sich. Die Trinkmenge steigt auf mindestens 1000 ml/Tag. Trinkprotokoll wird täglich geführt.",
           correct: true,
-          feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> 2 Mahlzeiten mit Unterstützung, 1000 ml, Trinkprotokoll. <em>Messbar:</em> Mahlzeiten, Trinkmenge, Protokoll. <em>Attraktiv:</em> 'Eating by Doing' nutzt seine erhaltenen Fähigkeiten. <em>Realistisch:</em> Mit Anleitung sind 2 Mahlzeiten und 1000 ml erreichbar. <em>Terminiert:</em> 1 Woche."
+          feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> 2 Mahlzeiten mit Unterstützung, 1000 ml, Trinkprotokoll. <em>Messbar:</em> Mahlzeiten, Trinkmenge, Protokoll. <em>Attraktiv:</em> Handführung nutzt seine erhaltenen Fähigkeiten. <em>Realistisch:</em> Mit Anleitung sind 2 Mahlzeiten und 1000 ml erreichbar. <em>Terminiert:</em> 1 Woche."
         },
         {
           id: "sz2c",
@@ -1293,7 +1293,7 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
         { text: " unterstützt Herrn Esposito " },
         { luecke: true, id: "w2", wFrage: "Wann?", correct: "zu jeder Mahlzeit und regelmäßig zwischendurch", optionen: ["zu jeder Mahlzeit und regelmäßig zwischendurch", "nur zum Mittagessen", "nur wenn er selbst nach Essen fragt"] },
         { text: " beim Essen durch " },
-        { luecke: true, id: "w3", wFrage: "Was?", correct: "Eating by Doing (Hand führen, Handlungsimpulse geben, gemeinsam beginnen), Fingerfood anbieten, vertraute Gerichte (italienische Küche)", optionen: ["Eating by Doing (Hand führen, Handlungsimpulse geben, gemeinsam beginnen), Fingerfood anbieten, vertraute Gerichte (italienische Küche)", "vollständiges Anreichen (Mund zuführen) aller Mahlzeiten", "Essen pürieren und per Spritze eingeben"] },
+        { luecke: true, id: "w3", wFrage: "Was?", correct: "Handführung mit Initialimpuls (Hand führen, Handlungsimpulse geben, gemeinsam beginnen), Fingerfood anbieten, vertraute Gerichte (italienische Küche)", optionen: ["Handführung mit Initialimpuls (Hand führen, Handlungsimpulse geben, gemeinsam beginnen), Fingerfood anbieten, vertraute Gerichte (italienische Küche)", "vollständiges Anreichen (Mund zuführen) aller Mahlzeiten", "Essen pürieren und per Spritze eingeben"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "3× täglich zu den Mahlzeiten + Trinkangebote alle 1–2 Stunden", optionen: ["3× täglich zu den Mahlzeiten + Trinkangebote alle 1–2 Stunden", "nur zum Mittagessen", "einmal täglich"] },
         { text: " " },
@@ -1302,7 +1302,7 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
         { luecke: true, id: "w6", wFrage: "Wie?", correct: "geduldig, mit Zeit zum eigenständigen Greifen", optionen: ["geduldig, mit Zeit zum eigenständigen Greifen", "zügig, um Zeit zu sparen", "vollständig übernehmend, ohne eigene Handlung zuzulassen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Bezugsperson am Tisch – Vertrautheit und Kontinuität sind bei Demenz essenziell, wechselnde Kräfte verwirren), <strong>Wann</strong> (zu jeder Mahlzeit und zwischendurch – regelmäßige Angebote), <strong>Was</strong> (Eating by Doing – Handführung aktiviert prozedurale Erinnerung, Fingerfood ermöglicht selbstständiges Greifen, italienische Küche nutzt biographische Vertrautheit), <strong>Wie oft</strong> (3× täglich Mahlzeiten + Trinkangebote alle 1–2 Stunden – bei Apraxie braucht es häufige Impulse), <strong>Womit</strong> (Ernährungs- und Trinkprotokoll – Grundlage für Verlaufskontrolle), <strong>Wie</strong> (geduldig, mit Zeit zum eigenständigen Greifen – kompensatorische statt übernehmende Pflege). Ziel der Maßnahme: vorhandene Fähigkeiten nutzen, Selbstständigkeit beim Essen erhalten und Flüssigkeitszufuhr sichern."
+      feedbackDetail: "<strong>Wer</strong> (Bezugsperson am Tisch – Vertrautheit und Kontinuität sind bei Demenz essenziell, wechselnde Kräfte verwirren), <strong>Wann</strong> (zu jeder Mahlzeit und zwischendurch – regelmäßige Angebote), <strong>Was</strong> (Handführung mit Initialimpuls – aktiviert prozedurale Erinnerung, Fingerfood ermöglicht selbstständiges Greifen, italienische Küche nutzt biographische Vertrautheit), <strong>Wie oft</strong> (3× täglich Mahlzeiten + Trinkangebote alle 1–2 Stunden – bei Apraxie braucht es häufige Impulse), <strong>Womit</strong> (Ernährungs- und Trinkprotokoll – Grundlage für Verlaufskontrolle), <strong>Wie</strong> (geduldig, mit Zeit zum eigenständigen Greifen – kompensatorische statt übernehmende Pflege). Ziel der Maßnahme: vorhandene Fähigkeiten nutzen, Selbstständigkeit beim Essen erhalten und Flüssigkeitszufuhr sichern."
     },
     {
       cluster: "sich-waschen",
@@ -1358,12 +1358,12 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
           feedback: { "Vollständig erreicht": "Gute Richtung, aber noch nicht ganz: 2 Mahlzeiten werden gegessen – das ist erreicht! Aber die Trinkmenge liegt bei 950 statt 1000 ml. Knapp dran, aber prüfe jedes Kriterium einzeln.", "Teilweise erreicht": "Richtig! 2 Mahlzeiten mit Unterstützung funktionieren, Fingerfood ist ein Erfolg. Trinkmenge fast am Ziel (950/1000 ml). Frühstück bleibt eine Baustelle. Positive Tendenz, aber noch nicht vollständig.", "Nicht erreicht": "Genauer hinsehen: Er isst 2 Mahlzeiten und nimmt Fingerfood selbstständig an. Es fehlen nur 50 ml zum Trinkziel – das ist ein klarer Fortschritt, den du anerkennen darfst." }
         },
         massnahme: { correct: "Anpassen", optionen: ["Beibehalten", "Anpassen", "Beenden"],
-          feedback: { "Beibehalten": "Mittags und abends funktioniert es, aber morgens nicht. Die Maßnahme sollte angepasst werden – z.B. Frühstück zeitlich verschieben oder als Fingerfood im Aufenthaltsbereich anbieten.", "Anpassen": "Richtig! Das Grundkonzept (Eating by Doing, Fingerfood, italienische Gerichte) wirkt. Anpassung: Frühstück flexibilisieren (z.B. als spätes Fingerfood-Frühstück im Aufenthaltsbereich), Trinkangebote morgens intensivieren.", "Beenden": "Die Trinkmenge ist noch unter dem Ziel und das Frühstück fehlt. Die Maßnahme muss weiterlaufen und optimiert werden." }
+          feedback: { "Beibehalten": "Mittags und abends funktioniert es, aber morgens nicht. Die Maßnahme sollte angepasst werden – z.B. Frühstück zeitlich verschieben oder als Fingerfood im Aufenthaltsbereich anbieten.", "Anpassen": "Richtig! Das Grundkonzept (Handführung, Fingerfood, italienische Gerichte) wirkt. Anpassung: Frühstück flexibilisieren (z.B. als spätes Fingerfood-Frühstück im Aufenthaltsbereich), Trinkangebote morgens intensivieren.", "Beenden": "Die Trinkmenge ist noch unter dem Ziel und das Frühstück fehlt. Die Maßnahme muss weiterlaufen und optimiert werden." }
         },
         begruendung: { correct: "bg2b",
           optionen: [
             { id: "bg2a", text: "Der Bewohner isst genug, das Ernährungsprotokoll kann beendet werden." },
-            { id: "bg2b", text: "Eating by Doing und Fingerfood funktionieren. Das Frühstück wird flexibler gestaltet (späterer Zeitpunkt, Fingerfood) und die Trinkangebote morgens erhöht." },
+            { id: "bg2b", text: "Handführung und Fingerfood funktionieren. Das Frühstück wird flexibler gestaltet (späterer Zeitpunkt, Fingerfood) und die Trinkangebote morgens erhöht." },
             { id: "bg2c", text: "Der Bewohner braucht vollständiges Anreichen bei allen Mahlzeiten." }
           ],
           feedback: { "bg2a": "950 ml sind noch unter dem Ziel, und das Frühstück fehlt. Das Protokoll bleibt wichtig.", "bg2b": "Genau! Die erfolgreiche Strategie beibehalten und für den Morgen anpassen. 'Buono!' zeigt, dass biographische Bezüge wirken.", "bg2c": "Er nimmt Fingerfood selbstständig – vollständiges Anreichen würde Restfähigkeiten zerstören. Kompensation statt Übernahme!" }
@@ -1403,7 +1403,7 @@ const fall5 = {
 
 Beim heutigen Hausbesuch im Frühdienst fällt auf: Frau Petrow sitzt im Nachthemd im Sessel und hat offensichtlich nicht im Bett geschlafen. Sie sagt: 'Ich komme nicht mehr hoch, wenn ich mich hinlege – die Luft bleibt weg.' Beide Beine sind deutlich ödematös, Gewicht 89 kg (vor 2 Wochen: 86 kg, Zunahme 3 kg). Im Kühlschrank: kaum Lebensmittel, abgelaufener Joghurt, Fertiggerichte. Auf dem Tisch liegen ungeöffnete Briefe und eine Insulinpen-Packung. BZ nüchtern: 245 mg/dl. Sie gibt zu, das Insulin seit 3 Tagen nicht gespritzt zu haben: 'Ich vergesse das immer.'
 
-Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen versehen (Kabel, Teppichkante). Der Rollator steht unbenutzt in der Ecke. Bei der Kompressionstherapie wehrt sie ab: 'Das bringt doch nichts.' Die Tochter hat beim letzten Besuch gesagt: 'Mama wird immer dünner im Gesicht, aber die Beine werden immer dicker.'`,
+Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen versehen (Kabel, Teppichkante). Der Rollator steht unbenutzt in der Ecke. Auf die Frage nach ihren Herztabletten sagt sie: 'Die Wassertablette lasse ich oft weg, sonst muss ich dauernd aufs Klo – das bringt doch nichts.' Die Tochter hat beim letzten Besuch gesagt: 'Mama wird immer dünner im Gesicht, aber die Beine werden immer dicker.'`,
 
   cues: [
     { id: "c1",  text: "Chronische Herzinsuffizienz NYHA III",                          relevant: true,  cluster: "atmen",
@@ -1442,8 +1442,8 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
     { id: "c12", text: "Rollator steht unbenutzt in der Ecke",                           relevant: true,  cluster: "sich-bewegen",
       grund: "Das Hilfsmittel wird nicht genutzt – erhöht das Sturzrisiko und deutet auf fehlende Akzeptanz oder Schulung hin.",
       clusterGrund: "Nichtnutzung des Hilfsmittels beeinträchtigt die sichere Mobilität – ATL Sich bewegen." },
-    { id: "c13", text: "Wehrt Kompressionstherapie ab: 'Das bringt doch nichts'",         relevant: true,  cluster: "atmen",
-      grund: "Die Ablehnung der Kompression verschlechtert die Ödeme. Die Aussage zeigt fehlendes Verständnis für den Zusammenhang.",
+    { id: "c13", text: "Lässt das Diuretikum oft weg: 'Das bringt doch nichts'",          relevant: true,  cluster: "atmen",
+      grund: "Das Auslassen des Diuretikums ist eine zentrale Ursache der Dekompensation (Ödeme, Gewichtszunahme, Orthopnoe). Die Aussage zeigt fehlendes Verständnis für den Zusammenhang – Edukation und Einnahmebegleitung sind pflegerisch steuerbar.",
       clusterGrund: "Ablehnung einer wichtigen Therapie bei Herzinsuffizienz – ATL Atmen (Flüssigkeitshaushalt)." },
     { id: "c14", text: "Tochter kommt 2x/Woche, arbeitet Vollzeit",                      relevant: true,  cluster: "essen-trinken",
       grund: "Die Tochter ist die Hauptressource für Einkauf und Haushalt, aber zeitlich begrenzt verfügbar.",
@@ -1475,12 +1475,12 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
       prioritaet: "Akutes Problem",
       bausteine: [
         { id: "b1a", text: "Dekompensierte Herzinsuffizienz mit Orthopnoe und Flüssigkeitsretention", type: "P" },
-        { id: "b1b", text: "Chronische Herzinsuffizienz NYHA III, Non-Adhärenz bei Kompressionstherapie, fehlende Gewichtskontrolle", type: "E" },
+        { id: "b1b", text: "Chronische Herzinsuffizienz NYHA III, unregelmäßige Einnahme des Diuretikums, fehlende Gewichtskontrolle, natriumreiche Fertiggerichte", type: "E" },
         { id: "b1c", text: "Schläft im Sessel (Orthopnoe), Beinödeme beidseits, Gewichtszunahme 3 kg/2 Wochen, Dyspnoe bei geringer Belastung", type: "S" },
-        { id: "b1e", text: "Tochter kommt 2× pro Woche und ist organisatorisch unterstützend, Nachbarin zeigt Interesse, Pflegedienst kommt 2× täglich", type: "R" },
+        { id: "b1e", text: "Tochter kommt 2× pro Woche und ist organisatorisch unterstützend, Nachbarin zeigt Interesse, Pflegedienst kommt täglich", type: "R" },
         { id: "b1d", text: "Alleinlebend im 2. OG ohne Aufzug", type: "X" },
       ],
-      explanation: "Die dekompensierte Herzinsuffizienz ist das <strong>Problem</strong> (P). Die <strong>Ursachen</strong> (E) liegen in der Grunderkrankung, aber auch in der fehlenden Therapieadhärenz: Kompression wird abgelehnt, Gewicht nicht kontrolliert – beides pflegerisch beeinflussbar. Die <strong>Symptome</strong> (S) sind klar: Orthopnoe, Ödeme, Gewichtszunahme. Die Wohnsituation erschwert die Lage, ist aber kein Bestandteil der Pflegediagnose."
+      explanation: "Die dekompensierte Herzinsuffizienz ist das <strong>Problem</strong> (P). Die <strong>Ursachen</strong> (E) liegen in der Grunderkrankung, aber auch in der fehlenden Therapieadhärenz: Diuretikum wird ausgelassen, Gewicht nicht kontrolliert, salzreiche Fertiggerichte – alles pflegerisch beeinflussbar (Edukation, Einnahmebegleitung, Ernährung). Wichtig: Kompressionsstrümpfe wären hier keine Lösung – bei dekompensierter Herzinsuffizienz (NYHA III/IV) ist Kompressionstherapie kontraindiziert. Die <strong>Symptome</strong> (S) sind klar: Orthopnoe, Ödeme, Gewichtszunahme. Die Wohnsituation erschwert die Lage, ist aber kein Bestandteil der Pflegediagnose."
     },
     {
       cluster: "essen-trinken", clusterName: "Ernährung / Versorgungsdefizit",
@@ -1489,7 +1489,7 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
         { id: "b2a", text: "Unzureichende Ernährung bei eingeschränkter Selbstversorgung", type: "P" },
         { id: "b2b", text: "Immobilität (kann nicht einkaufen), begrenzte Unterstützung durch Tochter (2x/Woche), Fertiggerichte als Hauptnahrungsquelle", type: "E" },
         { id: "b2c", text: "Kühlschrank fast leer, abgelaufene Lebensmittel, überwiegend Fertiggerichte, Gewichtsverlust im Gesicht bei gleichzeitiger Ödembildung", type: "S" },
-        { id: "b2e", text: "Tochter ist motiviert und hilft beim Einkaufen, Pflegedienst kommt 2× täglich und kann Vorbereitungen übernehmen, Essen auf Rädern ist organisierbar", type: "R" },
+        { id: "b2e", text: "Tochter ist motiviert und hilft beim Einkaufen, Pflegedienst kommt täglich und kann Vorbereitungen übernehmen, Essen auf Rädern ist organisierbar", type: "R" },
         { id: "b2d", text: "Nachbarin schaut gelegentlich vorbei", type: "X" },
       ],
       explanation: "Die unzureichende Ernährung ist das <strong>Problem</strong> (P). Die <strong>Ursachen</strong> (E) liegen in der eingeschränkten Selbstversorgung: Frau Petrow kommt nicht die Treppe hinunter und kann nicht einkaufen. Die <strong>Symptome</strong> (S) sind sichtbar: leerer Kühlschrank, Fertiggerichte, die Beobachtung der Tochter. Die Nachbarin ist eine Ressource, gehört aber nicht zur Pflegediagnose."
@@ -1499,12 +1499,12 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
       prioritaet: "Akutes Problem",
       bausteine: [
         { id: "b3a", text: "Gefährdete Gesundheit durch Medikamenten-Non-Adhärenz und Alltagsüberforderung", type: "P" },
-        { id: "b3b", text: "Komplexes Therapieregime (Insulin, Kompression, Medikamente), kognitive Überforderung, fehlendes Verständnis für Therapiezusammenhänge", type: "E" },
-        { id: "b3c", text: "Insulin 3 Tage nicht gespritzt, BZ 245 mg/dl, Kompression abgelehnt ('bringt nichts'), ungeöffnete Briefe", type: "S" },
-        { id: "b3e", text: "Pflegedienst kommt 2× täglich (gut geeignet für strukturierte Medikamentengabe), Tochter interessiert und motiviert, Nachbarin schaut vorbei", type: "R" },
+        { id: "b3b", text: "Komplexes Therapieregime (Insulin, Diuretikum, weitere Medikamente), kognitive Überforderung, fehlendes Verständnis für Therapiezusammenhänge", type: "E" },
+        { id: "b3c", text: "Insulin 3 Tage nicht gespritzt, BZ 245 mg/dl, Diuretikum ausgelassen ('bringt nichts'), ungeöffnete Briefe", type: "S" },
+        { id: "b3e", text: "Pflegedienst kommt täglich (Ausbau auf 2× täglich möglich – gut geeignet für strukturierte Medikamentengabe), Tochter interessiert und motiviert, Nachbarin schaut vorbei", type: "R" },
         { id: "b3d", text: "TEP vor 6 Wochen", type: "X" },
       ],
-      explanation: "Die gefährdete Gesundheit durch Non-Adhärenz ist das <strong>Problem</strong> (P). Die <strong>Ursachen</strong> (E) sind die Komplexität des Therapieregimes und die Überforderung: Frau Petrow muss Insulin spritzen, Kompression anlegen, Medikamente nehmen, Gewicht kontrollieren – allein, ohne tägliche Unterstützung. Die <strong>Symptome</strong> (S) zeigen die Folgen: entgleister BZ, abgelehnte Kompression, ungeöffnete Post. Die TEP ist eine Vorerkrankung, kein Bestandteil des Adhärenz-Problems."
+      explanation: "Die gefährdete Gesundheit durch Non-Adhärenz ist das <strong>Problem</strong> (P). Die <strong>Ursachen</strong> (E) sind die Komplexität des Therapieregimes und die Überforderung: Frau Petrow muss Insulin spritzen, Diuretikum und weitere Medikamente nehmen, Gewicht kontrollieren – allein, mit nur einem Pflegebesuch am Tag. Die <strong>Symptome</strong> (S) zeigen die Folgen: entgleister BZ, ausgelassenes Diuretikum, ungeöffnete Post. Die TEP ist eine Vorerkrankung, kein Bestandteil des Adhärenz-Problems."
     }
   ],
 
@@ -1513,11 +1513,11 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
       cluster: "atmen", clusterName: "Herzinsuffizienz / Flüssigkeitshaushalt",
       diagnose: "Dekompensierte Herzinsuffizienz mit Orthopnoe und Flüssigkeitsretention",
       optionen: [
-        { id: "sz1a", text: "Frau Petrow kontrolliert innerhalb von 1 Woche regelmäßig ihr Gewicht und trägt die Kompressionsstrümpfe möglichst oft. Die Ödeme gehen zurück und das Gewicht steigt nicht weiter an. Die Werte werden im Pflegebericht beschrieben.", correct: false,
-          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Regelmäßig“ und „möglichst oft“ kann man nicht prüfen. Das richtige Ziel legt fest: täglich morgens nüchtern wiegen, Kompression an mindestens 5 von 7 Tagen." },
-        { id: "sz1b", text: "Frau Petrow führt innerhalb von 1 Woche eine tägliche Gewichtskontrolle durch (morgens, nüchtern) und toleriert die Kompressionstherapie an mindestens 5 von 7 Tagen. Die Ödeme sind sichtbar reduziert, die Gewichtszunahme gestoppt.", correct: true,
-          feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Tägliches Wiegen, Kompression 5/7 Tagen, Ödeme reduziert. <em>Messbar:</em> Gewicht in kg, Kompression ja/nein, Beinumfang. <em>Attraktiv:</em> Eigenverantwortung (Wiegen), realistische Häufigkeit bei der Kompression. <em>Realistisch:</em> 5 von 7 Tagen erlaubt Ausnahmen. <em>Terminiert:</em> 1 Woche." },
-        { id: "sz1c", text: "Frau Petrow führt innerhalb von 1 Woche eine tägliche Gewichtskontrolle durch (morgens, nüchtern) und trägt die Kompressionsstrümpfe an 7 von 7 Tagen. Das Gewicht liegt nach 7 Tagen wieder bei 86 kg, die Ödeme sind vollständig verschwunden.", correct: false,
+        { id: "sz1a", text: "Frau Petrow kontrolliert innerhalb von 1 Woche regelmäßig ihr Gewicht und nimmt die Wassertablette möglichst oft. Die Ödeme gehen zurück und das Gewicht steigt nicht weiter an. Die Werte werden im Pflegebericht beschrieben.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Regelmäßig“ und „möglichst oft“ kann man nicht prüfen. Das richtige Ziel legt fest: täglich morgens nüchtern wiegen, Diuretikum an mindestens 6 von 7 Tagen." },
+        { id: "sz1b", text: "Frau Petrow führt innerhalb von 1 Woche eine tägliche Gewichtskontrolle durch (morgens, nüchtern) und nimmt das verordnete Diuretikum an mindestens 6 von 7 Tagen ein (Einnahme dokumentiert). Die Ödeme sind sichtbar reduziert, die Gewichtszunahme gestoppt.", correct: true,
+          feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Tägliches Wiegen, Diuretikum 6/7 Tagen, Ödeme reduziert. <em>Messbar:</em> Gewicht in kg, Einnahme ja/nein, Beinumfang. <em>Attraktiv:</em> Eigenverantwortung (Wiegen), nachvollziehbarer Nutzen (weniger Atemnot). <em>Realistisch:</em> 6 von 7 Tagen erlaubt eine Ausnahme. <em>Terminiert:</em> 1 Woche." },
+        { id: "sz1c", text: "Frau Petrow führt innerhalb von 1 Woche eine tägliche Gewichtskontrolle durch (morgens, nüchtern) und nimmt das Diuretikum an 7 von 7 Tagen. Das Gewicht liegt nach 7 Tagen wieder bei 86 kg, die Ödeme sind vollständig verschwunden.", correct: false,
           feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber 3 kg Wasser in einer Woche zu Hause abzubauen, bei vollständiger Compliance, ist bei einer dekompensierten Herzinsuffizienz nicht erreichbar und gehört in ärztliche Hand." }
       ]
     },
@@ -1540,7 +1540,7 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
         { id: "sz3a", text: "Innerhalb von 1 Woche ist das Medikamenten-Management verbessert: Frau Petrow vergisst das Insulin seltener, die BZ-Werte werden häufiger gemessen, und die Wohnung wird in den nächsten Wochen sicherer gestaltet. Die Tochter wird über die Absprachen informiert und in die abendliche Erinnerung einbezogen, sodass die Medikamentengabe im Alltag verlässlicher wird.", correct: false,
           feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Seltener“, „häufiger“, „sicherer“ – nichts davon lässt sich prüfen. Das richtige Ziel legt fest: Pflegedienst morgens, Erinnerungshilfe abends, BZ 2x täglich, Wohnungsanpassung in 2 Wochen." },
         { id: "sz3b", text: "Innerhalb von 1 Woche ist ein Medikamenten-Management etabliert: Insulingabe wird durch den Pflegedienst (morgens) und eine vorbereitete Erinnerungshilfe (abends) sichergestellt. BZ-Werte werden 2x täglich gemessen und dokumentiert. Die Wohnungsanpassung (Stolperfallen beseitigen, Rollator bereitstellen) ist innerhalb von 2 Wochen abgeschlossen.", correct: true,
-          feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Insulin durch Pflegedienst, Erinnerungshilfe, BZ-Kontrolle, Wohnungsanpassung. <em>Messbar:</em> Insulin gegeben ja/nein, BZ-Werte, Stolperfallen beseitigt. <em>Attraktiv:</em> Entlastet die Patientin, statt Druck zu erzeugen. <em>Realistisch:</em> Pflegedienst kommt ohnehin 2x/Tag. <em>Terminiert:</em> 1 Woche / 2 Wochen." },
+          feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Insulin durch Pflegedienst, Erinnerungshilfe, BZ-Kontrolle, Wohnungsanpassung. <em>Messbar:</em> Insulin gegeben ja/nein, BZ-Werte, Stolperfallen beseitigt. <em>Attraktiv:</em> Entlastet die Patientin, statt Druck zu erzeugen. <em>Realistisch:</em> Pflegedienst kommt ohnehin täglich, abends greift die Erinnerungshilfe. <em>Terminiert:</em> 1 Woche / 2 Wochen." },
         { id: "sz3c", text: "Innerhalb von 1 Woche führt Frau Petrow ihr Medikamenten-Management wieder vollständig selbstständig durch: Sie spritzt das Insulin morgens und abends eigenständig, misst den BZ 4x täglich und dokumentiert alle Werte lückenlos. Die Wohnungsanpassung (Stolperfallen beseitigen, Rollator bereitstellen) erledigt sie ebenfalls selbstständig innerhalb von 2 Wochen.", correct: false,
           feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber eine überforderte Patientin mit beginnenden kognitiven Einschränkungen wird in einer Woche nicht selbstständiger, als sie es vorher war. Das Ziel braucht Unterstützungsstrukturen." }
       ]
@@ -1550,23 +1550,23 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
   sechsW: [
     {
       cluster: "atmen", clusterName: "Herzinsuffizienz / Flüssigkeitshaushalt",
-      ziel: "Tägliche Gewichtskontrolle, Kompression 5/7 Tagen, Ödeme reduziert",
+      ziel: "Tägliche Gewichtskontrolle, Diuretikum 6/7 Tagen, Ödeme reduziert",
       teile: [
         { text: "Die " },
         { luecke: true, id: "w1", wFrage: "Wer?", correct: "Pflegefachperson des Frühdienstes", optionen: ["Pflegefachperson des Frühdienstes", "Tochter beim Wochenbesuch", "Hausärztin"] },
         { text: " führt " },
         { luecke: true, id: "w2", wFrage: "Wann?", correct: "täglich beim Morgenbesuch (vor dem Frühstück)", optionen: ["täglich beim Morgenbesuch (vor dem Frühstück)", "einmal pro Woche", "nur bei sichtbaren Ödemen"] },
         { text: " eine " },
-        { luecke: true, id: "w3", wFrage: "Was?", correct: "Gewichtskontrolle durch, legt Kompressionsstrümpfe an und erklärt den Zusammenhang zwischen Kompression, Ödemen und Atemnot", optionen: ["Gewichtskontrolle durch, legt Kompressionsstrümpfe an und erklärt den Zusammenhang zwischen Kompression, Ödemen und Atemnot", "Gewichtskontrolle durch und verordnet Diuretika", "Beinmassage durch und misst den Blutdruck"] },
+        { luecke: true, id: "w3", wFrage: "Was?", correct: "Gewichtskontrolle durch, reicht das verordnete Diuretikum an und erklärt den Zusammenhang zwischen Wassertablette, Ödemen und Atemnot", optionen: ["Gewichtskontrolle durch, reicht das verordnete Diuretikum an und erklärt den Zusammenhang zwischen Wassertablette, Ödemen und Atemnot", "Gewichtskontrolle durch und erhöht selbst die Diuretika-Dosis", "Gewichtskontrolle durch und legt Kompressionsstrümpfe gegen die Ödeme an"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich, konsistent zur gleichen Zeit", optionen: ["täglich, konsistent zur gleichen Zeit", "nur 3× pro Woche", "nur bei sichtbarer Verschlechterung"] },
         { text: " " },
-        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Gewichtsprotokoll in der Pflegedokumentation (Grenzwert: bei >1 kg/3 Tage Hausärztin informieren)", optionen: ["mit dem Gewichtsprotokoll in der Pflegedokumentation (Grenzwert: bei >1 kg/3 Tage Hausärztin informieren)", "mit dem Notizbuch der Patientin", "ganz ohne Dokumentation"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit dem Gewichtsprotokoll in der Pflegedokumentation (Grenzwert: bei > 2 kg in 3 Tagen oder zunehmender Atemnot Hausärztin informieren)", optionen: ["mit dem Gewichtsprotokoll in der Pflegedokumentation (Grenzwert: bei > 2 kg in 3 Tagen oder zunehmender Atemnot Hausärztin informieren)", "mit dem Notizbuch der Patientin", "ganz ohne Dokumentation"] },
         { text: ", " },
         { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig erklärend, mit konkretem Bezug zur Atemnot im Alltag", optionen: ["ruhig erklärend, mit konkretem Bezug zur Atemnot im Alltag", "knapp anweisend, ohne weitere Erklärung", "mit Nachdruck, notfalls auch gegen ihren Willen"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson Frühdienst – tägliche standardisierte Kontrolle, nicht die Tochter 2x/Woche), <strong>Wann</strong> (morgens nüchtern – nur so sind die Werte vergleichbar), <strong>Was</strong> (Gewichtskontrolle + Kompression + Edukation – das Anlegen wird mit Erklärung verbunden: 'Die Kompression hilft, damit weniger Wasser in den Beinen bleibt und Sie besser Luft bekommen'), <strong>Wie oft</strong> (täglich, gleiche Zeit – Konsistenz ist der Schlüssel für vergleichbare Messwerte und zur Gewöhnung an das Ritual), <strong>Womit</strong> (Gewichtsprotokoll mit Grenzwert – klare Handlungsanweisung bei Verschlechterung), <strong>Wie</strong> (ruhig erklärend, mit Alltagsbezug – 'Das bringt doch nichts' zeigt, dass der Zusammenhang erklärt werden muss). Ziel der Maßnahme: Flüssigkeitseinlagerungen frühzeitig erkennen und die Adhärenz bei der Kompressionstherapie fördern."
+      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson Frühdienst – tägliche standardisierte Kontrolle, nicht die Tochter 2x/Woche), <strong>Wann</strong> (morgens nüchtern – nur so sind die Werte vergleichbar), <strong>Was</strong> (Gewichtskontrolle + Diuretikum anreichen + Edukation – die Einnahme wird mit Erklärung verbunden: 'Die Wassertablette holt das Wasser aus den Beinen und der Lunge, dann bekommen Sie besser Luft'. Achtung: Kompressionsstrümpfe sind bei dekompensierter Herzinsuffizienz NYHA III/IV kontraindiziert – das zusätzlich mobilisierte Volumen belastet das Herz. Die Dosis selbst zu ändern ist ärztliche Aufgabe), <strong>Wie oft</strong> (täglich, gleiche Zeit – Konsistenz ist der Schlüssel für vergleichbare Messwerte und zur Gewöhnung an das Ritual), <strong>Womit</strong> (Gewichtsprotokoll mit Grenzwert – > 2 kg in 3 Tagen ist das Warnzeichen aus der Herzinsuffizienz-Leitlinie; die akute Dekompensation heute wird ohnehin sofort der Hausärztin gemeldet), <strong>Wie</strong> (ruhig erklärend, mit Alltagsbezug – 'Das bringt doch nichts' zeigt, dass der Zusammenhang erklärt werden muss). Ziel der Maßnahme: Flüssigkeitseinlagerungen frühzeitig erkennen und die Adhärenz bei der Diuretikatherapie fördern."
     },
     {
       cluster: "essen-trinken", clusterName: "Ernährung / Versorgungsdefizit",
@@ -1613,22 +1613,22 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
   evaluation: [
     {
       cluster: "atmen", clusterName: "Herzinsuffizienz / Flüssigkeitshaushalt",
-      ziel: "Tägliche Gewichtskontrolle, Kompression 5/7 Tagen, Ödeme reduziert",
-      verlauf: "Tag 7: Frau Petrow wird seit einer Woche täglich gewogen. Das Gewicht ist von 89 kg auf 87,5 kg gesunken. Sie toleriert die Kompressionsstrümpfe an 5 von 7 Tagen – an 2 Tagen sagte sie: 'Heute nicht, die drücken so.' Die Beinödeme sind sichtbar reduziert. Sie hat gestern gesagt: 'Ich glaube, die Strümpfe helfen doch ein bisschen.' Nachts schläft sie mit 2 Kissen im Bett, nicht mehr im Sessel.",
+      ziel: "Tägliche Gewichtskontrolle, Diuretikum 6/7 Tagen, Ödeme reduziert",
+      verlauf: "Tag 7: Die Hausärztin wurde am ersten Tag über die Dekompensation informiert und hat die Diuretika-Dosis angepasst. Frau Petrow wird seit einer Woche täglich gewogen. Das Gewicht ist von 89 kg auf 87,5 kg gesunken. Das Diuretikum hat sie an 6 von 7 Tagen genommen – an einem Tag sagte sie: 'Heute nicht, ich hatte Besuch und wollte nicht dauernd raus.' Die Beinödeme sind sichtbar reduziert. Sie hat gestern gesagt: 'Ich glaube, die Wassertablette hilft doch ein bisschen.' Nachts schläft sie mit 2 Kissen im Bett, nicht mehr im Sessel.",
       fragen: {
         zielErreicht: { correct: "Vollständig erreicht", optionen: ["Vollständig erreicht", "Teilweise erreicht", "Nicht erreicht"],
-          feedback: { "Vollständig erreicht": "Richtig! Alle Teilziele sind erreicht: tägliche Gewichtskontrolle (läuft), Kompression 5/7 Tagen (genau wie geplant), Gewicht gesunken (89 auf 87,5 kg), Ödeme sichtbar reduziert, schläft wieder im Bett. Die Aussage zeigt beginnende Einsicht.", "Teilweise erreicht": "Etwas zu vorsichtig! 5/7 Tagen war exakt das Ziel, Gewicht sinkt, Ödeme reduziert, schläft im Bett statt im Sessel. Alle Zielkriterien sind messbar erreicht.", "Nicht erreicht": "Deutlich zu streng: Von 89 auf 87,5 kg, Kompression 5/7, Ödeme reduziert, schläft im Bett – das sind klare Verbesserungen." }
+          feedback: { "Vollständig erreicht": "Richtig! Alle Teilziele sind erreicht: tägliche Gewichtskontrolle (läuft), Diuretikum 6/7 Tagen (genau wie geplant), Gewicht gesunken (89 auf 87,5 kg), Ödeme sichtbar reduziert, schläft wieder im Bett. Die Aussage zeigt beginnende Einsicht.", "Teilweise erreicht": "Etwas zu vorsichtig! 6/7 Tagen war exakt das Ziel, Gewicht sinkt, Ödeme reduziert, schläft im Bett statt im Sessel. Alle Zielkriterien sind messbar erreicht.", "Nicht erreicht": "Deutlich zu streng: Von 89 auf 87,5 kg, Diuretikum 6/7, Ödeme reduziert, schläft im Bett – das sind klare Verbesserungen." }
         },
         massnahme: { correct: "Beibehalten", optionen: ["Beibehalten", "Anpassen", "Beenden"],
-          feedback: { "Beibehalten": "Richtig! Die Maßnahme wirkt – Gewicht sinkt, Ödeme besser, Kompression wird akzeptiert. Jetzt die Routine stabilisieren und die Edukation fortsetzen ('helfen doch ein bisschen' zeigt beginnende Einsicht).", "Anpassen": "Die Maßnahme zeigt vollen Erfolg nach nur einer Woche. Anpassung wäre verfrüht – erst die positive Entwicklung festigen.", "Beenden": "Herzinsuffizienz ist chronisch – Gewichtskontrolle und Kompression müssen dauerhaft fortgeführt werden. Beenden würde den Erfolg gefährden." }
+          feedback: { "Beibehalten": "Richtig! Die Maßnahme wirkt – Gewicht sinkt, Ödeme besser, das Diuretikum wird akzeptiert. Jetzt die Routine stabilisieren und die Edukation fortsetzen ('helfen doch ein bisschen' zeigt beginnende Einsicht).", "Anpassen": "Die Maßnahme zeigt vollen Erfolg nach nur einer Woche. Anpassung wäre verfrüht – erst die positive Entwicklung festigen.", "Beenden": "Herzinsuffizienz ist chronisch – Gewichtskontrolle und Einnahmebegleitung müssen dauerhaft fortgeführt werden. Beenden würde den Erfolg gefährden." }
         },
         begruendung: { correct: "bg1b",
           optionen: [
-            { id: "bg1a", text: "Die Ödeme sind weg, die Kompression kann beendet werden." },
-            { id: "bg1b", text: "Die Maßnahme zeigt Wirkung und die Patientin entwickelt Verständnis für den Zusammenhang. Gewichtskontrolle und Kompression werden als Dauertherapie fortgeführt." },
+            { id: "bg1a", text: "Die Ödeme sind weg, das Diuretikum kann weggelassen werden." },
+            { id: "bg1b", text: "Die Maßnahme zeigt Wirkung und die Patientin entwickelt Verständnis für den Zusammenhang. Gewichtskontrolle und Einnahmebegleitung werden als Dauertherapie fortgeführt." },
             { id: "bg1c", text: "Das Gewicht ist noch nicht bei 86 kg, deshalb muss die Diuretika-Dosis erhöht werden." }
           ],
-          feedback: { "bg1a": "Die Ödeme sind reduziert, nicht weg. Kompression bei Herzinsuffizienz ist eine Dauertherapie, kein kurzfristiges Mittel.", "bg1b": "Genau! Der Erfolg muss stabilisiert und als Dauertherapie etabliert werden. Die Edukation wirkt: von 'bringt doch nichts' zu 'helfen doch ein bisschen' ist ein Einstellungswandel.", "bg1c": "Diuretika sind ärztliche Verordnung, nicht pflegerische Maßnahme. Die pflegerische Intervention (Kompression, Edukation, Gewichtskontrolle) wirkt – das ist die Erfolgsstory." }
+          feedback: { "bg1a": "Die Ödeme sind reduziert, nicht weg. Diuretika bei Herzinsuffizienz sind eine Dauertherapie – und ob sie reduziert werden, entscheidet die Ärztin, nicht die Pflege.", "bg1b": "Genau! Der Erfolg muss stabilisiert und als Dauertherapie etabliert werden. Die Edukation wirkt: von 'bringt doch nichts' zu 'helfen doch ein bisschen' ist ein Einstellungswandel.", "bg1c": "Diuretika sind ärztliche Verordnung, nicht pflegerische Maßnahme. Die pflegerische Intervention (Einnahmebegleitung, Edukation, Gewichtskontrolle) wirkt – das ist die Erfolgsstory." }
         }
       }
     },
@@ -1688,7 +1688,7 @@ const fall6 = {
   titel: "Herr Thomas Weber, 48 Jahre",
   setting: "Akutpflege / Chirurgie",
   schwierigkeit: "mittel",
-  text: `Herr Thomas Weber (48 Jahre) wurde vor zwei Tagen wegen eines Darmkrebses (Kolonkarzinom) operiert – dabei wurde ein Teil des Dickdarms entfernt (Hemikolektomie rechts). Er befindet sich auf der chirurgischen Normalstation (Bauchoperationen). Zur Schmerztherapie lag ein Schmerzkatheter an der Wirbelsäule (Periduralkatheter / PDK), der heute Morgen wegen Verrutschens (Dislokation) vorzeitig entfernt wurde. Er erhält nun Schmerzmittel nach ärztlicher Bedarfsanordnung (Ibuprofen, Novaminsulfon, Oxycodon b.B.).
+  text: `Herr Thomas Weber (48 Jahre) wurde vor zwei Tagen wegen eines Darmkrebses (Kolonkarzinom) operiert – dabei wurde ein Teil des Dickdarms entfernt (Hemikolektomie rechts). Er befindet sich auf der chirurgischen Normalstation (Bauchoperationen). Zur Schmerztherapie lag ein Schmerzkatheter an der Wirbelsäule (Periduralkatheter / PDK), der heute Morgen wegen Verrutschens (Dislokation) vorzeitig entfernt wurde. Er erhält nun Schmerzmittel nach ärztlicher Bedarfsanordnung (Paracetamol, Novaminsulfon, Oxycodon b.B.).
 
 Bei der Übergabe berichtet der Frühdienst: Herr Weber habe nachts sehr unruhig geschlafen und immer wieder gestöhnt.
 Als du das Zimmer betrittst, liegt Herr Weber flach und völlig angespannt auf dem Rücken. Auf die Frage nach Schmerzen presst er hervor: 'Es zerreißt mich, 7 von 10!' Er atmet sehr flach und oberflächlich (Schonatmung – er vermeidet tiefes Atmen, um keine Schmerzen auszulösen). Die Vitalzeichen zeigen: RR 145/95 mmHg, Puls 102/min, Temperatur 37,8 °C. Er schwitzt stark und das Flügelhemd ist feucht.
@@ -1784,11 +1784,11 @@ Er arbeitet als Buchhalter und spielt in seiner Freizeit gerne Schach. Seine Fra
       bausteine: [
         { id: "b3a", text: "Beeinträchtigte körperliche Mobilität und hohes Thromboserisiko", type: "P" },
         { id: "b3b", text: "Starke Wundschmerzen, große OP-Höhle, unbegründete Angst vor einer Nahtdehiszenz ('Aufreißen')", type: "E" },
-        { id: "b3c", text: "Liegt flach und angespannt, bewegt Beine nicht, weigert sich aufzustehen, MTS rutschen", type: "S" },
+        { id: "b3c", text: "Liegt flach und angespannt, bewegt Beine nicht, weigert sich aufzustehen, MTPS rutschen", type: "S" },
         { id: "b3e", text: "Patient ist jung (48 Jahre) und vorher aktiv (Schach, mentale Agilität), Ehefrau zur Unterstützung vorhanden, Beruf ermöglicht Genesungszeit", type: "R" },
         { id: "b3d", text: "Puls 102/min", type: "X" },
       ],
-      explanation: "Die beeinträchtigte Mobilität (mit Thromboserisiko) ist das <strong>Problem</strong> (P). Die <strong>Ursachen</strong> (E) sind neben dem Schmerz vor allem die Panik des Patienten, dass die OP-Naht aufreißt. Die <strong>Symptome</strong> (S) sind das absolute Vermeiden von Bewegung und die nicht korrekt sitzende Prophylaxe (MTPS). Der hohe Puls ist ein Schmerzzeichen, kein primäres Mobilitätssymptom."
+      explanation: "Die beeinträchtigte Mobilität (mit Thromboserisiko) ist das <strong>Problem</strong> (P). Die <strong>Ursachen</strong> (E) sind neben dem Schmerz vor allem die Panik des Patienten, dass die OP-Naht aufreißt. Die <strong>Symptome</strong> (S) sind das absolute Vermeiden von Bewegung und die nicht korrekt sitzende Prophylaxe (MTPS). Ergänzend läuft die ärztlich verordnete medikamentöse Thromboseprophylaxe (Heparin s.c.). Der hohe Puls ist ein Schmerzzeichen, kein primäres Mobilitätssymptom."
     }
   ],
 
@@ -1881,16 +1881,16 @@ Er arbeitet als Buchhalter und spielt in seiner Freizeit gerne Schach. Seine Fra
         { text: " mobilisiert Herrn Weber " },
         { luecke: true, id: "w2", wFrage: "Wann?", correct: "im Wirkmaximum der Bedarfsmedikation (ca. 45 Min. nach Gabe)", optionen: ["im Wirkmaximum der Bedarfsmedikation (ca. 45 Min. nach Gabe)", "sofort auf nüchternen Magen", "mitten in der Nacht"] },
         { text: " " },
-        { luecke: true, id: "w3", wFrage: "Was?", correct: "über die En-bloc-Technik (rückenschonend für die Bauchdecke) an die Bettkante und dann in den Stuhl, MTS vorher glattziehen", optionen: ["über die En-bloc-Technik (rückenschonend für die Bauchdecke) an die Bettkante und dann in den Stuhl, MTS vorher glattziehen", "mit schnellem Ruck an den Händen hochziehend", "per Patientenlifter"] },
+        { luecke: true, id: "w3", wFrage: "Was?", correct: "über die En-bloc-Technik (rückenschonend für die Bauchdecke) an die Bettkante und dann in den Stuhl, MTPS vorher glattziehen", optionen: ["über die En-bloc-Technik (rückenschonend für die Bauchdecke) an die Bettkante und dann in den Stuhl, MTPS vorher glattziehen", "mit schnellem Ruck an den Händen hochziehend", "per Patientenlifter"] },
         { text: " " },
         { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich mindestens 1× (idealerweise 1–2×), Venenpumpe (Fußkreisen) stündlich im Bett", optionen: ["täglich mindestens 1× (idealerweise 1–2×), Venenpumpe (Fußkreisen) stündlich im Bett", "nur alle 2–3 Tage", "nur wenn der Patient vollständig schmerzfrei ist"] },
         { text: " " },
-        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit angezogenen MTS (Kompressionsstrümpfen), auf kurzem Weg vom Bett in den Stuhl", optionen: ["mit angezogenen MTS (Kompressionsstrümpfen), auf kurzem Weg vom Bett in den Stuhl", "ohne MTS, direkt in den Rollstuhl für eine Raucherpause", "mit dem Patientenlifter in den Speisesaal"] },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit angezogenen MTPS (Thromboseprophylaxestrümpfen), auf kurzem Weg vom Bett in den Stuhl", optionen: ["mit angezogenen MTPS (Thromboseprophylaxestrümpfen), auf kurzem Weg vom Bett in den Stuhl", "ohne MTPS, direkt in den Rollstuhl für eine Raucherpause", "mit dem Patientenlifter in den Speisesaal"] },
         { text: ", " },
         { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig, schrittweise und mit Beobachtung des Kreislaufs", optionen: ["ruhig, schrittweise und mit Beobachtung des Kreislaufs", "zügig, um es schnell hinter sich zu bringen", "ohne Beobachtung, der Patient macht es allein"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Zu zweit – Patient hat starke Schmerzen und Kreislauf könnte bei Erstmobilisation instabil sein), <strong>Wann</strong> (Im Wirkmaximum – sonst blockiert der Schmerz jede Bewegung), <strong>Was</strong> (En-bloc-Technik – Rollen über die Seite, nicht über die Bauchmuskeln hochziehen; MTS richten!), <strong>Wie oft</strong> (täglich + stündliche Venenpumpe – regelmäßigkeit ist wichtig für Thromboseprophylaxe post-OP), <strong>Womit</strong> (MTS und kurzer, sicherer Weg vom Bett in den Stuhl – kleiner Radius am 2. Tag post-OP), <strong>Wie</strong> (ruhig, schrittweise, mit Kreislaufbeobachtung – Erstmobilisation kann kreislaufinstabil verlaufen). Ziel der Maßnahme: Kreislauf anregen, Lungenbelüftung verbessern, Dekubitus- und Thromboserisiko senken und Vertrauen in den eigenen Körper zurückgeben."
+      feedbackDetail: "<strong>Wer</strong> (Zu zweit – Patient hat starke Schmerzen und Kreislauf könnte bei Erstmobilisation instabil sein), <strong>Wann</strong> (Im Wirkmaximum – sonst blockiert der Schmerz jede Bewegung), <strong>Was</strong> (En-bloc-Technik – Rollen über die Seite, nicht über die Bauchmuskeln hochziehen; MTPS richten!), <strong>Wie oft</strong> (täglich + stündliche Venenpumpe – regelmäßigkeit ist wichtig für Thromboseprophylaxe post-OP), <strong>Womit</strong> (MTPS und kurzer, sicherer Weg vom Bett in den Stuhl – kleiner Radius am 2. Tag post-OP), <strong>Wie</strong> (ruhig, schrittweise, mit Kreislaufbeobachtung – Erstmobilisation kann kreislaufinstabil verlaufen). Ziel der Maßnahme: Kreislauf anregen, Lungenbelüftung verbessern, Dekubitus- und Thromboserisiko senken und Vertrauen in den eigenen Körper zurückgeben."
     }
   ],
 
@@ -1940,10 +1940,10 @@ Er arbeitet als Buchhalter und spielt in seiner Freizeit gerne Schach. Seine Fra
     {
       cluster: "sich-bewegen", clusterName: "Immobilität / Thromboserisiko",
       ziel: "Mobilisation in Stuhlsitz (Vormittag), Venenpumpe im Bett",
-      verlauf: "Tag 2 (später Vormittag): Herr Weber wurde mit Hilfe von zwei Pflegekräften (En-bloc-Technik) an die Bettkante mobilisiert und setzte sich in den Stuhl. Nach etwa 8 Minuten klagte er über Schwindel, 'Sterne sehen' und Übelkeit. Er wollte sofort zurück ins Bett. Im Bett bewegt er nun auf Aufforderung die Füße (Venenpumpe). Die MTS sitzen faltenfrei.",
+      verlauf: "Tag 2 (später Vormittag): Herr Weber wurde mit Hilfe von zwei Pflegekräften (En-bloc-Technik) an die Bettkante mobilisiert und setzte sich in den Stuhl. Nach etwa 8 Minuten klagte er über Schwindel, 'Sterne sehen' und Übelkeit. Er wollte sofort zurück ins Bett. Im Bett bewegt er nun auf Aufforderung die Füße (Venenpumpe). Die MTPS sitzen faltenfrei.",
       fragen: {
         zielErreicht: { correct: "Teilweise erreicht", optionen: ["Vollständig erreicht", "Teilweise erreicht", "Nicht erreicht"],
-          feedback: { "Vollständig erreicht": "Nicht ganz. Er saß im Stuhl (erreicht), MTS sitzen, Venenpumpe klappt. Aber er hat es keine 15-30 Minuten im Stuhl geschafft, weil sein Kreislauf (Orthostase) dekompensiert ist.", "Teilweise erreicht": "Richtig differenziert! Die Erstmobilisation in den Stuhl hat begonnen, scheiterte aber an der Kreislaufreaktion (Schwindel) vor Ablauf der Zielzeit. Die Venenpumpe im Bett funktioniert.", "Nicht erreicht": "Genauer hinsehen: Er ist aufgestanden und sitzt wieder! Dass der Kreislauf post-OP schwankt, ist normal. Die Maßnahme war kein totaler Reinfall." }
+          feedback: { "Vollständig erreicht": "Nicht ganz. Er saß im Stuhl (erreicht), MTPS sitzen, Venenpumpe klappt. Aber er hat es keine 15-30 Minuten im Stuhl geschafft, weil sein Kreislauf (Orthostase) dekompensiert ist.", "Teilweise erreicht": "Richtig differenziert! Die Erstmobilisation in den Stuhl hat begonnen, scheiterte aber an der Kreislaufreaktion (Schwindel) vor Ablauf der Zielzeit. Die Venenpumpe im Bett funktioniert.", "Nicht erreicht": "Genauer hinsehen: Er ist aufgestanden und sitzt wieder! Dass der Kreislauf post-OP schwankt, ist normal. Die Maßnahme war kein totaler Reinfall." }
         },
         massnahme: { correct: "Anpassen", optionen: ["Beibehalten", "Anpassen", "Beenden"],
           feedback: { "Beibehalten": "Wenn du beim nächsten Mal genauso vorgehst, wird ihm wieder schwindelig. Der Kreislauf braucht eine langsamere Anpassung.", "Anpassen": "Richtig! Die Mobilisation war gut, aber zu schnell für den Kreislauf. Anpassung beim nächsten Versuch: Erst Bettkopfteil hoch, dann länger an der Bettkante sitzen lassen, Füße kreisen lassen (Kreislauftraining), bevor es in den Stuhl geht.", "Beenden": "Kreislaufprobleme post-OP sind extrem häufig. Deswegen die Mobilisation abzubrechen ('Bettruhe'), würde das Thromboserisiko massiv erhöhen." }
@@ -1968,7 +1968,7 @@ const fall7 = {
   titel: "Frau Mai Nguyen, 68 Jahre",
   setting: "Akutpflege / Neurologie (Stroke Unit)",
   schwierigkeit: "schwer",
-  text: `Frau Mai Nguyen (68 Jahre) wurde vor drei Tagen mit einem ischämischen Schlaganfall (Apoplex) der linken Hirnhemisphäre aufgenommen. Sie ist wach und orientiert, hat jedoch eine ausgeprägte Sensibilitätsstörung der rechten Körperhälfte (Hemihypästhesie rechts). Diagnosen: Hemiparese rechts, Hemihypästhesie rechts, motorische Aphasie (Sprachstörung), Verdacht auf Dysphagie (Schluckstörung). Vorher war sie voll selbstständig.
+  text: `Frau Mai Nguyen (68 Jahre) wurde vor drei Tagen mit einem ischämischen Schlaganfall (Apoplex) der linken Hirnhemisphäre auf die Stroke Unit aufgenommen. Sie ist wach und orientiert, hat jedoch eine ausgeprägte Sensibilitätsstörung der rechten Körperhälfte (Hemihypästhesie rechts). Diagnosen: Hemiparese rechts, Hemihypästhesie rechts, motorische Aphasie (Sprachstörung), Verdacht auf Dysphagie (Schluckstörung). Vorher war sie voll selbstständig.
 
 Bei der Morgenpflege sitzt Frau Nguyen im Bett. Sie wirkt extrem frustriert, weil sie sich nicht verständlich machen kann. Sie zeigt auf den Nachttisch und sagt immer wieder 'Tatu... Tatu...', meint aber das Wasserglas. Als die Pflegekraft ihr das Wasser reicht (klares Wasser), trinkt sie hastig, verschluckt sich sofort massiv und hustet stark mit tränenden Augen. Die Stimme klingt danach 'belegt' und gurgelnd.
 
@@ -1981,7 +1981,7 @@ Der Ehemann sitzt am Bett und versucht, sie zu füttern, schiebt ihr den Löffel
       grund: "Die medizinische Diagnose erklärt die Symptome (Rechtsseitenlähmung, Sprachstörung) und bestimmt die Rehabilitationsziele.",
       clusterGrund: "Schlaganfall links führt typischerweise zu Problemen rechts und Sprachstörungen – ATL Kommunizieren / Sich bewegen." },
     { id: "c2",  text: "Verschluckt sich bei klarem Wasser, hustet stark",            relevant: true,  cluster: "essen-trinken",
-      grund: "Klassisches Zeichen einer Dysphagie (Schluckstörung). Klares Wasser fließt zu schnell und löst Aspiration aus.",
+      grund: "Klassisches Zeichen einer Dysphagie (Schluckstörung). Klares Wasser fließt zu schnell und löst Aspiration aus. Lernpunkt: Bei 'Verdacht auf Dysphagie' darf vor einem Schluckscreening (z. B. GUSS durch geschulte Pflegende/Logopädie) nichts oral gegeben werden – hier ist ein Fehler passiert.",
       clusterGrund: "Akute Aspirationsgefahr beim Trinken – ATL Essen und Trinken." },
     { id: "c3",  text: "Stimme klingt nach dem Trinken 'belegt' und gurgelnd",        relevant: true,  cluster: "essen-trinken",
       grund: "Ein 'gurgelnder' Stimmklang (wet voice) ist ein hochrisikoreicher Hinweis auf stille Aspiration (Flüssigkeit auf den Stimmbändern/in der Trachea).",
@@ -2108,7 +2108,7 @@ Der Ehemann sitzt am Bett und versucht, sie zu füttern, schiebt ihr den Löffel
       ziel: "Aspirationsfreie Nahrungsaufnahme, Edukation Ehemann",
       teile: [
         { text: "Die " },
-        { luecke: true, id: "w1", wFrage: "Wer?", correct: "Pflegefachperson (Initial)", optionen: ["Pflegefachperson (Initial)", "Ehemann allein", "Praktikant"] },
+        { luecke: true, id: "w1", wFrage: "Wer?", correct: "Pflegefachperson (nach Schluckscreening/Logopädie-Freigabe; Ehemann erst nach Anleitung)", optionen: ["Pflegefachperson (nach Schluckscreening/Logopädie-Freigabe; Ehemann erst nach Anleitung)", "Ehemann allein, ohne Anleitung", "Praktikant im ersten Einsatz"] },
         { text: " reicht Frau Nguyen " },
         { luecke: true, id: "w2", wFrage: "Wann?", correct: "in ruhiger Umgebung, bei vollem Bewusstsein (nicht müde)", optionen: ["in ruhiger Umgebung, bei vollem Bewusstsein (nicht müde)", "nebenbei beim Fernsehen", "im Liegen vor dem Schlafen"] },
         { text: " " },
@@ -2121,7 +2121,7 @@ Der Ehemann sitzt am Bett und versucht, sie zu füttern, schiebt ihr den Löffel
         { luecke: true, id: "w6", wFrage: "Wie?", correct: "in aufrechter Sitzposition (90°) mit leicht geneigtem Kopf (Chin-Tuck-Manöver), langsam und schluckweise", optionen: ["in aufrechter Sitzposition (90°) mit leicht geneigtem Kopf (Chin-Tuck-Manöver), langsam und schluckweise", "in Rückenlage mit erhöhtem Kopfteil, zügig", "mit Kopf weit in den Nacken gelegt"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Fachperson muss Erstgabe überwachen, Ehemann erst nach Anleitung), <strong>Wann</strong> (Wachheit ist essenziell für den Schluckreflex), <strong>Was</strong> (Andicken bremst die Fließgeschwindigkeit, gibt Zeit zum Schlucken. Mischkonsistenzen wie Suppe mit Einlage sind gefährlich!), <strong>Wie oft</strong> (zu den Mahlzeiten + Logopädie – Regelmäßigkeit mit professionellem Monitoring), <strong>Womit</strong> (Andickungsmittel und Teelöffel – kleine Portionen lassen sich sicherer schlucken), <strong>Wie</strong> (90° Sitz, Chin-Tuck-Manöver, langsam – verengt den Kehlkopfeingang und schützt die Luftröhre). Ziel der Maßnahme: den Atemweg schützen, die Schluckgeschwindigkeit verlangsamen und Aspiration verhindern."
+      feedbackDetail: "<strong>Wer</strong> (Fachperson überwacht die Erstgabe – und zwar erst, nachdem ein Schluckscreening (z. B. GUSS) die Konsistenz freigegeben hat; Ehemann erst nach Anleitung), <strong>Wann</strong> (Wachheit ist essenziell für den Schluckreflex), <strong>Was</strong> (Andicken bremst die Fließgeschwindigkeit, gibt Zeit zum Schlucken. Mischkonsistenzen wie Suppe mit Einlage sind gefährlich!), <strong>Wie oft</strong> (zu den Mahlzeiten + Logopädie – Regelmäßigkeit mit professionellem Monitoring), <strong>Womit</strong> (Andickungsmittel und Teelöffel – kleine Portionen lassen sich sicherer schlucken), <strong>Wie</strong> (90° Sitz, Chin-Tuck-Manöver, langsam – verengt den Kehlkopfeingang und schützt die Luftröhre). Ziel der Maßnahme: den Atemweg schützen, die Schluckgeschwindigkeit verlangsamen und Aspiration verhindern."
     },
     {
       cluster: "sich-waschen", clusterName: "Selbstversorgungsdefizit / Hemihypästhesie",
@@ -2175,7 +2175,7 @@ Der Ehemann sitzt am Bett und versucht, sie zu füttern, schiebt ihr den Löffel
           feedback: { "Vollständig erreicht": "Richtig! Keine Hustenattacke, keine gurgelnde Stimme und der Ehemann kann die Sicherheitsregeln benennen – alle Zielkriterien wurden erreicht.", "Teilweise erreicht": "Hier ist mehr gelungen als nur teilweise: Die Nahrungsaufnahme war aspiratonsfrei und die Angehörigenedukation war erfolgreich.", "Nicht erreicht": "Doch – genau die relevanten Zielkriterien wurden erreicht (sichere Konsistenz, Sitzposition, kein Husten, Wissen beim Ehemann)." }
         },
         massnahme: { correct: "Beibehalten", optionen: ["Beibehalten", "Anpassen", "Beenden"],
-          feedback: { "Beibehalten": "Richtig! Die Maßnahme wirkt. Wichtig ist jetzt die konsequente Fortführung und ggf. logopädische Abklärung.", "Anpassen": "Aktuell gibt es keinen Grund zur Änderung – die Maßnahme hat genau das Problem adressiert.", "Beenden": "Zu früh. Das Aspirationsrisiko besteht weiterhin nach Schlaganfall; die Schutzmaßnahmen müssen fortgeführt werden." }
+          feedback: { "Beibehalten": "Richtig! Die Maßnahme wirkt. Wichtig ist jetzt die konsequente Fortführung; die Logopädie steuert den weiteren Kostaufbau.", "Anpassen": "Aktuell gibt es keinen Grund zur Änderung – die Maßnahme hat genau das Problem adressiert.", "Beenden": "Zu früh. Das Aspirationsrisiko besteht weiterhin nach Schlaganfall; die Schutzmaßnahmen müssen fortgeführt werden." }
         },
         begruendung: { correct: "bg1b",
           optionen: [
@@ -2239,7 +2239,7 @@ const fall8 = {
   schwierigkeit: "mittel",
   text: `Frau Erna Schmidt (84 Jahre) ist vor drei Tagen in ihrer Wohnung nachts auf dem Weg zur Toilette gestürzt. Diagnose: Hüftnaher Oberschenkelbruch (mediale Schenkelhalsfraktur) rechts. Sie wurde am selben Tag mit einem künstlichen Hüftgelenk (Totalendoprothese / Hüft-TEP) versorgt. Laut ärztlicher Anordnung ist das rechte Bein vollbelastbar. Vor dem Sturz hat sie sich in ihrer Wohnung mit einem Gehstock noch selbstständig versorgt.
 
-Bei der Übergabe berichtet der Nachtdienst, dass Frau Schmidt fast durchgehend auf dem Rücken liegt und sich kaum im Bett bewegt. Als du zur Morgenpflege ins Zimmer kommst, liegt sie völlig passiv im Bett. Du bietest ihr an, sie für die Wäsche am Waschbecken mit dem Rollator zu mobilisieren. Sie klammert sich sofort ans Bettgitter und ruft panisch: 'Nein, bloß nicht! Wenn ich aufstehe, falle ich wieder hin und breche mir noch mehr!' Der Rollator steht ungenutzt in der Ecke.
+Bei der Übergabe berichtet der Nachtdienst, dass Frau Schmidt fast durchgehend auf dem Rücken liegt und sich kaum im Bett bewegt. Als du zur Morgenpflege ins Zimmer kommst, liegt sie völlig passiv im Bett. Du bietest ihr an, sie für die Wäsche am Waschbecken mit dem Rollator zu mobilisieren. Sie klammert sich sofort am Bettrand fest und ruft panisch: 'Nein, bloß nicht! Wenn ich aufstehe, falle ich wieder hin und breche mir noch mehr!' Der Rollator steht ungenutzt in der Ecke.
 
 Bei der Inspektion der Haut fällt dir auf, dass die rechte Ferse leicht gerötet ist (Fingertest: Rötung ist nicht wegdrückbar). Der postoperative Wundverband an der rechten Hüfte ist reizlos.
 Auf ihrem Nachttisch steht noch fast der gesamte Tee von gestern. Sie hat in den letzten 24 Stunden maximal 400 ml getrunken. Ihre Lippen sind trocken und rissig. Sie sagt: 'Ich habe keinen Durst. Und wenn ich trinke, muss ich wieder auf Toilette und falle hin.'`,
@@ -2257,7 +2257,7 @@ Auf ihrem Nachttisch steht noch fast der gesamte Tee von gestern. Sie hat in den
     { id: "c4",  text: "Liegt fast durchgehend passiv auf dem Rücken",                relevant: true,  cluster: "haut",
       grund: "Absolute Immobilität ist der Hauptrisikofaktor für Dekubitus, Pneumonie und Thrombose.",
       clusterGrund: "Gefährdet die Hautdurchblutung an Prädilektionsstellen – ATL Für Sicherheit sorgen (Haut)." },
-    { id: "c5",  text: "Klammert sich ans Bettgitter ('Ich falle wieder!')",          relevant: true,  cluster: "sich-bewegen",
+    { id: "c5",  text: "Klammert sich am Bettrand fest ('Ich falle wieder!')",          relevant: true,  cluster: "sich-bewegen",
       grund: "Post-Fall-Syndrom (Sturzangst). Diese Angst blockiert jede Pflegehandlung und muss validiert und schrittweise abgebaut werden.",
       clusterGrund: "Sichtbarer Ausdruck der Sturzangst – ATL Sich bewegen / Kommunizieren." },
     { id: "c6",  text: "Rechte Ferse leicht gerötet (nicht wegdrückbar)",             relevant: true,  cluster: "haut",
@@ -2406,7 +2406,7 @@ Auf ihrem Nachttisch steht noch fast der gesamte Tee von gestern. Sie hat in den
         { luecke: true, id: "w6", wFrage: "Wie?", correct: "einladend und ohne Druck, mit kleinen wiederholten Angeboten", optionen: ["einladend und ohne Druck, mit kleinen wiederholten Angeboten", "bestimmend, mit Aufforderung den ganzen Becher auf einmal zu trinken", "kommentarlos hinstellen, ohne aktiv anzubieten"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wann & Was</strong> (Die Lösung für das Trinkproblem ist hier paradoxerweise die Toilette! Wenn der Nachtstuhl direkt am Bett steht, ist der 'gefährliche' Weg zum Bad weg. Das nimmt die Sturzängste und die Patientin traut sich wieder, Flüssigkeit aufzunehmen. Kleine Becher sind leichter zu heben als volle Krüge.), <strong>Wie oft</strong> (kontinuierlich Verfügbarkeit + regelmäßige Angebote – Häufigkeit überwindet die Trinkverweigerung), <strong>Womit</strong> (Sicht- und Greifweite auf dem Nachttisch – nur was sichtbar ist, wird auch getrunken), <strong>Wie</strong> (einladend, ohne Druck – Zwang würde die Ablehnung eher verstärken)."
+      feedbackDetail: "<strong>Wann & Was</strong> (Die Lösung für das Trinkproblem ist hier paradoxerweise die Toilette! Wenn der Nachtstuhl (mit Sitzerhöhung wegen der Hüft-TEP) direkt am Bett steht, ist der 'gefährliche' Weg zum Bad weg. Das nimmt die Sturzängste und die Patientin traut sich wieder, Flüssigkeit aufzunehmen. Kleine Becher sind leichter zu heben als volle Krüge.), <strong>Wie oft</strong> (kontinuierlich Verfügbarkeit + regelmäßige Angebote – Häufigkeit überwindet die Trinkverweigerung), <strong>Womit</strong> (Sicht- und Greifweite auf dem Nachttisch – nur was sichtbar ist, wird auch getrunken), <strong>Wie</strong> (einladend, ohne Druck – Zwang würde die Ablehnung eher verstärken)."
     },
     {
       cluster: "sich-bewegen", clusterName: "Beeinträchtigte Mobilität & Sturzangst",
@@ -2426,7 +2426,7 @@ Auf ihrem Nachttisch steht noch fast der gesamte Tee von gestern. Sie hat in den
         { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig, mit viel Zuspruch und in unmittelbarer Nähe", optionen: ["ruhig, mit viel Zuspruch und in unmittelbarer Nähe", "zügig, um den Transfer kurz zu halten", "aus einiger Entfernung beobachtend"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Zu zweit: Eine PK sichert den Rollator, die andere steht eng an der operierten Seite = maximale Sicherheit bei Panik), <strong>Wann</strong> (Morgens ist die meiste Energie da), <strong>Was</strong> (Schrittweise: Erst Kreislauf an Bettkante stabilisieren lassen!), <strong>Wie oft</strong> (täglich mit gradueller Steigerung – Häufigkeit überwindet die Sturzangst), <strong>Womit</strong> (Rollator, kurzer machbarer Weg zum Waschbecken), <strong>Wie</strong> (ruhig, mit Zuspruch, in unmittelbarer Nähe – Präsenz vermittelt Sicherheit). Ziel der Maßnahme: die Sturzangst abbauen und Thrombose/Pneumonie vorbeugen."
+      feedbackDetail: "<strong>Wer</strong> (Zu zweit: Eine PK sichert den Rollator, die andere steht eng an der operierten Seite = maximale Sicherheit bei Panik), <strong>Wann</strong> (Morgens ist die meiste Energie da), <strong>Was</strong> (Schrittweise: Erst Kreislauf an Bettkante stabilisieren lassen! Dabei Luxationsprophylaxe nach Hüft-TEP beachten: Hüfte nicht über 90° beugen, Beine nicht überkreuzen, erhöhte Sitzgelegenheiten), <strong>Wie oft</strong> (täglich mit gradueller Steigerung – Häufigkeit überwindet die Sturzangst), <strong>Womit</strong> (Rollator, kurzer machbarer Weg zum Waschbecken), <strong>Wie</strong> (ruhig, mit Zuspruch, in unmittelbarer Nähe – Präsenz vermittelt Sicherheit). Ziel der Maßnahme: die Sturzangst abbauen und Thrombose/Pneumonie vorbeugen."
     }
   ],
 
@@ -2506,9 +2506,9 @@ const fall9 = {
 
 Bei der Übergabe meldet der Nachtdienst: Luka habe die gesamte Nacht kaum geschlafen. Er habe sich trotz kurzgeschnittener Fingernägel und leichter Baumwollkleidung wiederholt an Ellenbeugen und Hals gekratzt. Die feuchten Umschläge (Feuchtverbände / Wet Wraps) seien gegen 3 Uhr abgerutscht und nicht mehr neu angelegt worden.
 
-Am Morgen wirkt Luka erschöpft und weinerlich. Er isst kaum vom Frühstück und sagt: 'Ich will einfach nach Hause.' Bei der Hautinspektion zeigen sich in beiden Ellenbeugen nässende, aufgekratzte Hautstellen (Erosionen) mit frischen Kratzspuren sowie verkrustete Stellen am Hals. Die Haut ist großflächig gerötet, trocken und zeigt Lichenifikationen (Verdickungen durch chronisches Kratzen). Den Juckreiz gibt Luka auf einer Skala von 0–10 mit 8/10 an.
+Am Morgen wirkt Luka erschöpft und weinerlich. Er isst kaum vom Frühstück und sagt: 'Ich will einfach nach Hause.' Bei der Hautinspektion zeigen sich in beiden Ellenbeugen nässende, aufgekratzte Hautstellen (Erosionen) mit frischen Kratzspuren sowie verkrustete Stellen am Hals. Die Haut ist großflächig gerötet, trocken und zeigt Lichenifikationen (Verdickungen durch chronisches Kratzen). Den Juckreiz gibt Luka auf einer Skala von 0–10 mit 8/10 an. Zur Nacht ist ein Antihistaminikum verordnet.
 
-Die Mutter berichtet, Luka werde seit einigen Wochen in der Schule von Mitschülern gemieden. Er weigere sich, in der Turnhalle oder im Schwimmbad mitzumachen, weil er nicht möchte, dass andere seine Haut sehen. Morgens gehe er oft unkonzentriert und müde zur Schule. Die Mutter fragt besorgt: 'Darf er so etwas wie Schokolade oder Pizza eigentlich noch essen?'`,
+Die Mutter berichtet, Luka werde seit einigen Wochen in der Schule von Mitschülern gemieden. Er weigere sich, in der Turnhalle oder im Schwimmbad mitzumachen, weil er nicht möchte, dass andere seine Haut sehen. Morgens gehe er oft unkonzentriert und müde zur Schule. Der Vater ist als LKW-Fahrer beruflich unterwegs und kann nicht auf Station sein. Die Mutter fragt besorgt: 'Darf er so etwas wie Schokolade oder Pizza eigentlich noch essen?'`,
 
   cues: [
     { id: "c1",  text: "9 Jahre, Grundschüler",
@@ -2688,7 +2688,7 @@ Die Mutter berichtet, Luka werde seit einigen Wochen in der Schule von Mitschül
         { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig und behutsam, Luka altersgerecht einbezogen", optionen: ["ruhig und behutsam, Luka altersgerecht einbezogen", "zügig, ohne Erklärung, damit es schnell vorbei ist", "bestimmend, notfalls auch gegen seinen Widerstand"] },
         { text: "." }
       ],
-      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson zunächst – wet wraps erfordern korrekte Technik; danach Eltern anleiten, damit sie die Maßnahme zu Hause fortführen können), <strong>Wann</strong> (abends vor dem Schlafen – die Nacht ist die kritischste Phase für das Kratzen), <strong>Was</strong> (wet wraps = rückfettende Creme zuerst einziehen lassen, dann feuchter Innenverband, dann trockener Außenverband – Reihenfolge ist entscheidend!), <strong>Wie oft</strong> (2× täglich + nach Bedarf – konsequente Wiederholung verstärkt die Gewöhnung und reduziert den Kratzzwang), <strong>Womit</strong> (gezielt auf betroffene Areale – flächendeckende Anwendung am ganzen Körper kann austrocknen), <strong>Wie</strong> (ruhig und behutsam, Luka altersgerecht einbezogen – das senkt die Abwehr gegen die Prozedur). Ziel der Maßnahme: den Juckreiz durch Kühlung lindern, die Hautfeuchtigkeit erhöhen und das Kratzen in der Nacht reduzieren."
+      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson zunächst – wet wraps erfordern korrekte Technik; danach Eltern anleiten, damit sie die Maßnahme zu Hause fortführen können), <strong>Wann</strong> (abends vor dem Schlafen – die Nacht ist die kritischste Phase für das Kratzen), <strong>Was</strong> (wet wraps = zuerst die verordnete Creme/Basistherapie großzügig auftragen, direkt darüber den feuchten Innenverband, dann den trockenen Außenverband – Reihenfolge ist entscheidend!), <strong>Wie oft</strong> (2× täglich + nach Bedarf – konsequente Wiederholung verstärkt die Gewöhnung und reduziert den Kratzzwang), <strong>Womit</strong> (gezielt auf betroffene Areale – großflächige Wet Wraps am ganzen Körper kühlen stark aus und sind nur nach ärztlicher Absprache sinnvoll), <strong>Wie</strong> (ruhig und behutsam, Luka altersgerecht einbezogen – das senkt die Abwehr gegen die Prozedur). Ziel der Maßnahme: den Juckreiz durch Kühlung lindern, die Hautfeuchtigkeit erhöhen und das Kratzen in der Nacht reduzieren."
     },
     {
       cluster: "schlafen", clusterName: "Schlafstörung durch nächtlichen Pruritus",
@@ -2810,7 +2810,7 @@ Bei der Aufnahme wirkt Anna apathisch, spricht sehr leise und mit langen Pausen.
 
 Die Pflegekraft im Frühdienst berichtet: Anna habe die Nacht größtenteils wach verbracht und sei bereits um 4 Uhr in der Frühbeobachtung mit offenen Augen im Bett liegend vorgefunden worden. Das Frühstück blieb fast unberührt. Die morgendliche Körperpflege begann Anna nur nach mehrfacher Aufforderung und brach sie nach wenigen Minuten ab. Die Haare sind fettig, die Kleidung dieselbe wie bei der Aufnahme.
 
-Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Beruf: Lehrerin), hat den Kontakt zu Freundinnen vollständig abgebrochen und antwortet seit Wochen nicht mehr auf Nachrichten. Ihr BDI-II-Score bei Aufnahme beträgt 38 (schwere Depression). Das Körpergewicht ist in den letzten vier Wochen um 4 kg gesunken. Die Stimmung sei morgens am schlimmsten, bessere sich nachmittags leicht.`,
+Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Beruf: Lehrerin), hat den Kontakt zu Freundinnen vollständig abgebrochen und antwortet seit Wochen nicht mehr auf Nachrichten. Ihr BDI-II-Score bei Aufnahme beträgt 38 (schwere Depression). Der Stationsarzt hat heute Sertralin 50 mg neu angesetzt. Das Körpergewicht ist in den letzten vier Wochen um 4 kg gesunken. Die Stimmung sei morgens am schlimmsten, bessere sich nachmittags leicht.`,
 
   cues: [
     { id: "c1",  text: "34 Jahre, verheiratet, Lehrerin (seit 3 Wochen krankgeschrieben)",
@@ -2879,7 +2879,7 @@ Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Be
       clusterGrund: "Initiativlosigkeit bei der Alltagsgestaltung – ATL Raum und Zeit gestalten, arbeiten und spielen." },
     { id: "c17", text: "Antidepressivum neu angesetzt (Sertralin 50 mg)",
       relevant: true,  cluster: "kommunizieren",
-      grund: "Pflegerische Pflichtbeobachtung in Phase 1–4 nach SSRI-Beginn: in dieser Zeit kann der Antrieb VOR der Stimmung wiederkehren — paradoxe Suizidgefahr. Außerdem Beobachtung von Nebenwirkungen (Übelkeit, Schlafstörungen, Unruhe). Keine reine Arzt-Aufgabe.",
+      grund: "Pflegerische Pflichtbeobachtung in den ersten 1–4 Wochen nach SSRI-Beginn (Wirklatenz): in dieser Zeit kann der Antrieb VOR der Stimmung wiederkehren — paradoxe Suizidgefahr. Außerdem Beobachtung von Nebenwirkungen (Übelkeit, Schlafstörungen, Unruhe). Keine reine Arzt-Aufgabe.",
       clusterGrund: "Engmaschige Beobachtung der Suizidalität und Wirkung gehört zur ATL Kommunizieren / Sicherheit (existenzielles Erleben)." },
     { id: "c18", text: "Stimmungstief morgens, leichte Besserung am Nachmittag (morgendliches Tief)",
       relevant: true,  cluster: "schlafen",
@@ -3196,9 +3196,9 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
       clusterGrund: "Unzureichende Nahrungsaufnahme durch Appetitlosigkeit – direkte Beeinträchtigung der ATL Essen und trinken." },
     { id: "c10", text: "Gewichtsabnahme 3 kg in 3 Monaten",
       relevant: true,  cluster: "essen",
-      grund: "3 kg in 3 Monaten zeigen eine klinisch bedeutsame Mangelernährung als Folge der Appetitlosigkeit – pflegerisch und ärztlich zu überwachen.",
+      grund: "3 kg in 3 Monaten sind ein relevanter Gewichtsverlust als Folge der Appetitlosigkeit (ab > 5 % in 3 Monaten gilt er als signifikant) – der Trend muss pflegerisch beobachtet und ärztlich mitverfolgt werden.",
       clusterGrund: "Gewichtsverlust als objektives Zeichen der unzureichenden Nahrungsaufnahme – ATL Essen und trinken." },
-    { id: "c11", text: "Vorlesungsbesuch stark reduziert (letzte 6 Wochen kaum Teilnahme)",
+    { id: "c11", text: "Vorlesungsbesuch stark reduziert (kaum noch Teilnahme)",
       relevant: true,  cluster: "alltagsgestaltung",
       grund: "Der Rückzug aus dem Studium zeigt die konkrete Beeinträchtigung der sozialen Teilhabe und Tagesstruktur – pflegerisch durch Strukturierungsangebote beeinflussbar.",
       clusterGrund: "Ausfall der Haupttagesstruktur (Studium) durch Antriebslosigkeit – ATL Raum und Zeit gestalten, arbeiten und spielen." },
@@ -3240,9 +3240,9 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
         { id: "b1b", text: "Grübeln und emotionale Anspannung durch die Trennung, abendlicher Koffeinkonsum (Energydrinks), gestörter Schlaf-Wach-Rhythmus", type: "E" },
         { id: "b1c", text: "Schläft erst gegen 2–3 Uhr ein, wacht nachts mehrfach auf, steht erst 11–12 Uhr auf, fühlt sich nicht erholt", type: "S" },
         { id: "b1e", text: "Ben erkennt das Schlafproblem und ist bereit, Schlafgewohnheiten zu verändern; zeigt Kooperationsbereitschaft", type: "R" },
-        { id: "b1d", text: "Energydrink-Konsum aus subjektivem Erleben der Erschöpfung heraus", type: "X" },
+        { id: "b1d", text: "Überweisung durch den Hausarzt in die Tagesklinik", type: "X" },
       ],
-      explanation: "Die Schlafstörung ist das <strong>Problem</strong> (P) – es beschreibt das konkret beobachtbare Pflegeproblem. Die <strong>Etiologie</strong> (E) benennt die veränderbaren Ursachen: Grübeln, Koffein und Rhythmusstörung – diese sind pflegerisch beeinflussbar. Die <strong>Symptome</strong> (S) sind messbar: Einschlafzeit, Aufwachzeit, subjektives Erleben. Der Energydrink-Konsum ist eine Reaktion auf die Erschöpfung, nicht die Ursache der Schlafstörung – er gehört nicht in die Ätiologie, sondern ist ein verstärkender Faktor, der in die Maßnahmenplanung einfließt."
+      explanation: "Die Schlafstörung ist das <strong>Problem</strong> (P) – es beschreibt das konkret beobachtbare Pflegeproblem. Die <strong>Etiologie</strong> (E) benennt die veränderbaren Ursachen: Grübeln, Koffein und Rhythmusstörung – diese sind pflegerisch beeinflussbar. Die <strong>Symptome</strong> (S) sind messbar: Einschlafzeit, Aufwachzeit, subjektives Erleben. Der abendliche Koffeinkonsum gehört bewusst in die Ätiologie: Er ist zwar eine Reaktion auf die Erschöpfung, hält aber den Teufelskreis aufrecht – und genau deshalb ist er ein pflegerisch veränderbarer Ansatzpunkt. Die Überweisung durch den Hausarzt ist Kontext der Aufnahme, keine Ursache der Schlafstörung."
     },
     {
       cluster: "alltagsgestaltung",
