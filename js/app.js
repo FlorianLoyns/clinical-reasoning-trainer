@@ -275,7 +275,8 @@ function renderLibrary() {
     '</div>' +
     resumeCardHtml() +
     dailyCardHtml() +
-    '<div class="lib-stats"><div class="stat"><b>' + done + ' / ' + FAELLE.length + '</b><span>Fälle bearbeitet</span></div><div class="stat"><b>' + sum + '</b><span>XP gesamt</span></div></div>' +
+    (done > 0 ? '<div class="lib-stats"><div class="stat"><b>' + done + ' / ' + FAELLE.length + '</b><span>Fälle bearbeitet</span></div><div class="stat"><b>' + sum + '</b><span>XP gesamt</span></div></div>'
+      : (exam() || getResume() ? '' : '<button class="start-first" id="start-first"><div class="avatar">' + esc(initials(FAELLE[0].titel)) + '</div><div class="body"><div class="k">Guter Einstieg</div><div class="name">' + esc(shortName(FAELLE[0])) + '</div><div class="meta">Der leichteste Fall · etwa 15 Minuten</div></div><span class="go">Starten ›</span></button>')) +
     (settings.filter !== 'alle' ? '<div class="section-h">' + list.length + ' Fälle · nur ' + settings.filter + ' <button id="lib-filter-reset" style="font:inherit;color:var(--accent);text-transform:none;letter-spacing:0">(alle zeigen)</button></div>' : '') +
     GRUPPEN.map(function (g) {
       var inG = list.filter(function (f) { return bereich(f) === g.key; });
@@ -298,6 +299,7 @@ function renderLibrary() {
   $$('.case').forEach(function (b) { b.onclick = function () { startCase(FAELLE.filter(function (f) { return f.id === b.dataset.id; })[0]); }; });
   var fr = $('#lib-filter-reset'); if (fr) fr.onclick = function () { settings.filter = 'alle'; saveSettings(); renderLibrary(); };
   var dg = $('#daily-go'); if (dg) dg.onclick = startDaily;
+  var sf = $('#start-first'); if (sf) sf.onclick = function () { startCase(FAELLE[0]); };
   var rg = $('#resume-go'); if (rg) rg.onclick = function (e) { if (e.target.closest('#resume-drop')) { confirmDlg('Angefangenen Fall verwerfen?', 'Der Zwischenstand wird gelöscht.', 'Verwerfen', function () { store.del(RESUME_KEY); renderLibrary(); }); return; } resumeCase(); };
   var df = $('#daily-flame'); if (df) df.onclick = dailySheet();
   setBar('Zufälliger Fall', { noBack: true });
@@ -428,6 +430,11 @@ function drawDeck() {
       d.appendChild(el);
       if (k === idx) attachDrag(el);
     }
+    if (idx === 0 && !store.get('cr-swipe-seen', false)) {
+      /* Erste Karte beim allerersten Mal kurz nach rechts kippen – zeigt die Geste, ohne Text (Barry: "Hint at hidden functionality") */
+      var first = d.querySelector('.cardx:not(.n1):not(.n2)');
+      if (first) { setTimeout(function () { if (first.isConnected && !first.classList.contains('drag')) first.classList.add('peek'); }, 700); first.addEventListener('animationend', function () { first.classList.remove('peek'); }); }
+    }
   }
   $('#cnt').innerHTML = S.cue.order.map(function (_, i) { return '<i class="' + (i < idx ? 'd' : '') + '"></i>'; }).join('');
   updateCueBar();
@@ -443,13 +450,19 @@ function attachDrag(el) {
   var end = function () {
     if (!on) return; on = false; el.classList.remove('drag');
     if (dx > 90) swipe(true); else if (dx < -90) swipe(false);
-    else { el.style.transform = ''; sr.style.opacity = 0; sl.style.opacity = 0; }
+    else {
+      el.style.transform = ''; sr.style.opacity = 0; sl.style.opacity = 0;
+      /* Antippen statt Wischen: kurz wackeln – "ich will bewegt werden" */
+      if (Math.abs(dx) < 6) { el.classList.remove('peek'); el.classList.add('wiggle'); setTimeout(function () { el.classList.remove('wiggle'); }, 500); }
+    }
     dx = 0;
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 var swipeLock = false;
 function swipe(rel) {
+  if (!store.get('cr-swipe-seen', false)) store.set('cr-swipe-seen', true);
+  try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
   if (S.cue.idx >= S.cue.order.length || swipeLock) return;
   swipeLock = true;
   var top = $('#deck .cardx'); if (top) top.classList.add(rel ? 'out-r' : 'out-l');
