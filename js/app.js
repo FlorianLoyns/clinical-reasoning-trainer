@@ -256,10 +256,9 @@ function renderLibrary() {
       : 'Clinical Reasoning in 7 Schritten – vom Fallbeispiel bis zur Evaluation. Cluster nach ' + fach(modellKurz()) + '.') + '</p></div>' +
     '<div class="lib-tools">' +
       '<div class="seg" id="seg-modus"><button data-v="lernen" class="' + (!exam() ? 'on' : '') + '">Lernmodus</button><button data-v="pruefung" class="' + (exam() ? 'on' : '') + '">Prüfungsmodus</button></div>' +
-      '<div class="seg sm" id="seg-filter">' + ['alle', 'leicht', 'mittel', 'schwer'].map(function (f) { return '<button data-v="' + f + '" class="' + (settings.filter === f ? 'on' : '') + '">' + (f === 'alle' ? 'Alle' : f[0].toUpperCase() + f.slice(1)) + '</button>'; }).join('') + '</div>' +
     '</div>' +
     '<div class="lib-stats"><div class="stat"><b>' + done + ' / ' + FAELLE.length + '</b><span>Fälle bearbeitet</span></div><div class="stat"><b>' + sum + '</b><span>XP gesamt</span></div></div>' +
-    '<div class="section-h">' + list.length + ' Fälle' + (settings.filter !== 'alle' ? ' · ' + settings.filter : '') + '</div>' +
+    '<div class="section-h">' + list.length + ' Fälle' + (settings.filter !== 'alle' ? ' · nur ' + settings.filter + ' <button id="lib-filter-reset" style="font:inherit;color:var(--accent);text-transform:none;letter-spacing:0">(alle zeigen)</button>' : '') + '</div>' +
     list.map(function (f) {
       var h = hs[hsKey(f)], d = normDiff(f);
       return '<button class="case" data-id="' + esc(f.id) + '">' +
@@ -271,8 +270,8 @@ function renderLibrary() {
     '<footer class="app-footer"><a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum</a> · Inhalte CC BY-SA 4.0 · Code MIT</footer>';
   animateRings();
   $$('#seg-modus button').forEach(function (b) { b.onclick = function () { settings.modus = b.dataset.v; saveSettings(); renderLibrary(); }; });
-  $$('#seg-filter button').forEach(function (b) { b.onclick = function () { settings.filter = b.dataset.v; saveSettings(); renderLibrary(); }; });
   $$('.case').forEach(function (b) { b.onclick = function () { startCase(FAELLE.filter(function (f) { return f.id === b.dataset.id; })[0]); }; });
+  var fr = $('#lib-filter-reset'); if (fr) fr.onclick = function () { settings.filter = 'alle'; saveSettings(); renderLibrary(); };
   setBar('Zufälliger Fall', { noBack: true });
   window.scrollTo(0, 0);
 }

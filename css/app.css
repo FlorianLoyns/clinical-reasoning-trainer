@@ -117,7 +117,7 @@ main { flex:1; padding:14px 18px calc(var(--bar-h) + 24px + env(safe-area-inset-
 .seg button { flex:1; height:36px; border-radius:9px; font-size:13px; font-weight:600; color:var(--muted); text-align:center; transition:all .15s; }
 .seg button.on { background:var(--card); color:var(--fg); box-shadow:var(--shadow); }
 .seg.sm button { height:30px; font-size:12px; }
-.lib-tools { display:grid; gap:8px; margin:12px 0 4px; }
+.lib-tools { display:grid; gap:8px; margin:12px 0 0; }
 .lib-stats { display:flex; gap:8px; margin:12px 0; }
 .stat { flex:1; background:var(--card); border:1px solid var(--line); border-radius:var(--radius-sm); padding:10px 12px; box-shadow:var(--shadow); }
 .stat b { display:block; font-size:20px; font-weight:800; letter-spacing:-.5px; color:var(--accent-2); }
