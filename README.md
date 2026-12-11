@@ -70,7 +70,7 @@ Die Fälle mischen bewusst relevante und irrelevante Informationen, wie es im Pf
 
 > Alle Personen und Situationen sind frei erfunden. Ähnlichkeiten mit lebenden Personen wären zufällig.
 
-Der Trainer umfasst **11 Fälle** aus allen Vertiefungsbereichen der generalistischen Ausbildung. Die Fallrotation sorgt dafür, dass alle Fälle gespielt werden, bevor sich einer wiederholt.
+Der Trainer umfasst **12 Fälle** aus allen Vertiefungsbereichen der generalistischen Ausbildung. Die Fallrotation sorgt dafür, dass alle Fälle gespielt werden, bevor sich einer wiederholt.
 
 Über die **Fall-Auswahl** lässt sich optional nach Schwierigkeitsgrad filtern (leicht / mittel / schwer / alle). Bedienung per Touch oder Tastatur (L / M / S / A).
 
@@ -79,13 +79,14 @@ Der Trainer umfasst **11 Fälle** aus allen Vertiefungsbereichen der generalisti
 | Yıldız Kara, 78 | Akutpflege | Dekubitus, Mangelernährung | leicht |
 | Thomas Weber, 48 | Akutpflege | Postop. Schmerz, Mobilisation | mittel |
 | Erna Schmidt, 84 | Akutpflege | Sturz, kognitive Einschränkung | mittel |
-| Mai Nguyen, 68 | Akutpflege | Schlaganfall, Neglect | schwer |
+| Mai Nguyen, 68 | Akutpflege | Schlaganfall, Dysphagie, Aphasie | schwer |
 | Nadja Petrow, 67 | Ambulante Pflege | Herzinsuffizienz, Selbstmanagement | schwer |
 | Giovanni Esposito, 82 | Langzeitpflege | Demenz, Validation | mittel |
 | Luka Metzger, 9 | Pädiatrie | Neurodermitis, Juckreiz | leicht |
 | Amira Haddad, 11 | Pädiatrie | Diabetes Typ 1, Edukation | schwer |
 | Ben Richter, 22 | Psychiatrie | Anpassungsstörung, Tagesstruktur | leicht |
 | Anna Berger, 34 | Psychiatrie | Schwere Depression, Antrieb | mittel |
+| Renate Hoffmann, 71 | Palliativstation | Dyspnoe, Mundpflege am Lebensende, Angst, Angehörige | schwer |
 | Dariusz Kowalski, 54 | Psychiatrie | Depression, Suizidalität | mittel |
 
 
@@ -133,7 +134,7 @@ Kein Build, kein Framework, kein Server, keine externen Abhängigkeiten. Läuft 
 index.html              Hülle (Header, Fortschritt, Inhalt, Bottom-Bar, Sheet, Dialog)
 css/app.css             Gestaltung, Design-Tokens (hell/dunkel), mobile-first
 js/app.js               Zustand, Navigation, Auswertung, alle Bildschirme
-js/data/faelle.js       die 11 Fälle (Inhalte, CC BY-SA 4.0)
+js/data/faelle.js       die 12 Fälle (Inhalte, CC BY-SA 4.0)
 js/data/modelle.js      ATL / AEDL / ABEDL: Bereichsnamen, Icons, Übersetzung, Ablenker-Cluster
 js/data/fachbegriffe.js Tooltips
 fonts/inter-var.woff2   Schrift (lokal)

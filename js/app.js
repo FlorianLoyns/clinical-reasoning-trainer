@@ -250,10 +250,12 @@ var GRUPPEN = [
   { key: 'akut', name: 'Akutstationär', icon: 'lungs' },
   { key: 'psych', name: 'Psychiatrie', icon: 'chat' },
   { key: 'paed', name: 'Pädiatrie', icon: 'person' },
-  { key: 'lang', name: 'Langzeit & ambulant', icon: 'home' }
+  { key: 'lang', name: 'Langzeit & ambulant', icon: 'home' },
+  { key: 'palliativ', name: 'Palliativ & Hospiz', icon: 'spark' }
 ];
 function bereich(f) {
   var s = (f.setting || '').toLowerCase();
+  if (s.indexOf('palliativ') !== -1 || s.indexOf('hospiz') !== -1) return 'palliativ';
   if (s.indexOf('psychiatr') !== -1) return 'psych';
   if (s.indexOf('pädiatr') !== -1 || s.indexOf('kinder') !== -1) return 'paed';
   if (s.indexOf('langzeit') !== -1 || s.indexOf('ambulant') !== -1 || s.indexOf('pflegeheim') !== -1) return 'lang';

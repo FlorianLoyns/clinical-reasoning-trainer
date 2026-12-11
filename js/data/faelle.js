@@ -2,7 +2,7 @@
    Clinical-Reasoning-Trainer – Falldaten
    ------------------------------------------------------------
    Inhalte: CC BY-SA 4.0 (siehe LICENSE-CONTENT.md)
-   Jede Fallvariable (fall1 … fall11) ist ein vollständiger Fall:
+   Jede Fallvariable (fall1 … fall12) ist ein vollständiger Fall:
    id, titel, setting, schwierigkeit, text, cues, clusters, pes,
    smartZiele, sechsW, evaluation.  Am Ende: window.FAELLE.
    ============================================================ */
@@ -3483,4 +3483,295 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
   ],
 };
 
-window.FAELLE = [fall1, fall2, fall3, fall4, fall5, fall6, fall7, fall8, fall9, fall10, fall11];
+const fall12 = {
+  id: "hoffmann-palliativ",
+  titel: "Frau Renate Hoffmann, 71 Jahre",
+  setting: "Palliativpflege / Palliativstation",
+  schwierigkeit: "schwer",
+  text: `Frau Renate Hoffmann (71 Jahre) liegt seit fünf Tagen auf der Palliativstation. Diagnose: Pankreaskarzinom mit Lebermetastasen, Erstdiagnose vor acht Monaten. Die Chemotherapie hat sie vor sechs Wochen auf eigenen Wunsch beendet. Eine Patientenverfügung liegt vor: keine Wiederbelebung, keine künstliche Ernährung. Frau Hoffmann war Grundschullehrerin und hat bis vor einem Jahr im Kirchenchor gesungen. Ihr Mann Walter (74) ist jeden Tag von morgens bis abends bei ihr; der Sohn lebt in Hamburg und kommt am Wochenende.
+
+Übergabe aus dem Nachtdienst: Gegen 3 Uhr hatte Frau Hoffmann eine Atemnot-Attacke – sie saß aufrecht im Bett, Atemfrequenz 28/min, SpO2 89 %, und sagte: 'Ich ersticke.' Nach der ärztlich angeordneten Bedarfsmedikation (Morphin s.c.) und dem Öffnen des Fensters war sie nach etwa 20 Minuten ruhiger. Heute Morgen atmet sie in Ruhe mit 20/min; beim Umlagern wird sie wieder kurzatmig. Schmerz gibt sie unter der Dauermedikation (Opioid-Pflaster, Bedarfsmedikation) mit NRS 3 an. Letzter Stuhlgang vor fünf Tagen, der Bauch ist gebläht. Sie trinkt schluckweise, etwa 300 ml am Tag. Die Mundschleimhaut ist trocken, die Zunge belegt, die Lippen rissig. Zum Essen sagt sie: 'Mir ist nicht danach. Aber Walter macht sich solche Sorgen.'
+
+Frau Hoffmann liegt überwiegend auf der linken Seite mit einem Kissen im Rücken – das sei die einzige Position, in der sie gut Luft bekomme. Regelmäßiges Umlagern lehnt sie ab, weil es Atemnot und Schmerzen auslöst. Nachts liegt sie lange wach. Sie sagt der Pflegefachperson: 'Wenn ich einschlafe, habe ich Angst, nicht mehr aufzuwachen.' Dann fragt sie leise: 'Wie lange noch?' – und kurz darauf: 'Ich möchte meinen Sohn noch einmal sehen.'
+
+Herr Hoffmann bringt Brühe und Pudding mit und drängt: 'Du musst doch etwas essen, sonst kommst du nie wieder zu Kräften.' Er hat seit Tagen kaum geschlafen und steht nachts am Bett. Auf dem Flur fragt er die Pflegefachperson unter Tränen: 'Lassen Sie sie hier verhungern?' Die Seelsorgerin hat einen Besuch angeboten – Frau Hoffmann hat 'vielleicht' gesagt.`,
+
+  cues: [
+    { id: "c1",  text: "71 Jahre, seit 5 Tagen auf der Palliativstation",                     relevant: false, cluster: null,
+      grund: "Alter und Aufenthaltsdauer liefern Kontext, sind aber kein pflegerisch steuerbares Problem.",
+      clusterGrund: "" },
+    { id: "c2",  text: "Pankreaskarzinom mit Lebermetastasen, Chemotherapie auf eigenen Wunsch beendet", relevant: true, cluster: "existenziell",
+      grund: "Die bewusste Entscheidung gegen weitere Therapie setzt den Rahmen: Pflegeziele heißen hier Linderung und Lebensqualität, nicht Heilung. Das verändert jede Maßnahme.",
+      clusterGrund: "Die Entscheidung gegen Therapie ist Teil der Auseinandersetzung mit dem Lebensende – ATL Existenzielles Erleben." },
+    { id: "c3",  text: "Patientenverfügung: keine Reanimation, keine künstliche Ernährung",    relevant: true, cluster: "essen-trinken",
+      grund: "Die Verfügung ist handlungsleitend: Sie schließt Sonde und Infusion zur Ernährung aus und gibt dem Team Rückhalt gegenüber der Sorge des Ehemanns.",
+      clusterGrund: "Steuert den Umgang mit Essen und Trinken am Lebensende – ATL Essen und Trinken." },
+    { id: "c4",  text: "Nächtliche Atemnot-Attacke: AF 28/min, SpO2 89 %, 'Ich ersticke'",   relevant: true, cluster: "atmen",
+      grund: "Dyspnoe ist neben Schmerz das belastendste Symptom am Lebensende. Das subjektive Erleben ('Ich ersticke') zählt mehr als der Messwert – es ist Grund, sofort zu handeln und den Arzt zu informieren.",
+      clusterGrund: "Atemnot gehört zur ATL Atmen." },
+    { id: "c5",  text: "Morphin s.c. und offenes Fenster: nach 20 Minuten ruhiger",         relevant: true, cluster: "atmen",
+      grund: "Das ist eine wertvolle Information für die Planung: Es gibt eine Kombination, die wirkt. Daraus wird ein verlässliches Vorgehen für die nächste Attacke.",
+      clusterGrund: "Wirksame Maßnahmen bei Atemnot – ATL Atmen." },
+    { id: "c6",  text: "Atemnot beim Umlagern, in Ruhe AF 20/min",                           relevant: true, cluster: "atmen",
+      grund: "Belastungsdyspnoe bei jeder Anstrengung. Pflegerisch steuerbar: Positionswechsel nur nach Vorabgabe der Bedarfsmedikation, in Ruhe und so selten wie nötig.",
+      clusterGrund: "Belastungsabhängige Atemnot – ATL Atmen." },
+    { id: "c7",  text: "Schmerz NRS 3 unter Opioid-Dauermedikation",                         relevant: true, cluster: "sicherheit",
+      grund: "Die Schmerztherapie trägt – NRS 3 ist in der Palliativsituation ein akzeptables Niveau. Pflegerisch bleibt: regelmäßig erfragen, Nebenwirkungen (Obstipation, Mundtrockenheit) beobachten.",
+      clusterGrund: "Schmerzbeobachtung und Sicherheit – ATL Für Sicherheit sorgen." },
+    { id: "c8",  text: "Kein Stuhlgang seit 5 Tagen, Bauch gebläht",                          relevant: true, cluster: "essen-trinken",
+      grund: "Opioide führen bei fast 90 % der Betroffenen zur Obstipation. Ein geblähter Bauch drückt zusätzlich aufs Zwerchfell und verschlechtert die Atemnot – also kein Nebenschauplatz.",
+      clusterGrund: "Ausscheidung hängt hier eng mit Ernährung und Medikation zusammen – ATL Essen und Trinken / Ausscheiden." },
+    { id: "c9",  text: "Trinkt schluckweise, etwa 300 ml am Tag",                             relevant: true, cluster: "essen-trinken",
+      grund: "In der Sterbephase lässt das Durstgefühl nach; große Flüssigkeitsmengen belasten eher. Pflegerisch zählt nicht die Bilanz, sondern ein feuchter Mund.",
+      clusterGrund: "Flüssigkeitsaufnahme am Lebensende – ATL Essen und Trinken." },
+    { id: "c10", text: "Mundschleimhaut trocken, Zunge belegt, Lippen rissig",               relevant: true, cluster: "essen-trinken",
+      grund: "Mundtrockenheit ist eines der häufigsten und am besten pflegerisch beeinflussbaren Symptome am Lebensende – durch häufige, lindernde Mundpflege, nicht durch Infusionen.",
+      clusterGrund: "Mundgesundheit gehört zur ATL Essen und Trinken." },
+    { id: "c11", text: "'Mir ist nicht danach. Aber Walter macht sich solche Sorgen.'",     relevant: true, cluster: "essen-trinken",
+      grund: "Frau Hoffmann isst nicht für sich, sondern unter dem Druck des Ehemanns. Hier liegt der eigentliche Konflikt: Das Essen ist zum Beziehungsthema geworden.",
+      clusterGrund: "Der Konflikt um das Essen – ATL Essen und Trinken." },
+    { id: "c12", text: "Linksseitenlage mit Kissen ist die einzige Position mit guter Luft; lehnt Umlagern ab", relevant: true, cluster: "sicherheit",
+      grund: "In der Sterbephase gilt der Wunsch der Betroffenen vor dem Lagerungsplan. Kein starres Umlagern, wenn es Schmerzen oder Atemnot auslöst – Mikrolagerung und die bevorzugte Position sind der Weg.",
+      clusterGrund: "Positionierung nach Verträglichkeit – ATL Für Sicherheit sorgen." },
+    { id: "c13", text: "Nachts wach: 'Wenn ich einschlafe, habe ich Angst, nicht mehr aufzuwachen.'", relevant: true, cluster: "existenziell",
+      grund: "Existenzielle Angst, verstärkt durch das nächtliche Erstickungserleben. Sie ist Teil des Total-Pain-Konzepts: Angst verstärkt Atemnot, Atemnot verstärkt Angst.",
+      clusterGrund: "Angst vor dem Sterben – ATL Existenzielles Erleben." },
+    { id: "c14", text: "Fragt: 'Wie lange noch?'",                                             relevant: true, cluster: "existenziell",
+      grund: "Diese Frage verlangt eine ehrliche Antwort, keine Prognose. Niemand kann den Zeitpunkt vorhersagen – das darf und soll man so sagen.",
+      clusterGrund: "Auseinandersetzung mit dem nahen Tod – ATL Existenzielles Erleben." },
+    { id: "c15", text: "Möchte den Sohn noch einmal sehen (kommt am Wochenende)",              relevant: true, cluster: "existenziell",
+      grund: "Ein konkreter, erfüllbarer Wunsch. Abschied ermöglichen ist eine pflegerische Kernaufgabe am Lebensende – organisatorisch (Besuch, Übernachtung) und zeitlich (nicht aufschieben).",
+      clusterGrund: "Abschied gestalten – ATL Existenzielles Erleben." },
+    { id: "c16", text: "Ehemann drängt zum Essen: 'Sonst kommst du nie wieder zu Kräften'",  relevant: true, cluster: "essen-trinken",
+      grund: "Der Ehemann handelt aus Liebe und Hilflosigkeit – und mit einem Irrtum: Essen bringt keine Kräfte zurück. Er braucht Aufklärung und eine andere Aufgabe.",
+      clusterGrund: "Der Druck zu essen ist das Problem hinter der Nahrungsverweigerung – ATL Essen und Trinken." },
+    { id: "c17", text: "Ehemann: 'Lassen Sie sie hier verhungern?' – schläft seit Tagen kaum", relevant: true, cluster: "existenziell",
+      grund: "Angehörige sind in der Palliativpflege Mitbetroffene, nicht Besucher. Erschöpfung und die Angst vor dem Verhungern brauchen ein eigenes Gespräch und Entlastung.",
+      clusterGrund: "Belastung der Angehörigen – ATL Existenzielles Erleben / Soziale Teilhabe." },
+    { id: "c18", text: "Seelsorge angeboten – 'vielleicht'",                                    relevant: true, cluster: "existenziell",
+      grund: "'Vielleicht' ist kein Nein. Spirituelle Begleitung gehört zu Palliative Care; das Angebot bleibt offen und wird zum passenden Zeitpunkt wiederholt.",
+      clusterGrund: "Spirituelle Bedürfnisse – ATL Existenzielles Erleben." },
+    { id: "c19", text: "War Grundschullehrerin, hat im Kirchenchor gesungen",                  relevant: true, cluster: "existenziell",
+      grund: "Biografie ist Ressource: Musik aus dem Chor kann Angst nehmen und einen Zugang öffnen, wenn Worte schwer werden.",
+      clusterGrund: "Biografische Ressource für Begleitung – ATL Existenzielles Erleben." },
+    { id: "c20", text: "Opioid-Pflaster und Bedarfsmedikation verordnet",                      relevant: false, cluster: null,
+      grund: "Ärztliche Anordnung. Pflegerisch relevant sind Wirkung und Nebenwirkungen (Schmerz NRS, Obstipation, Mundtrockenheit) – die stehen als eigene Hinweise im Fall.",
+      clusterGrund: "" },
+  ],
+
+  clusters: [
+    { id: "atmen",        name: "ATL: Atmen / Körpertemperatur regulieren (Dyspnoe)", correctCues: ["c4", "c5", "c6"] },
+    { id: "essen-trinken", name: "ATL: Essen und trinken (Lebensende)",               correctCues: ["c3", "c8", "c9", "c10", "c11", "c16"] },
+    { id: "existenziell", name: "ATL: Kommunizieren / Existenzielles Erleben",         correctCues: ["c2", "c13", "c14", "c15", "c17", "c18", "c19"] },
+    { id: "sicherheit",   name: "ATL: Für Sicherheit sorgen (Schmerz, Positionierung)", correctCues: ["c7", "c12"] },
+  ],
+
+  pes: [
+    {
+      cluster: "atmen", clusterName: "Dyspnoe / Atemnot-Attacken",
+      prioritaet: "Akutes Problem",
+      bausteine: [
+        { id: "b1a", text: "Dyspnoe mit nächtlichen Atemnot-Attacken und Erstickungsangst", type: "P" },
+        { id: "b1b", text: "Fortgeschrittene Tumorerkrankung (Lebermetastasen, eingeschränkte Zwerchfellbeweglichkeit), Anstrengung bei Positionswechseln, Angst als Verstärker (Total Pain)", type: "E" },
+        { id: "b1c", text: "AF 28/min und SpO2 89 % in der Nacht, Aussage 'Ich ersticke', Atemnot beim Umlagern, in Ruhe AF 20/min", type: "S" },
+        { id: "b1e", text: "Äußert Atemnot frühzeitig; Bedarfsmedikation und frische Luft wirken innerhalb von 20 Minuten; Ehemann ist präsent und kann angeleitet werden", type: "R" },
+        { id: "b1d", text: "Chemotherapie vor 6 Wochen beendet", type: "X" },
+      ],
+      explanation: "Die Dyspnoe mit Erstickungsangst ist das <strong>Problem</strong> (P) – in der Palliativsituation geht es um Linderung, nicht um Ursachenbeseitigung. Die <strong>Ursachen</strong> (E) sind die Tumorerkrankung, die Anstrengung bei Positionswechseln und die Angst, die nach dem Total-Pain-Modell die Atemnot verstärkt. Die <strong>Symptome</strong> (S) sind beobachtbar und erlebt: Atemfrequenz, Sättigung, die Aussage, die Belastungsdyspnoe. Dass die Chemotherapie beendet wurde, ist Kontext der Gesamtsituation, nicht Ursache der nächtlichen Attacke."
+    },
+    {
+      cluster: "essen-trinken", clusterName: "Ernährung und Mundgesundheit am Lebensende",
+      prioritaet: "Akutes Problem",
+      bausteine: [
+        { id: "b2a", text: "Mundtrockenheit und reduzierte Nahrungs- und Flüssigkeitsaufnahme in der letzten Lebensphase mit Konflikt um das Essen", type: "P" },
+        { id: "b2b", text: "Nachlassendes Hunger- und Durstgefühl in der Sterbephase, Mundatmung bei Dyspnoe, Opioidtherapie (Mundtrockenheit, Obstipation), Druck durch den besorgten Ehemann", type: "E" },
+        { id: "b2c", text: "Trinkmenge ca. 300 ml/Tag, trockene Schleimhaut, belegte Zunge, rissige Lippen, 'Mir ist nicht danach', kein Stuhlgang seit 5 Tagen", type: "S" },
+        { id: "b2e", text: "Trinkt schluckweise; Patientenverfügung gibt klare Orientierung (keine künstliche Ernährung); Ehemann will etwas tun und kann angeleitet werden", type: "R" },
+        { id: "b2d", text: "War Grundschullehrerin", type: "X" },
+      ],
+      explanation: "Das <strong>Problem</strong> (P) ist nicht 'zu wenig Essen', sondern der trockene Mund und der Konflikt, der ums Essen entstanden ist – in der Sterbephase ist eine geringe Aufnahme normal. Die <strong>Ursachen</strong> (E) sind physiologisch (nachlassendes Hunger- und Durstgefühl, Mundatmung, Opioide) und sozial (der drängende Ehemann). Die <strong>Symptome</strong> (S) sind messbar und sichtbar. Die frühere Berufstätigkeit ist biografischer Kontext, kein Bestandteil dieser Diagnose."
+    },
+    {
+      cluster: "existenziell", clusterName: "Angst, Abschied und Angehörige",
+      prioritaet: "Akutes Problem",
+      bausteine: [
+        { id: "b3a", text: "Existenzielle Angst und unerledigter Abschied bei gleichzeitig erschöpften Angehörigen", type: "P" },
+        { id: "b3b", text: "Bewusstsein des nahen Lebensendes, nächtliches Erstickungserleben, ausstehender Abschied vom Sohn, Hilflosigkeit und Schlafmangel des Ehemanns", type: "E" },
+        { id: "b3c", text: "Nachts wach aus Angst nicht aufzuwachen, Frage 'Wie lange noch?', Wunsch den Sohn zu sehen, Ehemann weint und schläft kaum", type: "S" },
+        { id: "b3e", text: "Spricht Ängste und Wünsche offen aus; Seelsorge nicht ausgeschlossen ('vielleicht'); Musik aus dem Chor als Zugang; Sohn kommt am Wochenende", type: "R" },
+        { id: "b3d", text: "Schmerz NRS 3 unter Dauermedikation", type: "X" },
+      ],
+      explanation: "Das <strong>Problem</strong> (P) umfasst drei Dinge, die zusammengehören: die Angst der Patientin, den Abschied, der noch aussteht, und die Erschöpfung des Ehemanns – in der Palliativpflege ist die Familie die Einheit der Versorgung. Die <strong>Ursachen</strong> (E) liegen im nahen Lebensende und dem nächtlichen Erstickungserleben, das die Angst vor dem Einschlafen nährt. Die <strong>Symptome</strong> (S) sind die Aussagen und das Verhalten beider. Der Schmerzwert gehört zur Schmerz- und Sicherheitsbeobachtung, nicht in diese Diagnose."
+    }
+  ],
+
+  smartZiele: [
+    {
+      cluster: "atmen", clusterName: "Dyspnoe / Atemnot-Attacken",
+      diagnose: "Dyspnoe mit nächtlichen Atemnot-Attacken und Erstickungsangst",
+      optionen: [
+        { id: "sz1a", text: "Frau Hoffmann fühlt sich nachts sicherer und hat seltener Atemnot. Die vereinbarten Maßnahmen helfen ihr spürbar, und sie weiß, dass sie jederzeit klingeln kann, wenn die Luft knapp wird.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Sicherer“, „seltener“, „spürbar“ – nichts davon lässt sich bei der Evaluation prüfen. Das richtige Ziel legt fest: höchstens eine Attacke pro Nacht, abgeklungen in 15 Minuten, Dyspnoe-NRS höchstens 3." },
+        { id: "sz1b", text: "Frau Hoffmann hat innerhalb von 3 Tagen höchstens eine Atemnot-Attacke pro Nacht, die mit den vereinbarten Maßnahmen in 15 Minuten abklingt (Dyspnoe-NRS danach ≤ 3), und sie ruft bei den ersten Anzeichen.", correct: true,
+          feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Attacken pro Nacht, Dauer, Selbsteinschätzung. <em>Messbar:</em> Anzahl, Minuten, NRS. <em>Attraktiv:</em> Sie behält die Kontrolle (frühzeitig rufen). <em>Realistisch:</em> Linderung statt Symptomfreiheit – das ist das palliative Maß. <em>Terminiert:</em> 3 Tage." },
+        { id: "sz1c", text: "Frau Hoffmann hat innerhalb von 3 Tagen keine Atemnot mehr, die Sauerstoffsättigung liegt auch unter Belastung dauerhaft über 95 %, und sie kann wieder ohne Beschwerden umgelagert, mobilisiert und zum Toilettenstuhl begleitet werden.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber bei Lebermetastasen ist Symptomfreiheit nicht erreichbar, und eine Sättigung über 95 % ist kein palliatives Pflegeziel. Das Maß ist Linderung, nicht Normalwerte." }
+      ]
+    },
+    {
+      cluster: "essen-trinken", clusterName: "Ernährung und Mundgesundheit am Lebensende",
+      diagnose: "Mundtrockenheit und reduzierte Nahrungs- und Flüssigkeitsaufnahme mit Konflikt um das Essen",
+      optionen: [
+        { id: "sz2a", text: "Innerhalb von 2 Tagen ist Frau Hoffmanns Mund bei jeder Kontrolle feucht und die Lippen sind geschmeidig (Mundpflege mindestens alle 2 Stunden mit Wunschgeschmack). Sie isst nur, was sie möchte, ohne gedrängt zu werden; der Ehemann führt die Mundpflege nach Anleitung durch.", correct: true,
+          feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> feuchter Mund, Lippen, Intervall, Rolle des Ehemanns. <em>Messbar:</em> Mundstatus bei jeder Kontrolle, Intervall eingehalten ja/nein. <em>Attraktiv:</em> Wohlbefinden statt Zwang, der Ehemann bekommt eine Aufgabe. <em>Realistisch:</em> Mundpflege ist immer möglich. <em>Terminiert:</em> 2 Tage." },
+        { id: "sz2b", text: "Innerhalb von 2 Tagen trinkt Frau Hoffmann mindestens 1200 ml täglich und isst drei vollständige Mahlzeiten, damit sie wieder zu Kräften kommt und der Ehemann sich keine Sorgen mehr machen muss. Trink- und Essmengen werden im Protokoll dokumentiert und täglich mit der Ärztin besprochen.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em> (und nicht angemessen).</strong> Messbar und terminiert – aber in der Sterbephase lässt das Hunger- und Durstgefühl nach, und Kräfte kommen nicht zurück. Das Ziel übernimmt den Irrtum des Ehemanns und widerspricht der Patientenverfügung." },
+        { id: "sz2c", text: "Frau Hoffmann hat keinen trockenen Mund mehr und fühlt sich beim Essen nicht unter Druck gesetzt. Der Ehemann versteht, dass sie nicht essen muss, beteiligt sich an der Pflege, so gut er kann, und fühlt sich dabei vom Team unterstützt.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em> und nicht <em>terminiert</em>.</strong> „Nicht mehr trocken“, „versteht“, „so gut er kann“ – das lässt sich nicht prüfen, und es fehlt der Zeitpunkt. Das richtige Ziel benennt Intervall, Mundstatus und die konkrete Rolle des Ehemanns." }
+      ]
+    },
+    {
+      cluster: "existenziell", clusterName: "Angst, Abschied und Angehörige",
+      diagnose: "Existenzielle Angst und unerledigter Abschied bei erschöpften Angehörigen",
+      optionen: [
+        { id: "sz3a", text: "Frau Hoffmann hat innerhalb von 3 Tagen weniger Angst vor der Nacht und schläft ruhiger. Der Besuch des Sohnes wird möglich gemacht, und der Ehemann wird entlastet, damit er die Zeit mit seiner Frau besser durchsteht und auch selbst zur Ruhe kommt. Das Team behält beide im Blick.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Weniger Angst“, „ruhiger“, „entlastet“ sind Absichten, keine prüfbaren Kriterien. Das richtige Ziel benennt: eine benannte Sicherheit für die Nacht, ruhige Nächte in Zahlen, Besuch organisiert, Entlastungsgespräch geführt." },
+        { id: "sz3b", text: "Innerhalb von 3 Tagen benennt Frau Hoffmann eine Maßnahme, die ihr nachts Sicherheit gibt, und berichtet in 2 von 3 Nächten ruhigeren Schlaf. Der Besuch des Sohnes ist mit Übernachtung organisiert; der Ehemann hat ein Entlastungsgespräch geführt und eine Nacht zu Hause geschlafen.", correct: true,
+          feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Nachtsicherheit, Besuch, Entlastung. <em>Messbar:</em> benannt ja/nein, 2 von 3 Nächten, Gespräch geführt, eine Nacht zu Hause. <em>Attraktiv:</em> greift ihre eigenen Wünsche auf. <em>Realistisch:</em> alles pflegerisch und organisatorisch erreichbar. <em>Terminiert:</em> 3 Tage." },
+        { id: "sz3c", text: "Innerhalb von 3 Tagen ist Frau Hoffmann frei von Angst und hat ihren bevorstehenden Tod angenommen. Der Ehemann hat die Situation akzeptiert, ist mit dem Abschied im Reinen und braucht keine weitere Unterstützung durch das Team, weil er in Ruhe annehmen kann, was kommt, und selbst Kraft gefunden hat.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar klingt es, terminiert ist es – aber Angstfreiheit und Annahme des Todes lassen sich nicht in drei Tagen herstellen und sind keine Pflegeziele, die man abhaken kann. Sterbephasen folgen keinem Zeitplan." }
+      ]
+    }
+  ],
+
+  sechsW: [
+    {
+      cluster: "atmen", clusterName: "Dyspnoe / Atemnot-Attacken",
+      ziel: "Höchstens 1 Attacke pro Nacht, abgeklungen in 15 Min., Dyspnoe-NRS ≤ 3",
+      teile: [
+        { text: "Die " },
+        { luecke: true, id: "w1", wFrage: "Wer?", correct: "Pflegefachperson (nachts: Nachtwache, Ehemann nach Anleitung als Unterstützung)", optionen: ["Pflegefachperson (nachts: Nachtwache, Ehemann nach Anleitung als Unterstützung)", "Ehemann allein, damit die Nachtwache nicht gestört wird", "Physiotherapie bei der nächsten Atemtherapie-Einheit"] },
+        { text: " reagiert " },
+        { luecke: true, id: "w2", wFrage: "Wann?", correct: "bei den ersten Anzeichen von Atemnot – und vorbeugend vor jedem Positionswechsel", optionen: ["bei den ersten Anzeichen von Atemnot – und vorbeugend vor jedem Positionswechsel", "erst wenn die Sättigung unter 85 % fällt", "bei der Morgenvisite, wenn die Patientin es anspricht"] },
+        { text: " mit " },
+        { luecke: true, id: "w3", wFrage: "Was?", correct: "Arzt informieren und die verordnete Bedarfsmedikation geben, Fenster öffnen oder Handventilator einsetzen, Oberkörper erhöhen und am Bett bleiben", optionen: ["Arzt informieren und die verordnete Bedarfsmedikation geben, Fenster öffnen oder Handventilator einsetzen, Oberkörper erhöhen und am Bett bleiben", "Sauerstoff hoch aufdrehen, flach lagern und abwarten, bis es von selbst besser wird", "beruhigend zureden, das Zimmer verlassen und nach 30 Minuten wieder nachsehen"] },
+        { text: " " },
+        { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "bei jeder Attacke; Positionswechsel nur nach Vorabgabe der Bedarfsmedikation und in Ruhe", optionen: ["bei jeder Attacke; Positionswechsel nur nach Vorabgabe der Bedarfsmedikation und in Ruhe", "einmal täglich nach Lagerungsplan, unabhängig von der Atmung", "nur auf ausdrückliche Bitte der Patientin"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit Handventilator, Lagerungskissen und der Dyspnoe-Skala zur Verlaufsdokumentation", optionen: ["mit Handventilator, Lagerungskissen und der Dyspnoe-Skala zur Verlaufsdokumentation", "mit Absaugung und Dauer-Monitoring der Sättigung", "ohne Hilfsmittel, nur mit Zuspruch"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "ruhig präsent, langsames Atmen vorsprechen, die Patientin nicht allein lassen", optionen: ["ruhig präsent, langsames Atmen vorsprechen, die Patientin nicht allein lassen", "zügig und mit Nachdruck, damit sie mitarbeitet", "vom Flur aus beobachten, um sie nicht zu beunruhigen"] },
+        { text: "." }
+      ],
+      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson, nachts die Nachtwache – der Ehemann kann nach Anleitung Fenster und Ventilator übernehmen, aber die Einschätzung und die Medikation bleiben Fachaufgabe), <strong>Wann</strong> (bei den ersten Anzeichen und vorbeugend vor Positionswechseln – Atemnot wartet nicht auf die Visite; bei subjektiver Luftnot wird immer unverzüglich der Arzt informiert), <strong>Was</strong> (Bedarfsmedikation, Luftzug, Oberkörperhochlage, Präsenz – die Kombination, die nachts bereits gewirkt hat. Sauerstoff hoch aufdrehen hilft bei dieser Atemnot oft nicht, die Sättigung ist nicht das Maß; ein kühler Luftzug im Gesicht lindert nachweislich), <strong>Wie oft</strong> (bei jeder Attacke; Umlagern nur mit Vorabgabe und in Ruhe – die Patientin bestimmt die Position), <strong>Womit</strong> (Handventilator, Kissen, Dyspnoe-Skala – die Selbsteinschätzung macht Linderung messbar), <strong>Wie</strong> (ruhig präsent, langsames Atmen vorsprechen, nicht allein lassen – Angst und Atemnot verstärken sich gegenseitig; Präsenz ist hier eine Maßnahme, keine Nettigkeit). Ziel der Maßnahme: die Attacke verkürzen, die Angst davor nehmen und der Patientin Kontrolle zurückgeben."
+    },
+    {
+      cluster: "essen-trinken", clusterName: "Ernährung und Mundgesundheit am Lebensende",
+      ziel: "Mund bei jeder Kontrolle feucht, Mundpflege alle 2 Std., Essen nur nach Wunsch, Ehemann pflegt mit",
+      teile: [
+        { text: "Die " },
+        { luecke: true, id: "w1", wFrage: "Wer?", correct: "Pflegefachperson und – nach Anleitung – der Ehemann", optionen: ["Pflegefachperson und – nach Anleitung – der Ehemann", "Ehemann allein, ohne Anleitung", "Diätassistentin bei der wöchentlichen Visite"] },
+        { text: " befeuchtet " },
+        { luecke: true, id: "w2", wFrage: "Wann?", correct: "mindestens alle 2 Stunden, nachts bei Wachsein", optionen: ["mindestens alle 2 Stunden, nachts bei Wachsein", "zu den drei Mahlzeiten", "einmal morgens bei der Körperpflege"] },
+        { text: " den Mund " },
+        { luecke: true, id: "w3", wFrage: "Was?", correct: "mit dem Wunschgetränk (Sprühflasche, getränkte Watteträger, gefrorene Fruchtstücke), pflegt die Lippen und bietet kleine Häppchen nur auf Wunsch an", optionen: ["mit dem Wunschgetränk (Sprühflasche, getränkte Watteträger, gefrorene Fruchtstücke), pflegt die Lippen und bietet kleine Häppchen nur auf Wunsch an", "und legt eine Magensonde zur Flüssigkeitsgabe", "und stellt dreimal täglich ein volles Tablett hin, das später wortlos abgeräumt wird"] },
+        { text: " " },
+        { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "alle 2 Stunden Mundpflege, Häppchen ausschließlich nach Wunsch der Patientin", optionen: ["alle 2 Stunden Mundpflege, Häppchen ausschließlich nach Wunsch der Patientin", "einmal pro Schicht", "nur wenn die Patientin danach fragt"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "mit Sprühflasche, Lieblingsgetränk (z. B. kalter Apfelsaft oder Tee), Lippenpflege und dem Mundstatus-Bogen", optionen: ["mit Sprühflasche, Lieblingsgetränk (z. B. kalter Apfelsaft oder Tee), Lippenpflege und dem Mundstatus-Bogen", "mit Zitronen-Glycerin-Stäbchen", "mit 1500 ml Infusion über Nacht"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "ohne zu drängen, gemeinsam mit dem Ehemann – so bekommt seine Sorge eine Aufgabe", optionen: ["ohne zu drängen, gemeinsam mit dem Ehemann – so bekommt seine Sorge eine Aufgabe", "bestimmt und notfalls gegen ihren Willen", "schnell zwischen zwei anderen Aufgaben"] },
+        { text: "." }
+      ],
+      feedbackDetail: "<strong>Wer</strong> (Pflegefachperson und der angeleitete Ehemann – Angehörige brauchen am Lebensende eine Aufgabe, und Mundpflege ist eine, die hilft statt schadet), <strong>Wann</strong> (mindestens alle 2 Stunden, bei Mundatmung ggf. häufiger – Ziel ist ein dauerhaft feuchter Mund), <strong>Was</strong> (Wunschgetränk, gefrorene Fruchtstücke, Lippenpflege; Häppchen nur auf Wunsch – niemand wird zum Essen überredet. Eine Magensonde widerspricht der Patientenverfügung und würde die Sterbende belasten), <strong>Wie oft</strong> (alle 2 Stunden – die Häufigkeit macht den Unterschied, nicht die Menge), <strong>Womit</strong> (Sprühflasche und Lieblingsgeschmack – Mundpflege ist Geschmackserlebnis; Zitronen-Glycerin-Stäbchen trocknen die Schleimhaut aus und gelten als überholt), <strong>Wie</strong> (ohne zu drängen, gemeinsam – der Ehemann erlebt, dass er etwas Gutes tun kann, und der Konflikt ums Essen verliert seine Spannung). Ziel der Maßnahme: Wohlbefinden im Mund, Entlastung des Konflikts und ein sinnvoller Platz für den Ehemann."
+    },
+    {
+      cluster: "existenziell", clusterName: "Angst, Abschied und Angehörige",
+      ziel: "Nachtsicherheit benannt, 2 von 3 Nächten ruhiger, Besuch des Sohnes organisiert, Ehemann entlastet",
+      teile: [
+        { text: "Die " },
+        { luecke: true, id: "w1", wFrage: "Wer?", correct: "Bezugspflegekraft (bei Bedarf mit Seelsorge und Sozialdienst)", optionen: ["Bezugspflegekraft (bei Bedarf mit Seelsorge und Sozialdienst)", "der Ehemann, weil er sie am besten kennt", "der Oberarzt bei der Visite"] },
+        { text: " bietet " },
+        { luecke: true, id: "w2", wFrage: "Wann?", correct: "täglich am späten Nachmittag und zusätzlich bei nächtlichem Wachsein", optionen: ["täglich am späten Nachmittag und zusätzlich bei nächtlichem Wachsein", "nur, wenn die Patientin weint", "einmalig beim Aufnahmegespräch"] },
+        { text: " " },
+        { luecke: true, id: "w3", wFrage: "Was?", correct: "ein Gespräch an, in dem Angst und die Frage 'Wie lange noch?' ehrlich aufgegriffen werden, vereinbart konkrete Nachtsicherheit (Licht, Tür angelehnt, Zusage regelmäßiger Blicke), organisiert den Besuch des Sohnes mit Übernachtung und führt ein Entlastungsgespräch mit dem Ehemann", optionen: ["ein Gespräch an, in dem Angst und die Frage 'Wie lange noch?' ehrlich aufgegriffen werden, vereinbart konkrete Nachtsicherheit (Licht, Tür angelehnt, Zusage regelmäßiger Blicke), organisiert den Besuch des Sohnes mit Übernachtung und führt ein Entlastungsgespräch mit dem Ehemann", "eine genaue Prognose an ('etwa zwei Wochen'), damit die Familie planen kann", "den Verweis an den Psychologen an und beendet das Gespräch, um die Patientin nicht aufzuwühlen"] },
+        { text: " " },
+        { luecke: true, id: "w4", wFrage: "Wie oft?", correct: "täglich; nachts nach Bedarf; das Entlastungsgespräch mit dem Ehemann einmal, dann nach Bedarf", optionen: ["täglich; nachts nach Bedarf; das Entlastungsgespräch mit dem Ehemann einmal, dann nach Bedarf", "einmal pro Woche", "nur auf ausdrücklichen Wunsch der Familie"] },
+        { text: " " },
+        { luecke: true, id: "w5", wFrage: "Womit?", correct: "im Zimmer, auf Wunsch mit Musik aus ihrem Chor-Repertoire, mit Angehörigenzimmer für den Sohn", optionen: ["im Zimmer, auf Wunsch mit Musik aus ihrem Chor-Repertoire, mit Angehörigenzimmer für den Sohn", "im Stationszimmer mit dem Aufklärungsformular", "mit dem Fernseher zur Ablenkung"] },
+        { text: ", " },
+        { luecke: true, id: "w6", wFrage: "Wie?", correct: "ehrlich und ohne Zeitprognose, zugewandt – Hoffnung weder nehmen noch vorspiegeln", optionen: ["ehrlich und ohne Zeitprognose, zugewandt – Hoffnung weder nehmen noch vorspiegeln", "mit der Zusicherung, dass noch viel Zeit bleibt", "nüchtern-sachlich und ohne auf Gefühle einzugehen"] },
+        { text: "." }
+      ],
+      feedbackDetail: "<strong>Wer</strong> (Bezugspflegekraft – Kontinuität ist in der Sterbebegleitung die Grundlage von Vertrauen; Seelsorge und Sozialdienst ergänzen, ersetzen aber das Pflegegespräch nicht), <strong>Wann</strong> (täglich am Nachmittag und nachts bei Wachsein – die Angst kommt nachts, also muss auch nachts jemand da sein), <strong>Was</strong> (ehrliches Gespräch, konkrete Nachtsicherheit, Besuch organisieren, Entlastungsgespräch – vier Dinge, die zusammen die Diagnose adressieren. Eine Zeitprognose gibt niemand: Den Todeszeitpunkt kann auch erfahrenes Fachpersonal nicht vorhersagen; ehrlich ist zu sagen, dass man es nicht weiß), <strong>Wie oft</strong> (täglich, nachts nach Bedarf – Verlässlichkeit ist das Gegenmittel gegen Angst), <strong>Womit</strong> (im Zimmer, Musik aus dem Chor, Angehörigenzimmer – Biografie als Zugang, Abschied braucht Raum und Zeit), <strong>Wie</strong> (ehrlich, ohne Prognose, zugewandt – Hoffnung weder nehmen noch vorspiegeln; 'Es bleibt noch viel Zeit' wäre eine Lüge, die das Vertrauen zerstört). Ziel der Maßnahme: Angst durch Verlässlichkeit mindern, den Abschied ermöglichen und den Ehemann als Mitbetroffenen auffangen."
+    }
+  ],
+
+  evaluation: [
+    {
+      cluster: "atmen", clusterName: "Dyspnoe / Atemnot-Attacken",
+      ziel: "Höchstens 1 Attacke pro Nacht, abgeklungen in 15 Min., Dyspnoe-NRS ≤ 3, ruft frühzeitig",
+      verlauf: "Tag 3: In zwei der drei Nächte keine Attacke. In der dritten Nacht Atemnot nach dem Transfer auf den Toilettenstuhl – nach Bedarfsmedikation und Handventilator nach 10 Minuten abgeklungen, Dyspnoe-NRS danach 3. Frau Hoffmann sagt: 'Der kleine Ventilator ist mein Freund geworden.' Vor Positionswechseln fragt sie inzwischen von sich aus nach der Bedarfsmedikation. Tagsüber bleibt sie bei jeder Anstrengung kurzatmig.",
+      fragen: {
+        zielErreicht: { correct: "Vollständig erreicht", optionen: ["Vollständig erreicht", "Teilweise erreicht", "Nicht erreicht"],
+          feedback: { "Vollständig erreicht": "Richtig! Alle Kriterien sind erfüllt: höchstens eine Attacke pro Nacht (eine in drei Nächten), in 10 statt 15 Minuten abgeklungen, NRS 3, und sie ruft von sich aus. Dass sie tagsüber kurzatmig bleibt, war nie Teil des Ziels – Linderung, nicht Symptomfreiheit.", "Teilweise erreicht": "Zu streng. Prüfe die Kriterien einzeln: eine Attacke in drei Nächten, 10 Minuten, NRS 3, frühzeitiges Rufen – alles erreicht. Die Belastungsdyspnoe am Tag stand nicht im Ziel.", "Nicht erreicht": "Schau genauer hin: Zwei ruhige Nächte, die dritte Attacke in 10 Minuten beherrscht, die Patientin steuert selbst mit. Das ist ein vollständig erreichtes palliatives Ziel." }
+        },
+        massnahme: { correct: "Beibehalten", optionen: ["Beibehalten", "Anpassen", "Beenden"],
+          feedback: { "Beibehalten": "Richtig! Die Kombination wirkt und die Patientin hat sie sich zu eigen gemacht. Jetzt im Pflegeplan festhalten – Nachtwache, Ventilator griffbereit, Vorabgabe vor Transfers – damit es bei jeder Schicht gleich läuft.", "Anpassen": "Die Maßnahme wirkt genau wie geplant. Anpassung wäre jetzt Aktionismus – stabilisieren und für alle Schichten sichern ist die Aufgabe.", "Beenden": "Atemnot wird im Verlauf eher zunehmen. Die Maßnahme zu beenden hieße, auf die nächste Attacke zu warten." }
+        },
+        begruendung: { correct: "bg1b",
+          optionen: [
+            { id: "bg1a", text: "Weil sie tagsüber noch kurzatmig ist, sollte der Sauerstoff dauerhaft auf 6 Liter erhöht werden." },
+            { id: "bg1b", text: "Die Maßnahmen wirken und die Patientin nutzt sie selbst – in der Palliativsituation ist Linderung das Ziel, nicht Symptomfreiheit. Das Vorgehen wird für alle Schichten verbindlich." },
+            { id: "bg1c", text: "Weil es nachts besser läuft, kann die Bedarfsmedikation jetzt abgesetzt werden." }
+          ],
+          feedback: { "bg1a": "Sauerstoff lindert Dyspnoe am Lebensende oft nicht, und die Dosis ist ärztliche Entscheidung. Belastungsdyspnoe bei Anstrengung ist bei dieser Erkrankung zu erwarten – das Ziel war die Nacht.", "bg1b": "Genau! Linderung erreicht, Kontrolle bei der Patientin, Vorgehen bekannt – jetzt geht es um Verlässlichkeit über alle Schichten.", "bg1c": "Die Bedarfsmedikation ist der Grund, warum es besser läuft. Absetzen ist weder pflegerische Entscheidung noch sinnvoll." }
+        }
+      }
+    },
+    {
+      cluster: "essen-trinken", clusterName: "Ernährung und Mundgesundheit am Lebensende",
+      ziel: "Mund bei jeder Kontrolle feucht, Mundpflege alle 2 Std., Essen nur nach Wunsch, Ehemann pflegt mit",
+      verlauf: "Tag 2: Die Mundpflege erfolgt tagsüber alle 2 Stunden – Herr Hoffmann übernimmt sie nach Anleitung selbst, mit Apfelsaft aus der Sprühflasche und gefrorenen Melonenstücken. Zunge weniger belegt, Lippen geschmeidig; bei 5 von 6 Kontrollen ist die Schleimhaut feucht, einmal morgens nach der Nacht trocken. Frau Hoffmann isst zwei Löffel Vanillepudding und sagt: 'Schmeckt wie früher.' Herr Hoffmann drängt nicht mehr, fragt aber die Pflegefachperson: 'Reicht das denn wirklich?' Nach dem abendlichen Laxans hatte sie Stuhlgang.",
+      fragen: {
+        zielErreicht: { correct: "Teilweise erreicht", optionen: ["Vollständig erreicht", "Teilweise erreicht", "Nicht erreicht"],
+          feedback: { "Vollständig erreicht": "Fast: Mundstatus 5 von 6 statt 'bei jeder Kontrolle', und nachts klafft eine Lücke. Der Ehemann pflegt mit, aber seine Frage zeigt, dass die Unsicherheit bleibt. Prüfe jedes Kriterium.", "Teilweise erreicht": "Richtig! Tagsüber läuft es, der Ehemann hat seine Aufgabe, der Konflikt ums Essen ist entschärft – aber nachts bleibt der Mund trocken, und 'Reicht das wirklich?' zeigt, dass die Aufklärung noch nicht angekommen ist.", "Nicht erreicht": "Zu streng: Schleimhaut bei 5 von 6 Kontrollen feucht, Lippen geschmeidig, der Ehemann drängt nicht mehr und pflegt mit – das ist weitgehend erreicht." }
+        },
+        massnahme: { correct: "Anpassen", optionen: ["Beibehalten", "Anpassen", "Beenden"],
+          feedback: { "Beibehalten": "Das Grundkonzept stimmt, aber zwei Lücken sind konkret benannt: die Nacht und die Unsicherheit des Ehemanns. Einfach weitermachen schließt sie nicht.", "Anpassen": "Richtig! Nachtwache in die Mundpflege einbinden (bei jedem Blick ins Zimmer befeuchten), und das Gespräch über Hunger und Durst am Lebensende mit Herrn Hoffmann wiederholen – einmal gesagt ist nicht verstanden.", "Beenden": "Mundpflege ist am Lebensende eine Daueraufgabe und wird eher häufiger als seltener nötig." }
+        },
+        begruendung: { correct: "bg2b",
+          optionen: [
+            { id: "bg2a", text: "Da sie jetzt wieder isst, sollte die Trinkmenge auf 1000 ml gesteigert und die Kalorienzufuhr protokolliert werden." },
+            { id: "bg2b", text: "Die Mundpflege wirkt und gibt dem Ehemann eine Rolle. Die Lücke liegt in der Nacht und in seiner Unsicherheit – Nachtwache einbinden, Aufklärung wiederholen." },
+            { id: "bg2c", text: "Der Ehemann versteht es offenbar nicht; die Mundpflege sollte wieder vollständig von der Pflege übernommen werden." }
+          ],
+          feedback: { "bg2a": "Zwei Löffel Pudding sind ein Geschmackserlebnis, kein Ernährungsumschwung. Mengenziele und Kalorienprotokolle widersprechen dem palliativen Ziel und würden den Druck zurückbringen.", "bg2b": "Genau! Was wirkt, bleibt; was fehlt, wird gezielt ergänzt. Die Frage des Ehemanns ist ein Gesprächsanlass, kein Scheitern.", "bg2c": "Ihm die Aufgabe wieder wegzunehmen wäre die schlechteste Antwort auf seine Unsicherheit. Er braucht Bestätigung und Wiederholung, nicht Entmündigung." }
+        }
+      }
+    },
+    {
+      cluster: "existenziell", clusterName: "Angst, Abschied und Angehörige",
+      ziel: "Nachtsicherheit benannt, 2 von 3 Nächten ruhiger, Besuch des Sohnes organisiert, Ehemann entlastet",
+      verlauf: "Tag 3: Frau Hoffmann hat benannt, was ihr nachts hilft: Tür angelehnt, Flurlicht an, die Zusage, dass stündlich jemand hereinsieht. Zwei der drei Nächte beschreibt sie als 'ruhiger'. Der Sohn kommt am Freitag und übernachtet im Angehörigenzimmer; sie hat gebeten, dass die Seelsorgerin am Samstag kommt, 'wenn er da ist'. Herr Hoffmann hat nach dem Gespräch mit dem Sozialdienst eine Nacht zu Hause geschlafen und kam morgens 'wie ein anderer Mensch'. Auf 'Wie lange noch?' hat die Bezugspflegekraft gesagt, dass es niemand wisse – Frau Hoffmann: 'Danke, dass Sie mir nichts vormachen.'",
+      fragen: {
+        zielErreicht: { correct: "Vollständig erreicht", optionen: ["Vollständig erreicht", "Teilweise erreicht", "Nicht erreicht"],
+          feedback: { "Vollständig erreicht": "Richtig! Nachtsicherheit benannt, 2 von 3 Nächten ruhiger, Besuch mit Übernachtung organisiert, Entlastungsgespräch geführt und eine Nacht zu Hause – jedes Kriterium ist erfüllt. Dass die Angst nicht weg ist, war nie das Ziel.", "Teilweise erreicht": "Zu vorsichtig. Geh die Kriterien durch: alle vier sind erfüllt. 'Angstfrei' stand bewusst nicht im Ziel – das wäre unrealistisch gewesen.", "Nicht erreicht": "Genauer hinsehen: Sie benennt, was hilft, schläft ruhiger, der Sohn kommt, der Ehemann hat geschlafen. Das ist Sterbebegleitung, die funktioniert." }
+        },
+        massnahme: { correct: "Beibehalten", optionen: ["Beibehalten", "Anpassen", "Beenden"],
+          feedback: { "Beibehalten": "Richtig! Die Verlässlichkeit ist das Wirksame. Tägliches Gespräch, Nachtsicherheit, Präsenz – bleibt bis zuletzt. Der Besuch des Sohnes und die Seelsorge am Samstag sind schon eingeplant.", "Anpassen": "Es gibt nichts zu korrigieren – die Struktur trägt. Änderungen jetzt würden die Verlässlichkeit stören, die gerade erst Vertrauen geschaffen hat.", "Beenden": "Sterbebegleitung endet nicht, wenn es besser läuft – sie endet mit dem Tod, und auch danach gibt es Aufgaben gegenüber den Angehörigen." }
+        },
+        begruendung: { correct: "bg3b",
+          optionen: [
+            { id: "bg3a", text: "Da es ihr besser geht, können die täglichen Gespräche auf einmal pro Woche reduziert werden." },
+            { id: "bg3b", text: "Ehrlichkeit und Verlässlichkeit haben Vertrauen geschaffen. Die Struktur bleibt bis zuletzt; Besuch und Seelsorge sind der nächste Schritt." },
+            { id: "bg3c", text: "Der Ehemann sollte ab jetzt jede Nacht zu Hause schlafen, damit er Kraft für die Zeit danach hat." }
+          ],
+          feedback: { "bg3a": "Gerade weil es besser läuft, darf die Verlässlichkeit nicht wegfallen. Die Angst kommt nachts zurück, wenn niemand mehr fragt.", "bg3b": "Genau! 'Danke, dass Sie mir nichts vormachen' ist der Beleg: Die Beziehung trägt. Jetzt wird sie gehalten, nicht umgebaut.", "bg3c": "Wo der Ehemann schläft, entscheidet er. Entlastung anbieten ja – vorschreiben nein. Für viele Angehörige ist das Dabeisein am Ende wichtiger als Schlaf." }
+        }
+      }
+    }
+  ],
+};
+
+window.FAELLE = [fall1, fall2, fall3, fall4, fall5, fall6, fall7, fall8, fall9, fall10, fall11, fall12];
