@@ -295,6 +295,7 @@ function renderLibrary() {
   $$('.case').forEach(function (b) { b.onclick = function () { startCase(FAELLE.filter(function (f) { return f.id === b.dataset.id; })[0]); }; });
   var fr = $('#lib-filter-reset'); if (fr) fr.onclick = function () { settings.filter = 'alle'; saveSettings(); renderLibrary(); };
   var dg = $('#daily-go'); if (dg) dg.onclick = startDaily;
+  var df = $('#daily-flame'); if (df) df.onclick = dailySheet();
   setBar('Zufälliger Fall', { noBack: true });
   window.scrollTo(0, 0);
 }
@@ -996,25 +997,25 @@ function dailyCardHtml() {
   var frz = '<div class="freeze">❄ Streak-Freeze: <b>' + dailyFreezeLeft(d) + ' übrig</b></div>';
   if (doneToday) {
     var t = d.today, n = dailyStreak(d), tf = FAELLE.filter(function (f) { return f.id === t.fall; })[0];
-    return '<div class="daily done anim-in"><div class="k">Fall des Tages · erledigt ✓</div><h3>' + n + ' ' + (n === 1 ? 'Tag' : 'Tage') + ' in Folge</h3>' +
+    return '<div class="daily done anim-in"><button class="flame" id="daily-flame">🔥 ' + n + '</button><div class="k">Fall des Tages · erledigt ✓</div><h3>' + n + ' ' + (n === 1 ? 'Tag' : 'Tage') + ' in Folge</h3>' +
       '<p>' + esc(XP_LABELS[t.step]) + (tf ? ' bei ' + esc(shortName(tf).split(' · ')[0]) : '') + ' · ' + t.score + ' % · +' + t.xp + ' XP</p>' +
       dailyWeekHtml(d) + frz + '</div>';
   }
   var task = dailyTask(), f = task.fall, info = DAILY_TASKS[task.step];
-  return '<div class="daily anim-in"><div class="k">Fall des Tages · ~' + info.min + ' Min</div><h3>' + esc(info.title) + '</h3>' +
+  return '<div class="daily anim-in"><button class="flame" id="daily-flame">🔥 ' + dailyStreak(d) + '</button><div class="k">Fall des Tages · ~' + info.min + ' Min</div><h3>' + esc(info.title) + '</h3>' +
     '<p>' + esc(shortName(f)) + ' · ' + esc(((f.setting || '').split('/')[1] || f.setting || '').trim()) + ' · +' + DAILY_XP + ' XP</p>' +
     dailyWeekHtml(d, '<button class="go" id="daily-go">Los ›</button>') + frz + '</div>';
 }
 function dailyHeader() {
-  var b = $('#btn-streak'); if (!b) return;
-  b.onclick = function () {
+  var b = $('#btn-streak'); if (b) b.style.display = 'none';
+}
+function dailySheet() {
+  return function () {
     var d = dailyGet(), n = dailyStreak(d);
     openSheet('<h3>🔥 ' + n + ' ' + (n === 1 ? 'Tag' : 'Tage') + ' in Folge</h3><p class="ctx-p">Längster Streak: ' + (d.best || 0) + ' Tage · ' + (d.xp || 0) + ' XP aus Tagesfällen</p>' +
       '<div class="daily" style="margin:10px 0 0">' + dailyWeekHtml(d) + '<div class="freeze">❄ Freeze: <b>' + dailyFreezeLeft(d) + ' übrig</b> · 1× pro Woche</div></div>' +
       '<p class="ctx-p" style="margin-top:10px">Der Fall des Tages greift häufiger die Schritte auf, die in deinem Profil (Spinnennetz) schwächer sind. Tagesgrenze ist 4 Uhr morgens.</p>');
   };
-  if (!dailyActive()) { b.style.display = 'none'; return; }
-  b.style.display = ''; $('#streak-n').textContent = dailyStreak(dailyGet());
 }
 function startDaily() {
   var task = dailyTask();

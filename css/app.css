@@ -381,11 +381,8 @@ footer.app-footer a { color:var(--muted); }
 @media (hover:none) and (pointer:coarse) { .kbd-hint { display:none; } }
 
 /* ---------- Fall des Tages / Streak ---------- */
-.icon-btn.streak { display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; margin-right:6px; }
-.icon-btn.streak em { font-style:normal; font-size:15px; }
-.icon-btn.streak b { font-size:10px; font-weight:800; color:#b45309; margin-top:1px; }
-[data-theme="dark"] .icon-btn.streak b { color:#fbbf24; }
-.daily { position:relative; border-radius:var(--radius); padding:13px 14px 12px; margin:14px 0 0; color:#fff; background:var(--accent); box-shadow:0 8px 20px rgba(18,120,120,.25); }
+.daily .flame { position:absolute; z-index:1; top:10px; right:12px; height:28px; padding:0 10px; border-radius:999px; border:0; background:rgba(255,255,255,.16); color:#fff; font:inherit; font-size:13px; font-weight:800; }
+.daily { position:relative; border-radius:var(--radius); padding:13px 14px 12px; margin:10px 0 0; color:#fff; background:var(--accent); box-shadow:0 8px 20px rgba(18,120,120,.25); }
 .daily .k { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; opacity:.8; }
 .daily h3 { margin:2px 0 0; font-size:17px; font-weight:800; letter-spacing:-.01em; color:#fff; }
 .daily p { margin:2px 0 0; font-size:13px; opacity:.9; line-height:1.4; }
