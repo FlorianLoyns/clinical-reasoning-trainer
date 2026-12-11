@@ -128,6 +128,7 @@ function completedCount() { return Object.keys(getHighscores()).length; }
 /* ---------- Konstanten ---------- */
 var XP_MAX = [100, 100, 150, 100, 150, 100]; // Cues, Cluster, PESR, SMART, 6W, Eval
 var XP_TOTAL = 700;
+var SHARE_ENABLED = false;   // Teilen-Karte auf der Ergebnisseite (Story-Bild); bei Bedarf wieder aktivieren
 var STREAK_PASS = 70;
 var STEPS = ['Situation', 'Cues erkennen', 'Clustern', 'PESR-Diagnose', 'SMART-Ziel', '6-W-Maßnahme', 'Evaluation'];
 var XP_LABELS = ['Cues erkennen', 'Clustern', 'PESR-Diagnosen', 'SMART-Ziele', '6-W-Maßnahmen', 'Evaluation'];
@@ -818,15 +819,15 @@ function renderResult() {
       '<div class="refl" style="margin-top:14px"><span class="qm">?</span><span>Welcher Hinweis hat dich auf eine falsche Fährte geführt – und woran würdest du ihn beim nächsten Mal erkennen?</span></div>' +
       '<textarea class="refl-ta" id="refl" placeholder="Zwei Sätze reichen … (bleibt nur auf diesem Gerät)">' + esc(refl[f.id] || '') + '</textarea>' +
     '</div>' +
-    '<div class="card"><h3>Teilen</h3><div class="story"><div class="sc"><div><div class="a">CR-Trainer</div><div class="b" style="margin-top:4px">' + lvl.label + '</div></div><div><div class="c">' + esc(f.titel.split(',')[0]) + '</div><div class="c" style="font-size:16px;font-weight:800">' + total + ' XP</div></div><div class="d"><span>' + new Date().toLocaleDateString('de-DE') + '</span><span>florianloyns.com</span></div></div>' +
-      '<div><p>Ergebnis als Bild im Story-Format – ohne Patientendaten, nur Fall, Level und Datum.</p><div class="share"><button class="btn btn-p" id="sh">' + icon('share', 18) + ' Teilen</button><button class="btn btn-s wide" id="cp">' + icon('copy', 18) + '</button></div></div></div></div>' +
+    (SHARE_ENABLED ? '<div class="card"><h3>Teilen</h3><div class="story"><div class="sc"><div><div class="a">CR-Trainer</div><div class="b" style="margin-top:4px">' + lvl.label + '</div></div><div><div class="c">' + esc(f.titel.split(',')[0]) + '</div><div class="c" style="font-size:16px;font-weight:800">' + total + ' XP</div></div><div class="d"><span>' + new Date().toLocaleDateString('de-DE') + '</span><span>florianloyns.com</span></div></div>' +
+      '<div><p>Ergebnis als Bild im Story-Format – ohne Patientendaten, nur Fall, Level und Datum.</p><div class="share"><button class="btn btn-p" id="sh">' + icon('share', 18) + ' Teilen</button><button class="btn btn-s wide" id="cp">' + icon('copy', 18) + '</button></div></div></div></div>' : '') +
     '<p class="small" style="margin-top:14px;text-align:center"><strong>Hinweis:</strong> Dieser Trainer ist eine Lernhilfe, kein Prüfungsinstrument. Im Pflegealltag gibt es oft mehrere vertretbare Wege.</p>';
   content.innerHTML = html;
   animateRings();
   requestAnimationFrame(function () { requestAnimationFrame(function () { var p = $('#rp'); if (p) { p.style.transform = 'scale(1)'; p.style.opacity = 1; } }); });
   var ta = $('#refl'); ta.addEventListener('input', function () { var r = store.get(reflKey, {}) || {}; r[f.id] = ta.value; store.set(reflKey, r); });
-  $('#sh').onclick = function () { shareCard(f, total, lvl.label, lvlNr); };
-  $('#cp').onclick = function () {
+  if ($('#sh')) $('#sh').onclick = function () { shareCard(f, total, lvl.label, lvlNr); };
+  if ($('#cp')) $('#cp').onclick = function () {
     var txt = 'Clinical-Reasoning-Trainer · ' + f.titel.split(',')[0] + ' · ' + total + '/700 XP · Level ' + lvlNr + ' ' + lvl.label + ' · florianloyns.com/clinical-reasoning-trainer/';
     try { navigator.clipboard.writeText(txt).then(function () { toast('Kopiert ✓'); }, function () { toast('Kopieren nicht möglich'); }); } catch (e) { toast('Kopieren nicht möglich'); }
   };

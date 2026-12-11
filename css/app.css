@@ -384,7 +384,6 @@ footer.app-footer a { color:var(--muted); }
 .daily .flame { position:absolute; z-index:1; top:10px; right:12px; height:28px; padding:0 10px; border-radius:999px; border:0; background:rgba(255,255,255,.16); color:#fff; font:inherit; font-size:13px; font-weight:800; }
 .daily { position:relative; overflow:hidden; border-radius:var(--radius); padding:13px 14px 12px; margin:10px 0 0; color:#fff; background:linear-gradient(135deg, #0f6666 0%, var(--accent) 55%, #1a8f8b 100%); box-shadow:0 8px 20px rgba(18,120,120,.25); }
 [data-theme="dark"] .daily { background:linear-gradient(135deg, #0b4d4d 0%, #0f6b6b 55%, #15807c 100%); box-shadow:none; }
-.daily::before { content:''; position:absolute; right:-30px; top:-40px; width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.08); pointer-events:none; }
 .daily .k { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; opacity:.8; }
 .daily h3 { margin:2px 0 0; font-size:17px; font-weight:800; letter-spacing:-.01em; color:#fff; }
 .daily p { margin:2px 0 0; font-size:13px; opacity:.9; line-height:1.4; }
