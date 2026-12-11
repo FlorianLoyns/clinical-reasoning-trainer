@@ -243,17 +243,6 @@ function filtered() {
   var out = f === 'alle' ? FAELLE.slice() : FAELLE.filter(function (x) { return normDiff(x) === f; });
   return out.length ? out : FAELLE.slice();
 }
-/* Lesbarkeitsindex (LIX) des Falltexts: Satzlänge + Anteil langer Wörter (> 6 Buchstaben) */
-function lix(text) {
-  var t = String(text || '').replace(/\s+/g, ' ');
-  var words = t.match(/[A-Za-zÄÖÜäöüß0-9][A-Za-zÄÖÜäöüß0-9\-]*/g) || [];
-  var sentences = (t.match(/[.!?:](\s|$)/g) || []).length || 1;
-  var lang = words.filter(function (w) { return w.replace(/-/g, '').length > 6; }).length;
-  if (!words.length) return { wert: 0, stufe: 'leicht', label: 'einfache Sprache' };
-  var wert = Math.round(words.length / sentences + 100 * lang / words.length);
-  var stufe = wert < 40 ? 'leicht' : wert < 50 ? 'mittel' : 'schwer';
-  return { wert: wert, stufe: stufe, label: stufe === 'leicht' ? 'einfache Sprache' : stufe === 'mittel' ? 'mittlere Sprache' : 'anspruchsvolle Sprache' };
-}
 var GRUPPEN = [
   { key: 'akut', name: 'Akutstationär', icon: 'lungs' },
   { key: 'psych', name: 'Psychiatrie', icon: 'chat' },
@@ -294,7 +283,7 @@ function renderLibrary() {
       var h = hs[hsKey(f)], d = normDiff(f);
       return '<button class="case" data-id="' + esc(f.id) + '">' +
         '<div class="avatar">' + esc(initials(f.titel)) + '</div>' +
-        '<div class="body"><div class="name">' + esc(shortName(f)) + '</div><div class="meta"><span class="diff ' + d + '"></span>' + esc(d) + ' · ' + esc(((f.setting || '').split('/')[1] || f.setting || '').trim()) + '<span class="lix lix-' + lix(f.text).stufe + '" title="Lesbarkeitsindex ' + lix(f.text).wert + '">Text ' + lix(f.text).stufe + '</span></div></div>' +
+        '<div class="body"><div class="name">' + esc(shortName(f)) + '</div><div class="meta"><span class="diff ' + d + '"></span>' + esc(d) + ' · ' + esc(((f.setting || '').split('/')[1] || f.setting || '').trim()) + '</div></div>' +
         '<div class="right">' + (h ? '<div class="mini-ring">' + ringSvg(h.xp / XP_TOTAL * 100, 34, 4) + '</div><div class="best">' + h.xp + ' XP</div>' : '<span class="new">Neu</span>') + '</div>' +
       '</button>';
   }
@@ -350,7 +339,7 @@ function renderSituation() {
     '<h2 class="step-title">Situation erfassen</h2>' +
     ori(1, 'Du sammelst Informationen – wie bei einer Übergabe oder Aufnahme. Ziel: einen Überblick über die Gesamtsituation gewinnen, bevor du bewertest.', 'Relevantes von Irrelevantem trennen') +
     '<div class="card">' +
-      '<div class="patient"><div class="avatar">' + esc(initials(f.titel)) + '</div><div><div class="name">' + esc(f.titel.split(',')[0]) + '</div><div class="badges"><span class="badge">' + esc((f.titel.split(',')[1] || '').trim()) + '</span><span class="badge">' + esc(f.setting || '') + '</span><span class="badge ' + d + '">' + d + '</span><span class="badge lix-' + lix(f.text).stufe + '">' + fach('LIX', lix(f.text).label + ' · LIX ' + lix(f.text).wert) + '</span></div></div></div>' +
+      '<div class="patient"><div class="avatar">' + esc(initials(f.titel)) + '</div><div><div class="name">' + esc(f.titel.split(',')[0]) + '</div><div class="badges"><span class="badge">' + esc((f.titel.split(',')[1] || '').trim()) + '</span><span class="badge">' + esc(f.setting || '') + '</span><span class="badge ' + d + '">' + d + '</span></div></div></div>' +
       '<div class="falltext">' + f.text.split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('') + '</div>' +
     '</div>' +
     (exam() ? '' : '<p class="small" style="margin-top:12px;text-align:center">Lies aufmerksam: Relevante und weniger relevante Informationen sind bewusst gemischt.</p>') +
