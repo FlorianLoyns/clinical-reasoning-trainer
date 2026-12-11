@@ -82,7 +82,7 @@ textarea, select, input { font:inherit; color:inherit; }
 .hd.lib { padding-bottom:8px; border-bottom:1px solid var(--line); }
 
 /* ---------- Inhalt ---------- */
-main { flex:1; padding:14px 18px calc(var(--bar-h) + 24px + env(safe-area-inset-bottom)); }
+main { flex:1; overflow-x:clip; padding:14px 18px calc(var(--bar-h) + 24px + env(safe-area-inset-bottom)); }
 .section-h { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:18px 0 8px; }
 .hint { font-size:14px; color:var(--muted); text-align:center; margin:0 0 12px; }
 .hint b { color:var(--fg); }
