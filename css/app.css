@@ -403,3 +403,4 @@ footer.app-footer a { color:var(--muted); }
 .daily-ctx .who { color:var(--muted); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .daily-ctx button { font:inherit; font-size:13px; font-weight:700; color:var(--accent); background:var(--muted-bg); border:0; border-radius:999px; padding:5px 11px; }
 .ctx-p { font-size:14px; line-height:1.5; margin:8px 0 0; }
+.fiction { margin:12px 0 0; padding-top:10px; border-top:1px solid var(--line); font-size:11.5px; line-height:1.4; color:var(--muted); }

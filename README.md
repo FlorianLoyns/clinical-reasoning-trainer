@@ -68,6 +68,8 @@ Die Fälle mischen bewusst relevante und irrelevante Informationen, wie es im Pf
 
 ## Fallbeispiele
 
+> Alle Personen und Situationen sind frei erfunden. Ähnlichkeiten mit lebenden Personen wären zufällig.
+
 Der Trainer umfasst **11 Fälle** aus allen Vertiefungsbereichen der generalistischen Ausbildung. Die Fallrotation sorgt dafür, dass alle Fälle gespielt werden, bevor sich einer wiederholt.
 
 Über die **Fall-Auswahl** lässt sich optional nach Schwierigkeitsgrad filtern (leicht / mittel / schwer / alle). Bedienung per Touch oder Tastatur (L / M / S / A).

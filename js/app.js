@@ -346,6 +346,7 @@ function renderSituation() {
     '<div class="card">' +
       '<div class="patient"><div class="avatar">' + esc(initials(f.titel)) + '</div><div><div class="name">' + esc(f.titel.split(',')[0]) + '</div><div class="badges"><span class="badge">' + esc((f.titel.split(',')[1] || '').trim()) + '</span><span class="badge">' + esc(f.setting || '') + '</span><span class="badge ' + d + '">' + d + '</span></div></div></div>' +
       '<div class="falltext">' + f.text.split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('') + '</div>' +
+      '<p class="fiction">Alle Personen und Situationen sind frei erfunden. Ähnlichkeiten mit lebenden Personen wären zufällig.</p>' +
     '</div>' +
     (exam() ? '' : '<p class="small" style="margin-top:12px;text-align:center">Lies aufmerksam: Relevante und weniger relevante Informationen sind bewusst gemischt.</p>') +
     (hs ? '<div class="lib-stats"><div class="stat"><b>' + hs.xp + ' <span style="font-size:12px;color:var(--muted)">/ 700</span></b><span>Dein Rekord</span></div><div class="stat"><b>' + (hs.runs || 1) + '×</b><span>bearbeitet</span></div></div>' : '');
