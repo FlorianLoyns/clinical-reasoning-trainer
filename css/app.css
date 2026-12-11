@@ -62,7 +62,7 @@ textarea, select, input { font:inherit; color:inherit; }
 /* ---------- Header ---------- */
 .hd { position:sticky; top:0; z-index:20; background:var(--bg); padding:calc(10px + env(safe-area-inset-top)) 18px 0; }
 .hd-row { display:flex; align-items:center; gap:10px; height:44px; }
-.hd .logo { width:44px; height:44px; flex:none; display:block; cursor:pointer; transition:transform .12s; }
+.hd .logo { width:42px; height:42px; margin:1px; flex:none; display:block; cursor:pointer; transition:transform .12s; }
 .hd .logo:active { transform:scale(.92); }
 .hd:not(.lib) #hd-home::before { content:'‹ '; color:var(--accent); font-weight:800; }
 .hd:not(.lib) #hd-home { color:var(--accent); }
