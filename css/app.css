@@ -222,7 +222,7 @@ main { flex:1; overflow-x:clip; padding:14px 18px calc(var(--bar-h) + 24px + env
 .tab.on { border-color:var(--accent); background:var(--accent-soft); }
 .tab.bump { transform:scale(1.06); border-color:var(--accent); }
 .chips { display:flex; flex-wrap:wrap; gap:8px; padding:6px 0 8px; }
-.chip { background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:11px 14px; min-height:44px; font-size:14px; font-weight:500; box-shadow:var(--shadow); transition:transform .25s,opacity .25s; max-width:100%; line-height:1.3; display:inline-flex; align-items:center; gap:8px; }
+.chip { background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:11px 14px; min-height:44px; font-size:14px; font-weight:500; box-shadow:var(--shadow); transition:transform .25s,opacity .25s; max-width:100%; line-height:1.3; display:inline-flex; align-items:center; gap:8px; }
 .chip:active { transform:scale(.96); }
 .chip.gone { transform:scale(.5) translateY(-40px); opacity:0; pointer-events:none; position:absolute; }
 .chip.sel { border-color:var(--accent); background:var(--accent-soft); }
@@ -246,7 +246,7 @@ main { flex:1; overflow-x:clip; padding:14px 18px calc(var(--bar-h) + 24px + env
 
 /* ---------- PESR ---------- */
 .pes-nav { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
-.pill { font-size:12px; font-weight:600; border-radius:999px; padding:5px 11px; background:var(--muted-bg); color:var(--muted); max-width:100%; overflow-wrap:anywhere; }
+.pill { font-size:12px; font-weight:600; border-radius:10px; padding:5px 11px; background:var(--muted-bg); color:var(--muted); max-width:100%; overflow-wrap:anywhere; }
 .pill.on { background:var(--accent); color:var(--accent-ink); }
 .slot { display:flex; gap:12px; background:var(--card); border:1.5px dashed var(--line-strong); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:8px; min-height:58px; align-items:flex-start; }
 .slot.filled { border-style:solid; border-color:var(--line); box-shadow:var(--shadow); }
@@ -279,7 +279,7 @@ main { flex:1; overflow-x:clip; padding:14px 18px calc(var(--bar-h) + 24px + env
 
 /* ---------- 6 W ---------- */
 .wsatz { font-size:17px; line-height:2.1; }
-.wpill { display:inline-flex; align-items:center; gap:6px; text-align:left; overflow-wrap:anywhere; border-radius:999px; padding:3px 12px; font-size:15px; font-weight:600; border:1.5px dashed var(--line-strong); background:var(--card); color:var(--muted); vertical-align:baseline; line-height:1.5; margin:2px 1px; max-width:100%; }
+.wpill { display:inline-flex; align-items:center; gap:6px; text-align:left; overflow-wrap:anywhere; border-radius:10px; padding:3px 12px; font-size:15px; font-weight:600; border:1.5px dashed var(--line-strong); background:var(--card); color:var(--muted); vertical-align:baseline; line-height:1.5; margin:2px 1px; max-width:100%; }
 .wpill .w { white-space:nowrap; font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; opacity:.75; }
 .wpill.set { border-style:solid; color:var(--fg); }
 .wpill.w0.set { border-color:var(--p); } .wpill.w1.set { border-color:var(--e); } .wpill.w2.set { border-color:var(--s); } .wpill.w3.set { border-color:var(--r); } .wpill.w4.set { border-color:#7c3aed; } .wpill.w5.set { border-color:#db2777; }
