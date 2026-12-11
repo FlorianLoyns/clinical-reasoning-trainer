@@ -204,7 +204,7 @@ function award(step, score, nItems) {
 /* ---------- Header / Fortschritt ---------- */
 function setHeader() {
   if (view === 'library') {
-    hd.classList.add('lib'); $('#hd-sub').textContent = 'Klinisches Urteilen in der Pflege'; return;
+    hd.classList.add('lib'); $('#hd-sub').textContent = 'Pflegeplanung Schritt für Schritt durchdenken'; return;
   }
   hd.classList.remove('lib');
   $('#hd-sub').textContent = shortName(S.fall) + ' · ' + (S.fall.setting || '').split('/')[0].trim();
@@ -266,7 +266,7 @@ function renderLibrary() {
   content.innerHTML =
     '<div class="lib-hero anim-in"><h2>Wähle einen Fall</h2><p>' + (exam()
       ? 'Prüfungsmodus: keine Hilfen, Auswertung erst am Ende.'
-      : 'Clinical Reasoning in 7 Schritten – vom Fallbeispiel bis zur Evaluation. Cluster nach ' + fach(modellKurz()) + '.') + '</p></div>' +
+      : 'Pflegeplanung Schritt für Schritt durchdenken – vom Fallbeispiel über ' + fach('Cues') + ' und Cluster (' + fach(modellKurz()) + ') zur ' + fach('PESR') + '-Diagnose, zum ' + fach('SMART') + '-Ziel, zur Maßnahme und zur Evaluation.') + '</p></div>' +
     '<div class="lib-tools">' +
       '<div class="seg" id="seg-modus"><button data-v="lernen" class="' + (!exam() ? 'on' : '') + '">Lernmodus</button><button data-v="pruefung" class="' + (exam() ? 'on' : '') + '">Prüfungsmodus</button></div>' +
     '</div>' +

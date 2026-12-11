@@ -1,7 +1,7 @@
 {
   "name": "Clinical-Reasoning-Trainer",
   "short_name": "CR-Trainer",
-  "description": "Klinisches Urteilen in der Pflege – fallbasiertes Training vom Cue bis zur Evaluation",
+  "description": "Pflegeplanung Schritt für Schritt durchdenken – Clinical-Reasoning-Training vom Fallbeispiel bis zur Evaluation",
   "lang": "de",
   "dir": "ltr",
   "start_url": "./index.html",
