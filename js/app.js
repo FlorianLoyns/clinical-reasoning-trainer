@@ -521,7 +521,7 @@ function renderPES() {
     '<p class="hint" style="text-align:left"><b>Cluster:</b> ' + esc(pes.clusterName) + (done ? '' : ' · Tippe einen Baustein an und wähle P, E, S oder R.') + '</p>';
   ['P', 'E', 'S', 'R'].forEach(function (t) {
     var items = byType(t);
-    html += '<div class="slot ' + (items.length ? 'filled' : '') + '"><div class="letter L-' + t + '">' + t + '</div><div class="items"><div class="lbl">' + PES_LABELS[t] + '</div>' +
+    html += '<div class="slot s-' + t + ' ' + (items.length ? 'filled' : '') + '"><div class="letter L-' + t + '">' + t + '</div><div class="items"><div class="lbl">' + PES_LABELS[t] + '</div>' +
       (items.length ? items.map(function (b) { var cls = done ? (b.type === t ? 'ok' : 'bad') : ''; return '<div class="item ' + cls + '"><span>' + esc(b.text) + '</span>' + (done ? '' : '<button class="x" data-id="' + b.id + '" aria-label="Entfernen">✕</button>') + '</div>'; }).join('') : (done ? '' : '<div class="ph">noch leer</div>')) +
       (done ? pes.bausteine.filter(function (b) { return b.type === t && assign[b.id] !== t; }).map(function (b) { return '<div class="item miss"><span>→ ' + esc(b.text) + '</span></div>'; }).join('') : '') +
       '</div></div>';
@@ -909,22 +909,26 @@ function applyTheme(dark) {
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   store.rawSet('cr-theme', dark ? 'dark' : 'light');
 }
-$('#btn-settings').addEventListener('click', function () {
+function renderSettings() {
   var dark = document.documentElement.getAttribute('data-theme') === 'dark';
   openSheet(
     '<div class="set-h">Modus</div><div class="seg" id="s-modus"><button data-v="lernen" class="' + (!exam() ? 'on' : '') + '">Lernmodus</button><button data-v="pruefung" class="' + (exam() ? 'on' : '') + '">Prüfungsmodus</button></div>' +
     '<p class="small" style="margin-top:6px">' + (exam() ? 'Keine Erklärungen, keine Zwischenauswertung – Ergebnis erst am Ende.' : 'Mit Erklärungen, Hilfen und Auswertung nach jedem Schritt.') + '</p>' +
     '<div class="set-h">Pflegemodell (Clustern)</div><div class="seg" id="s-modell">' + ['abedl', 'aedl', 'atl'].map(function (k) { return '<button data-v="' + k + '" class="' + (modell() === k ? 'on' : '') + '">' + MODELLE[k].kurz + '</button>'; }).join('') + '</div>' +
-    '<p class="small" style="margin-top:6px" id="s-modell-txt">' + esc(MODELLE[modell()].lang) + '. Gilt ab dem nächsten Fall – die Fallinhalte sind identisch, nur die Bereichsnamen wechseln.</p>' +
-    '<div class="set-h">Schwierigkeit</div><div class="seg sm" id="s-filter">' + ['alle', 'leicht', 'mittel', 'schwer'].map(function (f) { return '<button data-v="' + f + '" class="' + (settings.filter === f ? 'on' : '') + '">' + (f === 'alle' ? 'Alle' : f[0].toUpperCase() + f.slice(1)) + '</button>'; }).join('') + '</div>' +
+    '<p class="small" style="margin-top:6px">' + esc(MODELLE[modell()].lang) + '. Die Fallinhalte sind identisch, nur die Bereichsnamen wechseln.</p>' +
+    '<div class="set-h">Schwierigkeit (Fallauswahl)</div><div class="seg sm" id="s-filter">' + ['alle', 'leicht', 'mittel', 'schwer'].map(function (f) { return '<button data-v="' + f + '" class="' + (settings.filter === f ? 'on' : '') + '">' + (f === 'alle' ? 'Alle' : f[0].toUpperCase() + f.slice(1)) + '</button>'; }).join('') + '</div>' +
     '<div class="set-h">Darstellung</div><div class="set-row"><div class="l">Dark Mode<small>Dunkles Farbschema</small></div><button class="toggle ' + (dark ? 'on' : '') + '" id="s-theme" role="switch" aria-checked="' + dark + '" aria-label="Dark Mode"></button></div>' +
     '<div class="set-h">Daten</div><button class="link-btn" id="s-reset">Lernstand auf diesem Gerät löschen …</button>' +
-    '<p class="small" style="margin-top:10px">Alles bleibt lokal im Browser – kein Konto, kein Tracking. <a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum &amp; Datenschutz</a></p>',
+    '<p class="small" style="margin-top:10px">Alles bleibt lokal im Browser – kein Konto, kein Tracking. <a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum &amp; Datenschutz</a></p>' +
+    '<button class="btn btn-p" id="s-done" style="width:100%;margin-top:16px">Fertig</button>',
     function (sheet) {
-      $$('#s-modus button', sheet).forEach(function (b) { b.onclick = function () { settings.modus = b.dataset.v; saveSettings(); closeSheet(); render(); }; });
-      $$('#s-modell button', sheet).forEach(function (b) { b.onclick = function () { settings.modell = b.dataset.v; saveSettings(); if (S && S.step <= 2) { S.cluster.distraktor = window.distraktorBereiche(S.fall, modell(), 1); } closeSheet(); render(); }; });
-      $$('#s-filter button', sheet).forEach(function (b) { b.onclick = function () { settings.filter = b.dataset.v; saveSettings(); closeSheet(); if (view === 'library') renderLibrary(); }; });
+      // Änderungen greifen sofort, das Sheet bleibt offen
+      var keep = function () { var sc = sheet.scrollTop; renderSettings(); $('#sheet').scrollTop = sc; };
+      $$('#s-modus button', sheet).forEach(function (b) { b.onclick = function () { settings.modus = b.dataset.v; saveSettings(); render(); keep(); }; });
+      $$('#s-modell button', sheet).forEach(function (b) { b.onclick = function () { settings.modell = b.dataset.v; saveSettings(); if (S && S.step <= 2) S.cluster.distraktor = window.distraktorBereiche(S.fall, modell(), 1); render(); keep(); }; });
+      $$('#s-filter button', sheet).forEach(function (b) { b.onclick = function () { settings.filter = b.dataset.v; saveSettings(); if (view === 'library') renderLibrary(); keep(); }; });
       $('#s-theme', sheet).onclick = function () { var d = document.documentElement.getAttribute('data-theme') !== 'dark'; applyTheme(d); this.classList.toggle('on', d); this.setAttribute('aria-checked', d); };
+      $('#s-done', sheet).onclick = closeSheet;
       $('#s-reset', sheet).onclick = function () {
         closeSheet();
         confirmDlg('Lernstand löschen?', 'Rekorde, Reflexionen und Einstellungen werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.', 'Löschen', function () {
@@ -933,7 +937,8 @@ $('#btn-settings').addEventListener('click', function () {
         });
       };
     });
-});
+}
+$('#btn-settings').addEventListener('click', renderSettings);
 
 /* ============================================================
    DATEN-KONSISTENZ (macht stille Fehler laut)
