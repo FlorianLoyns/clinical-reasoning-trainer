@@ -153,15 +153,15 @@ Im Gespräch erzählt sie, dass ihre Tochter in München lebt und nur selten zu 
       optionen: [
         {
           id: "sz1a",
-          text: "Die Haut soll besser werden.",
+          text: "Die Rötung am Sakrum ist innerhalb von 5 Tagen deutlich zurückgegangen. Frau Kara führt mit Unterstützung regelmäßig Mikrobewegungen im Bett durch und die Haut wird täglich kontrolliert.",
           correct: false,
-          feedback: "<strong>Noch nicht SMART</strong> – aber ein typischer Denkfehler, den man gut lernen kann. Das Ziel ist weder <em>spezifisch</em> (was heißt 'besser'?), noch <em>messbar</em> (woran erkennst du den Fortschritt?), noch <em>terminiert</em> (bis wann?)."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Deutlich zurückgegangen“ und „regelmäßig“ kann niemand prüfen: Wie viel kleiner? Wie oft? Ohne Zahl (z. B. Fläche, Häufigkeit) lässt sich am Tag 5 nicht entscheiden, ob das Ziel erreicht ist."
         },
         {
           id: "sz1b",
-          text: "Der Dekubitus am Sakrum ist innerhalb von 2 Tagen vollständig abgeheilt.",
+          text: "Die Rötung am Sakrum ist rückläufig (Fläche kleiner als 2x3 cm). Frau Kara führt mit Unterstützung mind. 3x täglich Mikrobewegungen im Bett durch; die Haut wird bei jedem Positionswechsel inspiziert.",
           correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Spezifisch und terminiert – das ist schon gut! Aber nicht <em>realistisch</em>: Ein Dekubitus Kategorie 1 heilt nicht in 2 Tagen, besonders nicht bei einer immobilen, mangelernährten Patientin. Tipp: Realistische Ziele sind besser evaluierbar."
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Spezifisch und messbar ist das Ziel, nur das „bis wann“ fehlt. Ohne Zeitpunkt gibt es keinen Termin für die Evaluation – und niemand merkt, wenn nichts passiert."
         },
         {
           id: "sz1c",
@@ -178,9 +178,9 @@ Im Gespräch erzählt sie, dass ihre Tochter in München lebt und nur selten zu 
       optionen: [
         {
           id: "sz2a",
-          text: "Frau Kara soll mehr trinken und besser essen.",
+          text: "Frau Kara trinkt innerhalb von 3 Tagen ausreichend und nimmt die Mahlzeiten überwiegend zu sich, ggf. als Wunschkost oder Ergänzungsnahrung. Trinkmenge und Essverhalten werden im Pflegebericht beschrieben.",
           correct: false,
-          feedback: "<strong>Noch nicht SMART</strong> – aber genau das lernt man hier. Weder <em>spezifisch</em> (wie viel mehr?) noch <em>messbar</em> (was heißt 'besser essen'?) noch <em>terminiert</em>. Tipp: Ein gutes Ziel beantwortet die Frage: Woran erkenne ich am Tag X, dass es erreicht ist?"
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Ausreichend“ und „überwiegend“ sind Deutungssache. Im Trinkprotokoll steht eine Zahl – im Ziel sollte sie auch stehen (z. B. 1200 ml/24 h, 2 von 3 Mahlzeiten)."
         },
         {
           id: "sz2b",
@@ -190,9 +190,9 @@ Im Gespräch erzählt sie, dass ihre Tochter in München lebt und nur selten zu 
         },
         {
           id: "sz2c",
-          text: "Die Patientin erreicht innerhalb von 24 Stunden eine Trinkmenge von 2000 ml und einen BMI von 22.",
+          text: "Frau Kara trinkt innerhalb von 24 Stunden mind. 2000 ml/24h (dokumentiert im Trinkprotokoll) und nimmt alle 3 Mahlzeiten vollständig zu sich, sodass der BMI innerhalb einer Woche auf 22 steigt.",
           correct: false,
-          feedback: "<strong>Guter Ansatz, aber noch nicht SMART.</strong> Spezifisch und terminiert – das stimmt schon! Aber nicht <em>realistisch</em>: Von 650 ml auf 2000 ml an einem Tag ist kaum machbar. Tipp: Lieber in erreichbaren Schritten steigern, damit Erfolge sichtbar werden."
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Alles ist konkret, messbar und terminiert – nur unerreichbar: Von 650 auf 2000 ml in einem Tag, volle Portionen bei Appetitlosigkeit und ein BMI-Sprung von 19 auf 22 in einer Woche. Unerreichbare Ziele entmutigen Patientin und Team."
         }
       ]
     },
@@ -203,15 +203,15 @@ Im Gespräch erzählt sie, dass ihre Tochter in München lebt und nur selten zu 
       optionen: [
         {
           id: "sz3a",
-          text: "Frau Kara soll sich nicht mehr so viele Sorgen machen.",
+          text: "Frau Kara fühlt sich innerhalb von 4 Tagen sicherer und weniger ängstlich. Sie nimmt Gesprächsangebote (Pflege, Seelsorge oder Sozialdienst) wahr, und die Nächte verlaufen ruhiger als bisher.",
           correct: false,
-          feedback: "<strong>Noch nicht SMART</strong> – gerade bei emotionalen Zielen ist das knifflig. Nicht <em>spezifisch</em> (welche Sorgen?), nicht <em>messbar</em> (woran erkennst du 'weniger Sorgen'?). Tipp: Emotionale Ziele brauchen beobachtbare Indikatoren – z.B. 'äußert sich zu ihren Sorgen' statt 'hat weniger Sorgen'."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Sicherer“, „nimmt wahr“, „ruhiger“ – woran erkennst du das am Tag 4? Das richtige Ziel macht es prüfbar: Sie äußert es im Gespräch, mind. 2x pro Woche Teilnahme, Klingelkontakte reduziert."
         },
         {
           id: "sz3b",
-          text: "Die Patientin hat ab sofort keine Angst mehr und schläft jede Nacht 8 Stunden durch.",
+          text: "Frau Kara äußert in Gesprächen, dass sie sich sicherer fühlt. Sie nimmt mind. 2x pro Woche an einem Gesprächsangebot teil (Pflege, Seelsorge oder Sozialdienst), und die nächtlichen Klingelkontakte sind auf max. 1 pro Nacht reduziert.",
           correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Nicht <em>realistisch</em>: Angst löst sich nicht auf Knopfdruck auf, und 8 Stunden Durchschlafen ist im Krankenhaus kaum erreichbar. Der Wunsch dahinter ist richtig – aber gute Ziele erlauben auch Teilerfolge."
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Inhaltlich sogar sehr gut formuliert – aber ohne „innerhalb von … Tagen“ weiß niemand, wann evaluiert wird. Ein Ziel ohne Termin wird leicht mitgeschleppt."
         },
         {
           id: "sz3c",
@@ -501,9 +501,9 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
       optionen: [
         {
           id: "sz1a",
-          text: "Herr Kowalski soll keine Suizidgedanken mehr haben.",
+          text: "Herr Kowalski nimmt innerhalb von 5 Tagen regelmäßig an Kontaktgesprächen teil und öffnet sich zunehmend gegenüber der Bezugspflegekraft. Seine Suizidalität wird im Blick behalten und bei Veränderungen dokumentiert.",
           correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Nicht <em>realistisch</em>: Passive Todeswünsche verschwinden nicht auf Anweisung. Nicht <em>messbar</em>: Wie prüfst du, dass jemand keine Gedanken mehr hat? Tipp: Formuliere, was du pflegerisch erreichen und beobachten kannst."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Regelmäßig“, „zunehmend“, „im Blick behalten“ – das sind Absichten, keine prüfbaren Größen. Bei Suizidalität braucht es Verbindlichkeit: täglich 10 Minuten, tägliches standardisiertes Screening."
         },
         {
           id: "sz1b",
@@ -513,9 +513,9 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
         },
         {
           id: "sz1c",
-          text: "Der Patient ist innerhalb von 3 Tagen stabilisiert und kann entlassen werden.",
+          text: "Herr Kowalski nimmt innerhalb von 2 Tagen täglich an einem Gruppenangebot (60 Min.) teil, berichtet von sich aus über sein Befinden und äußert keine Todeswünsche mehr. Das Suizidscreening kann dann auf 1x wöchentlich reduziert werden.",
           correct: false,
-          feedback: "<strong>Guter Ansatz, aber noch nicht SMART.</strong> Nicht <em>realistisch</em>: Eine schwere depressive Episode stabilisiert sich nicht in 3 Tagen. Nicht <em>spezifisch</em>: Was heißt 'stabilisiert'? Tipp: Trenne pflegerische Ziele (was kannst du beeinflussen?) von ärztlichen Entscheidungen."
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Konkret, messbar, terminiert – aber bei schwerer Depression mit Antriebsverlust ist ein 60-minütiges Gruppenangebot nach 2 Tagen unerreichbar, und Todeswünsche verschwinden nicht auf Ansage. Das Screening zu reduzieren wäre zudem gefährlich."
         }
       ]
     },
@@ -526,9 +526,9 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
       optionen: [
         {
           id: "sz2a",
-          text: "Herr Kowalski soll wieder normal essen.",
+          text: "Herr Kowalski isst innerhalb von 5 Tagen wieder etwas mehr als bisher (auch Teilportionen oder Wunschkost). Der Gewichtsverlauf wird beobachtet und im Pflegebericht beschrieben.",
           correct: false,
-          feedback: "<strong>Noch nicht SMART</strong> – aber ein häufiger Fehler, den du jetzt erkennst. Nicht <em>spezifisch</em> (was ist 'normal'?), nicht <em>messbar</em>, nicht <em>terminiert</em>. Bei schwerer Depression ist 'normal essen' kein realistisches Nahziel."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Etwas mehr“ und „beobachtet“ liefern keine Zahl. Das richtige Ziel sagt: mindestens eine Mahlzeit pro Tag, Gewichtskontrolle 2x wöchentlich – das lässt sich am Tag 5 eindeutig prüfen."
         },
         {
           id: "sz2b",
@@ -538,9 +538,9 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
         },
         {
           id: "sz2c",
-          text: "Der Patient nimmt ab sofort drei vollständige Mahlzeiten zu sich und erreicht in 2 Wochen sein Ausgangsgewicht.",
+          text: "Herr Kowalski nimmt innerhalb von 5 Tagen täglich drei vollständige Mahlzeiten zu sich (dokumentiert im Ernährungsprotokoll) und hat bis zum Ende der 2. Woche sein Ausgangsgewicht von vor der Erkrankung wieder erreicht.",
           correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Nicht <em>realistisch</em>: 8 kg in 2 Wochen ist medizinisch nicht machbar. Drei volle Mahlzeiten bei schwerer Appetitlosigkeit erzeugen Druck statt Fortschritt. Tipp: Kleine, erreichbare Schritte motivieren mehr."
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert, ja – aber bei Appetitverlust durch die Depression sind drei volle Mahlzeiten nach 5 Tagen und 6 kg Gewichtszunahme in zwei Wochen nicht erreichbar. Kleine, erreichbare Schritte sind hier das Prinzip."
         }
       ]
     },
@@ -551,15 +551,15 @@ Seine Ehefrau besucht ihn täglich und wirkt sichtlich belastet. Zwei Kinder: So
       optionen: [
         {
           id: "sz3a",
-          text: "Herr Kowalski soll sich jeden Tag duschen und frische Kleidung anziehen.",
+          text: "Herr Kowalski führt innerhalb von 4 Tagen täglich selbstständig eine vollständige Körperpflege durch (Duschen, Haare waschen, Rasur), wechselt täglich die Kleidung und benötigt dafür keine Erinnerung mehr.",
           correct: false,
-          feedback: "<strong>Guter Ansatz, aber noch nicht SMART.</strong> Klingt vernünftig! Aber bei schwerer Antriebsstörung ist das als Sofortziel nicht <em>realistisch</em>. Tipp: Formuliere Teilschritte, die erreichbar sind – z.B. 'mit Anleitung' statt 'selbstständig'."
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Spezifisch, messbar, terminiert – aber „täglich, vollständig, selbstständig, ohne Erinnerung“ überspringt bei Antriebsverlust alle Zwischenschritte. Das richtige Ziel setzt tiefer an: jeden zweiten Tag Grundpflege, mit Anleitung."
         },
         {
           id: "sz3b",
-          text: "Die Körperpflege muss besser werden.",
+          text: "Herr Kowalski führt mit Anleitung und Motivation mindestens jeden zweiten Tag eine Grundkörperpflege durch (Waschen, Zähne putzen) und wechselt dabei die Kleidung. Die Durchführung wird im Pflegebericht dokumentiert.",
           correct: false,
-          feedback: "<strong>Noch nicht SMART</strong> – aber genau daran kann man arbeiten. Nicht <em>spezifisch</em> (was heißt 'besser'?), nicht <em>messbar</em>, nicht <em>terminiert</em>. Tipp: Beschreibe konkret, was du beobachten willst."
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Inhaltlich stimmt alles – aber ab wann soll das gelten, und wann wird evaluiert? „Innerhalb von 4 Tagen“ fehlt."
         },
         {
           id: "sz3c",
@@ -847,9 +847,9 @@ Die Mutter ist alleinerziehend (Verkäuferin, Teilzeit) und übernachtet auf Sta
       optionen: [
         {
           id: "sz1a",
-          text: "Amira soll keine Angst mehr vor dem Spritzen haben.",
+          text: "Amira hat innerhalb von 5 Tagen weniger Angst vor der BZ-Messung und weiß mehr über ihren Diabetes. Die Mutter fühlt sich bis zur Entlassung besser informiert und auf die ambulante Diabetesberatung vorbereitet.",
           correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Nicht <em>realistisch</em>: Angst verschwindet nicht auf Kommando, schon gar nicht bei einem Kind. Tipp: Formuliere, was das Kind konkret tun oder tolerieren soll – z.B. 'toleriert die BZ-Messung ohne Verkrampfung'."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Weniger Angst“, „weiß mehr“, „besser informiert“ – woran erkennst du das? Das richtige Ziel macht es beobachtbar: Messung ohne Verkrampfen, 2 Dinge benennen, 3 Fragen formulieren."
         },
         {
           id: "sz1b",
@@ -859,9 +859,9 @@ Die Mutter ist alleinerziehend (Verkäuferin, Teilzeit) und übernachtet auf Sta
         },
         {
           id: "sz1c",
-          text: "Amira spritzt sich innerhalb von 3 Tagen selbstständig Insulin und kann den Diabetes vollständig erklären.",
+          text: "Amira führt innerhalb von 3 Tagen die BZ-Messung und die Insulininjektion selbstständig durch, erklärt ihrer Mutter den Zusammenhang von Kohlenhydraten und Insulin und benötigt dabei keine pflegerische Unterstützung mehr.",
           correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Nicht <em>realistisch</em>: Ein Kind, das die Injektion verweigert, in 3 Tagen zur Selbstständigkeit zu bringen, erzeugt Druck statt Vertrauen. Tipp: Kleine Schritte – erst tolerieren, dann mitmachen, dann selbst probieren."
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Konkret und terminiert – aber ein elfjähriges, ängstliches Kind spritzt sich drei Tage nach Diagnose nicht selbstständig Insulin. Überforderung verstärkt die Angst statt sie abzubauen."
         }
       ]
     },
@@ -872,9 +872,9 @@ Die Mutter ist alleinerziehend (Verkäuferin, Teilzeit) und übernachtet auf Sta
       optionen: [
         {
           id: "sz2a",
-          text: "Amira soll normal essen und ihre BZ-Werte müssen stabil sein.",
+          text: "Amira isst innerhalb von 4 Tagen wieder besser und traut sich an mehr Lebensmittel heran. Sie versteht, dass sie trotz Diabetes vieles essen darf. Das Gewicht wird im Blick behalten.",
           correct: false,
-          feedback: "<strong>Noch nicht SMART</strong> – gerade in der Einstellungsphase ist das knifflig. Nicht <em>spezifisch</em> ('normal' ist unklar), nicht <em>messbar</em>, nicht <em>terminiert</em>. Tipp: In der Einstellungsphase schwanken BZ-Werte – formuliere realistische Zwischenschritte."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Besser“, „mehr“, „versteht“ – nichts davon lässt sich zählen. Das richtige Ziel nennt: 2 von 3 Hauptmahlzeiten, 3 Lebensmittel benennen, Gewichtskontrolle 2x wöchentlich."
         },
         {
           id: "sz2b",
@@ -884,9 +884,9 @@ Die Mutter ist alleinerziehend (Verkäuferin, Teilzeit) und übernachtet auf Sta
         },
         {
           id: "sz2c",
-          text: "Amira isst ab sofort drei vollständige Mahlzeiten und berechnet die Kohlenhydrate selbstständig.",
+          text: "Amira nimmt mindestens 2 von 3 Hauptmahlzeiten zu sich (auch Teilportionen) und kann 3 Lebensmittel benennen, die sie trotz Diabetes essen darf. Das Gewicht wird 2x wöchentlich kontrolliert und dokumentiert.",
           correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Nicht <em>realistisch</em>: Drei volle Mahlzeiten bei einem Kind, das kaum isst, und KE-Berechnung am 4. Tag – das ist zu viel auf einmal. Tipp: Erst essen normalisieren, dann schrittweise Wissen aufbauen."
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Messbar und realistisch – aber ohne „innerhalb von 4 Tagen“ fehlt der Zeitpunkt, an dem geprüft wird, ob das Ziel erreicht ist."
         }
       ]
     },
@@ -897,15 +897,15 @@ Die Mutter ist alleinerziehend (Verkäuferin, Teilzeit) und übernachtet auf Sta
       optionen: [
         {
           id: "sz3a",
-          text: "Amira soll wieder fröhlich sein und mit anderen Kindern spielen.",
+          text: "Amira verlässt innerhalb von 4 Tagen wieder häufiger ihr Bett, beschäftigt sich mehr und hat Kontakt zu anderen Kindern auf der Station. Ihre Stimmung bessert sich spürbar.",
           correct: false,
-          feedback: "<strong>Noch nicht SMART</strong> – gerade bei Kindern ein häufiger Denkfehler. 'Fröhlich sein' ist nicht <em>messbar</em> und Emotionen kann man nicht anordnen. Tipp: Beschreibe stattdessen beobachtbares Verhalten – z.B. 'nimmt an einer Aktivität teil'."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Häufiger“, „mehr“, „spürbar“ – das sind Eindrücke, keine Kriterien. Das richtige Ziel sagt: täglich mindestens eine Aktivität außerhalb des Bettes, mindestens einmal Kontakt zu einem Gleichaltrigen."
         },
         {
           id: "sz3b",
-          text: "Amira braucht Ruhe und sollte im Bett bleiben, bis es ihr besser geht.",
+          text: "Amira nimmt täglich an mindestens einer Aktivität außerhalb des Bettes teil (Aufenthaltsraum, Spielzimmer, Schulunterricht auf Station) und hat mindestens einmal Kontakt zu einem gleichaltrigen Kind.",
           correct: false,
-          feedback: "<strong>Guter Ansatz, aber noch nicht SMART.</strong> Der Schutzgedanke ist nachvollziehbar! Aber Passivität verstärkt den Rückzug. 'Bis es ihr besser geht' ist nicht <em>terminiert</em>. Tipp: Aktivierung in kleinen Dosen fördert die Genesung mehr als Schonung."
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Die Teilschritte sind gut gewählt und zählbar – es fehlt nur das „innerhalb von 4 Tagen“, damit klar ist, ab wann das gelten soll und wann evaluiert wird."
         },
         {
           id: "sz3c",
@@ -1191,9 +1191,9 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
       optionen: [
         {
           id: "sz1a",
-          text: "Herr Esposito soll nachts im Bett bleiben und nicht mehr weglaufen.",
+          text: "Die nächtlichen Unruhephasen von Herrn Esposito werden innerhalb von 2 Wochen seltener. Er lässt sich durch validierende Gesprächsführung gut beruhigen. Die Bezugspflegekraft achtet auf Auslöser und bewährte Vorgehensweisen.",
           correct: false,
-          feedback: "<strong>Noch nicht SMART</strong> – hier steckt ein wichtiges Missverständnis. Ein Mensch mit Demenz kann sein Verhalten nicht willentlich steuern. 'Soll im Bett bleiben' wäre freiheitsentziehend. Tipp: Formuliere, was du pflegerisch tust, nicht was der Bewohner tun soll."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Seltener“ und „gut beruhigen“ lassen sich nicht nachweisen. Das richtige Ziel setzt Zahlen: max. 1x pro Nacht, Beruhigung innerhalb von 10 Minuten, Auslöser dokumentiert."
         },
         {
           id: "sz1b",
@@ -1203,9 +1203,9 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
         },
         {
           id: "sz1c",
-          text: "Das Pflegeteam muss den Bewohner nachts fixieren, um Stürze zu verhindern.",
+          text: "Herr Esposito schläft innerhalb von 3 Tagen jede Nacht ohne Unruhephasen durch, bleibt im Zimmer und zeigt keine Weglauftendenz mehr. Die nächtliche Beobachtung durch die Bezugspflegekraft kann danach entfallen.",
           correct: false,
-          feedback: "<strong>Nicht SMART – und ethisch nicht vertretbar.</strong> Fixierung ist eine freiheitsentziehende Maßnahme, die nur als letztes Mittel mit richterlichem Beschluss zulässig ist. Sie ist kein Pflegeziel, sondern ein Versagen der Pflegeplanung."
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber bei fortgeschrittener Demenz verschwinden nächtliche Unruhe und Weglauftendenz nicht in drei Tagen vollständig. Realistisch ist Reduktion, nicht Verschwinden."
         }
       ]
     },
@@ -1216,9 +1216,9 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
       optionen: [
         {
           id: "sz2a",
-          text: "Herr Esposito soll dreimal täglich selbstständig essen.",
+          text: "Herr Esposito isst innerhalb von 1 Woche mit Unterstützung (Eating by Doing, verbale und nonverbale Impulse) wieder mehr und trinkt ausreichend. Die Mahlzeiten und die Trinkmenge werden im Pflegebericht beschrieben.",
           correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Bei Apraxie kann er die Handlungssequenz nicht selbstständig durchführen – das ist Teil der Erkrankung. Tipp: Formuliere 'mit Handführung' statt 'selbstständig' – das akzeptiert die Fähigkeiten, die da sind."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Mehr“ und „ausreichend“ sind keine Kriterien. Das richtige Ziel sagt: 2 von 3 Hauptmahlzeiten, mindestens 1000 ml/Tag, tägliches Trinkprotokoll."
         },
         {
           id: "sz2b",
@@ -1228,9 +1228,9 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
         },
         {
           id: "sz2c",
-          text: "Die Trinkmenge muss auf 1500 ml erhöht werden und der Bewohner soll ab sofort Fingerfood bekommen.",
+          text: "Herr Esposito nimmt innerhalb von 1 Woche selbstständig und ohne Impulse 3 von 3 Hauptmahlzeiten vollständig zu sich. Die Trinkmenge steigt auf mindestens 1800 ml/Tag. Trinkprotokoll wird täglich geführt.",
           correct: false,
-          feedback: "<strong>Guter Ansatz, aber noch nicht SMART.</strong> Fingerfood ist eine gute Idee! Aber 1500 ml ist ein Sprung von fast 100% – nicht <em>realistisch</em> als Wochenziel. Tipp: Trenne Ziele (was soll erreicht werden?) von Maßnahmen (was tust du dafür?)."
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Alles messbar und terminiert – aber „selbstständig ohne Impulse“ und 1800 ml bei einem Bewohner mit Demenz, der Impulse braucht, ist nicht erreichbar. Das Ziel muss zur Person passen."
         }
       ]
     },
@@ -1241,9 +1241,9 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
       optionen: [
         {
           id: "sz3a",
-          text: "Die Körperpflege muss jeden Morgen durchgeführt werden, auch gegen den Willen des Bewohners.",
+          text: "Herr Esposito toleriert innerhalb von 2 Wochen die Grundkörperpflege (Gesicht, Hände, Intimbereich) mit deutlich weniger Abwehr. Das Ankleiden gelingt ruhiger als bisher, mit vorbereiteter Kleidung und Teilschritten.",
           correct: false,
-          feedback: "<strong>Nicht SMART – und ethisch problematisch.</strong> Pflege gegen den erklärbaren Willen ist ein Übergriff. 'Muss durchgeführt werden' ist kein Ziel, sondern eine Anordnung. Der Bewohner hat das Recht, Pflege abzulehnen."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Deutlich weniger Abwehr“ und „ruhiger“ sind Eindrücke. Das richtige Ziel macht es zählbar: max. 1x verbale Abwehr pro Pflegesituation."
         },
         {
           id: "sz3b",
@@ -1253,9 +1253,9 @@ Seit ca. drei Wochen lehnt er die Morgenpflege zunehmend ab, wehrt Berührungen 
         },
         {
           id: "sz3c",
-          text: "Herr Esposito soll sich innerhalb von einer Woche wieder selbstständig waschen und ankleiden.",
+          text: "Herr Esposito führt innerhalb von 2 Wochen die Grundkörperpflege (Gesicht, Hände, Intimbereich) wieder selbstständig und ohne Abwehrverhalten durch. Ankleiden erfolgt eigenständig in der richtigen Reihenfolge.",
           correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Die Apraxie ist demenzbedingt und wird nicht besser – Selbstständigkeit ist hier kein erreichbares Ziel. Tipp: Formuliere stattdessen Teilhabe mit Unterstützung, z.B. 'führt mit Handführung einzelne Schritte durch'."
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Konkret und terminiert – aber bei fortgeschrittener Demenz kommt verlorene Selbstständigkeit nicht in zwei Wochen zurück. Realistisch ist Tolerieren mit Unterstützung, nicht Selbstständigkeit."
         }
       ]
     }
@@ -1513,36 +1513,36 @@ Die Wohnung ist unordentlich, der Weg vom Schlafzimmer zum Bad mit Stolperfallen
       cluster: "atmen", clusterName: "Herzinsuffizienz / Flüssigkeitshaushalt",
       diagnose: "Dekompensierte Herzinsuffizienz mit Orthopnoe und Flüssigkeitsretention",
       optionen: [
-        { id: "sz1a", text: "Frau Petrow soll keine Ödeme mehr haben und wieder im Bett schlafen.", correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Nicht <em>realistisch</em>: Ödeme bei chronischer Herzinsuffizienz verschwinden nicht vollständig. Tipp: Formuliere eine erreichbare Verbesserung – z.B. 'Ödeme sichtbar reduziert' statt 'keine Ödeme mehr'." },
+        { id: "sz1a", text: "Frau Petrow kontrolliert innerhalb von 1 Woche regelmäßig ihr Gewicht und trägt die Kompressionsstrümpfe möglichst oft. Die Ödeme gehen zurück und das Gewicht steigt nicht weiter an. Die Werte werden im Pflegebericht beschrieben.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Regelmäßig“ und „möglichst oft“ kann man nicht prüfen. Das richtige Ziel legt fest: täglich morgens nüchtern wiegen, Kompression an mindestens 5 von 7 Tagen." },
         { id: "sz1b", text: "Frau Petrow führt innerhalb von 1 Woche eine tägliche Gewichtskontrolle durch (morgens, nüchtern) und toleriert die Kompressionstherapie an mindestens 5 von 7 Tagen. Die Ödeme sind sichtbar reduziert, die Gewichtszunahme gestoppt.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Tägliches Wiegen, Kompression 5/7 Tagen, Ödeme reduziert. <em>Messbar:</em> Gewicht in kg, Kompression ja/nein, Beinumfang. <em>Attraktiv:</em> Eigenverantwortung (Wiegen), realistische Häufigkeit bei der Kompression. <em>Realistisch:</em> 5 von 7 Tagen erlaubt Ausnahmen. <em>Terminiert:</em> 1 Woche." },
-        { id: "sz1c", text: "Das Gewicht muss sofort auf 86 kg zurück und die Kompression ist täglich durchzuführen.", correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> 3 kg Gewichtsreduktion 'sofort' ist klinisch nur unter ärztlicher Steuerung möglich. 'Ist durchzuführen' ist eine Anordnung, kein Ziel. Tipp: Formuliere, was du pflegerisch steuern kannst – z.B. tägliches Wiegen." }
+        { id: "sz1c", text: "Frau Petrow führt innerhalb von 1 Woche eine tägliche Gewichtskontrolle durch (morgens, nüchtern) und trägt die Kompressionsstrümpfe an 7 von 7 Tagen. Das Gewicht liegt nach 7 Tagen wieder bei 86 kg, die Ödeme sind vollständig verschwunden.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber 3 kg Wasser in einer Woche zu Hause abzubauen, bei vollständiger Compliance, ist bei einer dekompensierten Herzinsuffizienz nicht erreichbar und gehört in ärztliche Hand." }
       ]
     },
     {
       cluster: "essen-trinken", clusterName: "Ernährung / Versorgungsdefizit",
       diagnose: "Unzureichende Ernährung bei eingeschränkter Selbstversorgung",
       optionen: [
-        { id: "sz2a", text: "Frau Petrow soll sich gesünder ernähren.", correct: false,
-          feedback: "<strong>Noch nicht SMART</strong> – aber ein typischer Denkfehler. Nicht <em>spezifisch</em> ('gesünder' ist subjektiv), nicht <em>messbar</em>, nicht <em>terminiert</em>. Tipp: Frage dich, was sich konkret ändern muss, damit sie sich besser ernährt – und wer dafür was tun kann." },
+        { id: "sz2a", text: "Innerhalb von 2 Wochen ist die Lebensmittelversorgung von Frau Petrow verbessert: Sie bekommt regelmäßig warmes Essen, und die Tochter weiß, welche Lebensmittel für Herz und Diabetes geeignet sind.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Regelmäßig“ und „weiß“ sind nicht überprüfbar. Das richtige Ziel benennt: Essen auf Rädern organisiert, mind. 1 warme Mahlzeit täglich, Einkaufsliste übergeben." },
         { id: "sz2b", text: "Innerhalb von 2 Wochen ist die Lebensmittelversorgung gesichert: Essen auf Rädern ist organisiert (mind. 1 warme Mahlzeit täglich) und die Tochter erhält eine Einkaufsliste für herzgesunde, diabetesgerechte Grundnahrungsmittel.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Essen auf Rädern, 1 warme Mahlzeit, Einkaufsliste. <em>Messbar:</em> Lieferung ja/nein, Kühlschrankinhalt. <em>Attraktiv:</em> Entlastet Frau Petrow und die Tochter. <em>Realistisch:</em> Essen auf Rädern ist organisierbar. <em>Terminiert:</em> 2 Wochen." },
-        { id: "sz2c", text: "Die Tochter muss täglich kommen und kochen.", correct: false,
-          feedback: "<strong>Guter Ansatz, aber noch nicht SMART.</strong> Die Tochter ist eine wichtige Ressource! Aber sie arbeitet Vollzeit und lebt in der Nachbarstadt – tägliches Kommen ist nicht <em>realistisch</em>. Tipp: Überlege, welche professionellen Angebote die Lücke füllen können." }
+        { id: "sz2c", text: "Die Lebensmittelversorgung ist gesichert: Essen auf Rädern ist organisiert (mind. 1 warme Mahlzeit täglich) und die Tochter erhält eine Einkaufsliste für herzgesunde, diabetesgerechte Grundnahrungsmittel.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Konkret und realistisch – nur das „innerhalb von 2 Wochen“ fehlt. Ohne Termin bleibt offen, wann die Versorgung stehen muss." }
       ]
     },
     {
       cluster: "sicherheit", clusterName: "Medikamenten-Adhärenz / Alltagssicherheit",
       diagnose: "Gefährdete Gesundheit durch Non-Adhärenz und Alltagsüberforderung",
       optionen: [
-        { id: "sz3a", text: "Frau Petrow soll ihre Medikamente regelmäßig nehmen und nicht mehr vergessen.", correct: false,
-          feedback: "<strong>Noch nicht SMART</strong> – aber ein häufiger Fehler in der ambulanten Pflege. 'Nicht mehr vergessen' ist ohne unterstützende Struktur nicht <em>realistisch</em>. Tipp: Statt Verhalten zu fordern, schaffe Strukturen, die das Verhalten ermöglichen." },
+        { id: "sz3a", text: "Innerhalb von 1 Woche ist das Medikamenten-Management verbessert: Frau Petrow vergisst das Insulin seltener, die BZ-Werte werden häufiger gemessen, und die Wohnung wird in den nächsten Wochen sicherer gestaltet. Die Tochter wird über die Absprachen informiert und in die abendliche Erinnerung einbezogen, sodass die Medikamentengabe im Alltag verlässlicher wird.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Seltener“, „häufiger“, „sicherer“ – nichts davon lässt sich prüfen. Das richtige Ziel legt fest: Pflegedienst morgens, Erinnerungshilfe abends, BZ 2x täglich, Wohnungsanpassung in 2 Wochen." },
         { id: "sz3b", text: "Innerhalb von 1 Woche ist ein Medikamenten-Management etabliert: Insulingabe wird durch den Pflegedienst (morgens) und eine vorbereitete Erinnerungshilfe (abends) sichergestellt. BZ-Werte werden 2x täglich gemessen und dokumentiert. Die Wohnungsanpassung (Stolperfallen beseitigen, Rollator bereitstellen) ist innerhalb von 2 Wochen abgeschlossen.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Insulin durch Pflegedienst, Erinnerungshilfe, BZ-Kontrolle, Wohnungsanpassung. <em>Messbar:</em> Insulin gegeben ja/nein, BZ-Werte, Stolperfallen beseitigt. <em>Attraktiv:</em> Entlastet die Patientin, statt Druck zu erzeugen. <em>Realistisch:</em> Pflegedienst kommt ohnehin 2x/Tag. <em>Terminiert:</em> 1 Woche / 2 Wochen." },
-        { id: "sz3c", text: "Frau Petrow zieht innerhalb von 4 Wochen in eine betreute Wohnform um.", correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Ein Umzug ist eine langfristige Entscheidung, die nur die Patientin treffen kann. Ambulante Lösungen sind noch nicht ausgeschöpft. Tipp: In der ambulanten Pflege gilt: erst alle Möglichkeiten vor Ort nutzen." }
+        { id: "sz3c", text: "Innerhalb von 1 Woche führt Frau Petrow ihr Medikamenten-Management wieder vollständig selbstständig durch: Sie spritzt das Insulin morgens und abends eigenständig, misst den BZ 4x täglich und dokumentiert alle Werte lückenlos. Die Wohnungsanpassung (Stolperfallen beseitigen, Rollator bereitstellen) erledigt sie ebenfalls selbstständig innerhalb von 2 Wochen.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber eine überforderte Patientin mit beginnenden kognitiven Einschränkungen wird in einer Woche nicht selbstständiger, als sie es vorher war. Das Ziel braucht Unterstützungsstrukturen." }
       ]
     }
   ],
@@ -1797,34 +1797,34 @@ Er arbeitet als Buchhalter und spielt in seiner Freizeit gerne Schach. Seine Fra
       cluster: "schmerz", clusterName: "Akuter postoperativer Schmerz",
       diagnose: "Akuter Schmerz mit starken vegetativen Begleitreaktionen",
       optionen: [
-        { id: "sz1a", text: "Herr Weber soll keine Schmerzen mehr haben und durchschlafen.", correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Nicht <em>realistisch</em>: Eine völlige Schmerzfreiheit (NRS 0) ist am 2. Tag nach einer großen Bauch-OP nicht erreichbar und medizinisch teils gar nicht gewünscht (Gefahr der Atemdepression durch zu viele Opiate). Tipp: Reduktion auf ein erträgliches Maß formulieren." },
+        { id: "sz1a", text: "Herr Weber äußert nach Gabe der Bedarfsmedikation zeitnah eine spürbare Schmerzlinderung. Seine Körperhaltung ist entspannter, und die vegetativen Begleitreaktionen gehen zurück.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Zeitnah“ und „spürbar“ sind keine Kriterien. Das richtige Ziel nennt: innerhalb von 45 Minuten, NRS < 4/10 – so lässt sich die Wirksamkeit der Bedarfsmedikation tatsächlich evaluieren." },
         { id: "sz1b", text: "Herr Weber äußert innerhalb von 45 Minuten nach Gabe der Bedarfsmedikation eine Schmerzlinderung auf NRS < 4/10. Seine Körperhaltung ist entspannter, Tachykardie und Schwitzen sind rückläufig.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Schmerzlinderung, Körperhaltung, Parameter. <em>Messbar:</em> NRS < 4, Pulsrückgang. <em>Attraktiv:</em> Erträglicher Schmerz. <em>Realistisch:</em> 45 Minuten entsprechen der Wirklatenz von Medikamenten wie Oxycodon oder Novamin. <em>Terminiert:</em> 45 Minuten." },
-        { id: "sz1c", text: "Der Patient bekommt sofort Oxycodon, um die Schmerzspitze zu brechen.", correct: false,
-          feedback: "<strong>Nicht SMART.</strong> Das ist eine Maßnahme, kein Ziel! Ein Ziel beschreibt den Zustand des Patienten in der Zukunft, den du durch Maßnahmen erreichen willst." }
+        { id: "sz1c", text: "Herr Weber ist innerhalb von 15 Minuten nach Gabe der Bedarfsmedikation vollständig schmerzfrei (NRS 0/10), Puls und Blutdruck liegen im Normbereich, und er schläft die restliche Nacht ohne Unterbrechung durch.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber vollständige Schmerzfreiheit in 15 Minuten am ersten postoperativen Tag ist pharmakologisch nicht erreichbar. Realistisch ist Linderung auf ein erträgliches Maß (NRS < 4)." }
       ]
     },
     {
       cluster: "atmen", clusterName: "Atmung / Pneumonierisiko",
       diagnose: "Gefahr einer Pneumonie durch Schonatmung",
       optionen: [
-        { id: "sz2a", text: "Der Patient soll wieder normal atmen und kräftig abhusten.", correct: false,
-          feedback: "<strong>Noch nicht SMART.</strong> Nicht <em>spezifisch</em> (was ist 'normal'?) und nicht <em>messbar</em>. Bei einer frischen Bauch-OP wird die Atmung einige Tage lang nicht komplett 'normal' sein. Tipp: Formuliere konkrete Übungen." },
+        { id: "sz2a", text: "Herr Weber atmet unter Schmerzschutz und nach Anleitung innerhalb der heutigen Schicht regelmäßig tief in den Bauch, ohne dass der Schmerz unerträglich wird. Die Atemübungen werden im Pflegebericht beschrieben.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Regelmäßig tief“ – wie oft, wie viele? Das richtige Ziel sagt: stündlich 5 tiefe Atemzüge. Nur so lässt sich am Schichtende prüfen, ob die Prophylaxe durchgeführt wurde." },
         { id: "sz2b", text: "Herr Weber führt unter Schmerzschutz und nach Anleitung innerhalb der heutigen Schicht stündlich 5 tiefe Atemzüge in den Bauch durch, ohne dass der Schmerz unerträglich wird.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> 5 tiefe Atemzüge in den Bauch. <em>Messbar:</em> 5x stündlich. <em>Attraktiv:</em> 'Unter Schmerzschutz' nimmt die Angst. <em>Realistisch:</em> Kleine Intervalle (5 Atemzüge) strengen nicht zu sehr an. <em>Terminiert:</em> Heute / stündlich." },
-        { id: "sz2c", text: "Die Lunge ist morgen wieder frei, die Temperatur sinkt auf 36,5 °C und die Sauerstoffsättigung liegt bei 100 %.", correct: false,
-          feedback: "<strong>Verständlicher Impuls, aber noch nicht SMART.</strong> Nicht <em>realistisch</em>: Eine Temperatur von 37,8°C sinkt nicht auf Befehl ab, und 100% Sättigung ist post-OP nicht zwingend erreichbar." }
+        { id: "sz2c", text: "Herr Weber führt unter Schmerzschutz innerhalb der heutigen Schicht stündlich 20 tiefe Atemzüge mit dem Atemtrainer durch, hustet dabei kräftig ab und benötigt ab morgen keine Atemunterstützung mehr.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Konkret, messbar, terminiert – aber 20 tiefe Atemzüge pro Stunde mit kräftigem Abhusten bei akutem Wundschmerz am ersten Tag überfordern. Dosierung muss zur Schmerzsituation passen." }
       ]
     },
     {
       cluster: "sich-bewegen", clusterName: "Immobilität / Thromboserisiko",
       diagnose: "Beeinträchtigte Mobilität und hohes Thromboserisiko",
       optionen: [
-        { id: "sz3a", text: "Herr Weber soll sofort aufstehen und allein über den Flur laufen, um eine Thrombose zu verhindern.", correct: false,
-          feedback: "<strong>Gefährlich und nicht SMART.</strong> Völlig un-<em>realistisch</em> und ein hohes Sturzrisiko. Ein Patient mit starken Schmerzen nach Bauch-OP läuft nicht sofort über den Flur. Frühmobilisation erfolgt in kleinsten Schritten." },
-        { id: "sz3b", text: "Die Medizinische Thromboseprophylaxestrümpfe (MTPS) müssen besser sitzen.", correct: false,
-          feedback: "<strong>Nicht SMART.</strong> Das ist eine vage Aufgabe für die Pflege, aber kein patientenzentriertes Ziel. Was genau heißt 'besser'? Und was ist mit der eigenen Bewegung?" },
+        { id: "sz3a", text: "Herr Weber mobilisiert sich heute Vormittag (ca. 30 Min nach Analgesie) mit pflegerischer Anleitung in den Stand und geht allein bis zum Ende des Flurs und zurück. Er führt im Bett stündlich 10 Venenpump-Übungen (Fußkreisen) durch.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber allein über den gesamten Flur am ersten postoperativen Tag ist bei NRS 8 und Kreislaufreaktion ein Sturzrisiko. Erster Schritt ist der Stuhlsitz, nicht der Flur." },
+        { id: "sz3b", text: "Herr Weber mobilisiert sich mit pflegerischer Anleitung in den Stuhlsitz, sobald die Analgesie wirkt. Er führt im Bett Venenpump-Übungen (Fußkreisen) durch und trägt die Thromboseprophylaxestrümpfe korrekt.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em> und nicht <em>messbar</em>.</strong> „Sobald die Analgesie wirkt“ ist kein Zeitpunkt, und wie oft Venenpumpen? Das richtige Ziel sagt: heute Vormittag, stündlich 10 Übungen." },
         { id: "sz3c", text: "Herr Weber mobilisiert sich heute Vormittag (ca. 30 Min nach Analgesie) mit pflegerischer Anleitung in den Stuhlsitz. Er führt im Bett stündlich 10 Venenpump-Übungen (Fußkreisen) durch.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Stuhlsitz, Venenpumpe. <em>Messbar:</em> 10 Übungen stündlich. <em>Attraktiv:</em> Timing ist mit Analgesie abgestimmt. <em>Realistisch:</em> Stuhlsitz (und Fußkreisen) sind am 2. Tag post-OP machbar. <em>Terminiert:</em> Heute Vormittag / stündlich." }
       ]
@@ -2068,36 +2068,36 @@ Der Ehemann sitzt am Bett und versucht, sie zu füttern, schiebt ihr den Löffel
       cluster: "essen-trinken", clusterName: "Schluckstörung / Aspirationsgefahr",
       diagnose: "Hohe Aspirationsgefahr bei Dysphagie",
       optionen: [
-        { id: "sz1a", text: "Frau Nguyen verschluckt sich nicht mehr und isst ihren Teller leer.", correct: false,
-          feedback: "<strong>Nicht SMART.</strong> 'Verschluckt sich nicht mehr' ist schwer zu garantieren. 'Teller leer essen' ist gefährlich, wenn sie dabei aspiriert. Sicherheit geht vor Menge!" },
+        { id: "sz1a", text: "Frau Nguyen nimmt innerhalb von 24h angedickte Flüssigkeiten und breiige Kost in aufrechter Sitzposition weitgehend ohne Probleme zu sich. Der Ehemann weiß, worauf er beim Anreichen achten muss.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Weitgehend ohne Probleme“ und „weiß, worauf er achten muss“ – das richtige Ziel benennt die Aspirationszeichen (Hustenreiz, gurgelnde Stimme) und lässt den Ehemann 3 Regeln nennen." },
         { id: "sz1b", text: "Frau Nguyen nimmt innerhalb von 24h angedickte Flüssigkeiten und breiige Kost in aufrechter Sitzposition ohne Hustenreiz oder gurgelnde Stimme zu sich. Der Ehemann kann 3 Regeln des sicheren Anreichens benennen.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Angedickt, breiig, aufrecht. <em>Messbar:</em> Kein Husten, keine 'wet voice'. <em>Attraktiv:</em> Sicherheit steht im Vordergrund. <em>Realistisch:</em> Mit Kostanpassung ist Aspirationsschutz machbar. <em>Terminiert:</em> 24h." },
-        { id: "sz1c", text: "Die Patientin darf nichts mehr oral zu sich nehmen, bis der Logopäde kommt.", correct: false,
-          feedback: "<strong>Das ist eine Maßnahme (Nahrungskarenz), kein Pflegeziel.</strong> Zudem ist 'nichts essen' keine langfristige Lösung für die Ernährung." }
+        { id: "sz1c", text: "Frau Nguyen isst innerhalb von 24h wieder normale Kost und trinkt ungedickte Flüssigkeiten in aufrechter Sitzposition ohne Hustenreiz oder gurgelnde Stimme. Der Ehemann kann 3 Regeln des sicheren Anreichens benennen.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber bei frischer Dysphagie ist normale Kost mit dünnen Flüssigkeiten nach 24 Stunden genau das, was zur Aspiration führt. Die Konsistenz muss zum Befund passen." }
       ]
     },
     {
       cluster: "sich-waschen", clusterName: "Selbstversorgungsdefizit / Hemihypästhesie",
       diagnose: "Selbstversorgungsdefizit mit Hemihypästhesie rechts",
       optionen: [
-        { id: "sz2a", text: "Frau Nguyen wäscht sich wieder ganz normal.", correct: false,
-          feedback: "<strong>Zu ungenau.</strong> Was ist 'normal' nach einem Schlaganfall? Hemihypästhesie und Hemiparese verschwinden nicht sofort. Ziele müssen den Weg dorthin beschreiben." },
+        { id: "sz2a", text: "Frau Nguyen beteiligt sich im Rahmen der Morgenpflege so gut wie möglich an der Waschung. Die betroffene rechte Hand wird einbezogen, und sie wird immer wieder daran erinnert, zur rechten Seite zu schauen.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „So gut wie möglich“ und „immer wieder“ lassen sich nicht prüfen. Das richtige Ziel sagt: Gesicht und Oberkörper mit Guiding, mindestens 3x Blick zur betroffenen Seite." },
         { id: "sz2b", text: "Frau Nguyen wäscht im Rahmen der Morgenpflege ihr Gesicht und den Oberkörper mit pflegerischer Führung der betroffenen Hand (Guiding). Sie richtet ihren Blick mindestens 3x zur betroffenen rechten Seite.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Guiding, gezielte Berührungsreize rechts. <em>Messbar:</em> Durchführung der Waschung, 3x Reaktion auf Berührung. <em>Attraktiv:</em> Einbeziehung der betroffenen Seite fördert Sensibilitätswahrnehmung (Bobath). <em>Realistisch:</em> Mit Führung machbar. <em>Terminiert:</em> Morgenpflege." },
-        { id: "sz2c", text: "Die Pflegekraft übernimmt die Waschung vollständig, damit es schneller geht.", correct: false,
-          feedback: "<strong>Falscher Ansatz!</strong> Das ist 'satt-sauber-trocken'-Pflege, aber keine rehabilitative Pflege. Das Ziel muss die Aktivierung der Patientin sein, nicht Schnelligkeit." }
+        { id: "sz2c", text: "Frau Nguyen wäscht sich im Rahmen der Morgenpflege innerhalb von 2 Tagen wieder vollständig selbstständig, nutzt dabei die rechte Hand ohne Führung und nimmt die rechte Körperseite durchgehend wahr.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Konkret und terminiert – aber eine Hemihypästhesie mit Neglect bildet sich nicht in zwei Tagen zurück. Realistisch ist Beteiligung mit Führung (Guiding), nicht Selbstständigkeit." }
       ]
     },
     {
       cluster: "kommunizieren", clusterName: "Kommunikation / Aphasie",
       diagnose: "Beeinträchtigte verbale Kommunikation",
       optionen: [
-        { id: "sz3a", text: "Frau Nguyen lernt bis morgen wieder richtig sprechen.", correct: false,
-          feedback: "<strong>Nicht realistisch.</strong> Aphasie-Therapie dauert Wochen bis Monate. Ein Ziel für morgen muss erreichbarer sein." },
+        { id: "sz3a", text: "Frau Nguyen kann sich mit Unterstützung besser verständlich machen und teilt ihre wichtigsten Bedürfnisse mit. Sie reagiert auf Fragen des Pflegepersonals passend und wirkt dabei weniger frustriert.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Besser“, „wichtigste Bedürfnisse“, „passend“ – das richtige Ziel macht es konkret: Bildtafel für Trinken, Schmerzen, Toilette; adäquates Nicken/Kopfschütteln auf geschlossene Fragen." },
         { id: "sz3b", text: "Frau Nguyen nutzt zur Mitteilung ihrer Grundbedürfnisse (Trinken, Schmerzen, Toilette) eine Bildtafel und antwortet auf geschlossene Fragen (Ja/Nein) adäquat per Kopfnicken/-schütteln.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Bildtafel, Ja/Nein-Fragen. <em>Messbar:</em> Bedürfnisse werden verstanden. <em>Attraktiv:</em> Reduziert Frustration sofort. <em>Realistisch:</em> Nonverbale Kommunikation ist oft erhalten. <em>Terminiert:</em> Ab sofort." },
-        { id: "sz3c", text: "Wir sprechen nicht mehr mit der Patientin, um sie nicht zu frustrieren.", correct: false,
-          feedback: "<strong>Ethisch und fachlich falsch.</strong> Isolation verschlimmert die Aphasie. Kommunikation muss angepasst, nicht eingestellt werden." }
+        { id: "sz3c", text: "Frau Nguyen spricht innerhalb von 3 Tagen wieder in ganzen Sätzen, teilt ihre Grundbedürfnisse (Trinken, Schmerzen, Toilette) verbal mit und benötigt die Bildtafel nicht mehr.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber eine Aphasie nach Schlaganfall bildet sich nicht in drei Tagen zurück. Das Pflegeziel ist Verständigung mit Hilfsmitteln, die Sprachtherapie übernimmt den Rest." }
       ]
     }
   ],
@@ -2333,36 +2333,36 @@ Auf ihrem Nachttisch steht noch fast der gesamte Tee von gestern. Sie hat in den
       cluster: "haut", clusterName: "Dekubitus (Kategorie 1)",
       diagnose: "Dekubitus Kategorie 1 rechte Ferse",
       optionen: [
-        { id: "sz2a", text: "Der Dekubitus an der Ferse heilt schnell ab.", correct: false,
-          feedback: "<strong>Zu ungenau (nicht SMART).</strong> Was heißt 'schnell'? Wie messen wir das? Bei Kategorie 1 heilt noch nichts ab (die Haut ist noch zu), die Rötung muss sich zurückbilden." },
+        { id: "sz2a", text: "Die Rötung an der rechten Ferse ist innerhalb von 3 Tagen deutlich zurückgegangen. Die Ferse wird möglichst druckentlastet gelagert, und die Haut wird regelmäßig auf neue Schäden kontrolliert.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Deutlich“, „möglichst“, „regelmäßig“ – das richtige Ziel sagt: vollständig abgeblasst (Fingertest negativ), Fersenfreilage, keine neuen Hautschäden." },
         { id: "sz2b", text: "Die Rötung an der rechten Ferse ist innerhalb von 3 Tagen vollständig abgeblasst (Fingertest negativ). Die Ferse wird druckfrei gelagert (Fersenfreilage), und es entstehen keine neuen Hautschäden.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Rötung rechte Ferse, Fingertest. <em>Messbar:</em> Vollständig abgeblasst, Fersenfreilage als Maßnahmen-Indikator. <em>Attraktiv:</em> Vermeidet offene Wunde und Schmerz. <em>Realistisch:</em> Bei strikter Druckentlastung erholt sich Kategorie 1 typischerweise in 1-3 Tagen — bei dieser sturzängstlichen Patientin sind 3 Tage realistisch (sie wird nicht zuverlässig spontan umlagern). <em>Terminiert:</em> 3 Tage." },
-        { id: "sz2c", text: "Die Pflegekraft cremt die Ferse dreimal täglich dick mit Melkfett ein.", correct: false,
-          feedback: "<strong>Fachlich falsch und keine Zielformulierung!</strong> Das ist eine (falsche) Maßnahme. Poren verschließen durch Fett begünstigt Mazeration. Druckentlastung ist das Mittel der Wahl!" }
+        { id: "sz2c", text: "Die Rötung an der rechten Ferse ist vollständig abgeblasst (Fingertest negativ). Die Ferse wird druckfrei gelagert (Fersenfreilage), und es entstehen keine neuen Hautschäden an den gefährdeten Stellen.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Spezifisch, messbar, realistisch – es fehlt nur das „innerhalb von 3 Tagen“. Ohne Termin gibt es keinen Zeitpunkt, an dem der Fingertest zur Evaluation gemacht wird." }
       ]
     },
     {
       cluster: "essen-trinken", clusterName: "Flüssigkeitsdefizit / Exsikkosegefahr",
       diagnose: "Gefahr der Exsikkose bei Trinkverweigerung",
       optionen: [
-        { id: "sz3a", text: "Frau Schmidt trinkt sofort 2 Liter Wasser, um die Nieren durchzuspülen.", correct: false,
-          feedback: "<strong>Nicht realistisch.</strong> Eine 84-Jährige trinkt keine 2 Liter 'sofort'. Das würde auch den Magen überlasten und bei Herzinsuffizienz gefährlich sein." },
+        { id: "sz3a", text: "Frau Schmidt trinkt bis 18:00 Uhr zusätzlich zur jetzigen Menge 2000 ml ihres Lieblingstees, geht dafür selbstständig zur Toilette im Flur und benötigt den Nachtstuhl nicht mehr.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber 2 Liter zusätzlich bis zum Abend bei einer 84-Jährigen mit Herzvorerkrankung ist riskant, und selbstständig zur Flurtoilette widerspricht der Sturzangst. Zu viel auf einmal." },
         { id: "sz3b", text: "Frau Schmidt trinkt bis 18:00 Uhr zusätzlich zur jetzigen Menge schrittweise 800 ml ihres Lieblingstees und nutzt für den Toilettengang angstfrei den Nachtstuhl direkt am Bett.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> 800 ml Tee, Nutzung Nachtstuhl. <em>Messbar:</em> 800 ml bis 18 Uhr. <em>Attraktiv:</em> Lieblingstee und Nachtstuhl (nimmt die Sturzangst auf dem langen Weg zum Bad). <em>Realistisch:</em> 800 ml über den Tag verteilt sind machbar. <em>Terminiert:</em> Bis 18:00 Uhr." },
-        { id: "sz3c", text: "Wir hängen eine Infusion mit 1000ml NaCl an.", correct: false,
-          feedback: "<strong>Kein pflegerisches Ziel!</strong> Das ist eine ärztliche Maßnahme. Ziel der Pflege ist immer die Förderung der Eigenständigkeit (orale Aufnahme), solange dies möglich ist." }
+        { id: "sz3c", text: "Frau Schmidt trinkt im Laufe des Tages zusätzlich zur jetzigen Menge mehr von ihrem Lieblingstee und traut sich, für den Toilettengang den Nachtstuhl direkt am Bett zu benutzen.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em> und nicht <em>terminiert</em>.</strong> „Mehr“ und „im Laufe des Tages“ reichen nicht. Das richtige Ziel sagt: 800 ml bis 18:00 Uhr – dann weiß der Spätdienst, was zu prüfen ist." }
       ]
     },
     {
       cluster: "sich-bewegen", clusterName: "Beeinträchtigte Mobilität & Sturzangst",
       diagnose: "Beeinträchtigte Mobilität durch Sturzangst",
       optionen: [
-        { id: "sz1a", text: "Frau Schmidt hat keine Angst mehr und läuft allein über den Flur.", correct: false,
-          feedback: "<strong>Nicht SMART und gefährlich.</strong> Nicht <em>realistisch</em>: Sturzangst verschwindet nicht an einem Tag. Allein laufen am 3. Tag post-OP ohne Anleitung ist ein massives Risiko." },
+        { id: "sz1a", text: "Frau Schmidt mobilisiert sich in der heutigen Frühschicht in Begleitung von 2 Pflegekräften und mit dem Rollator sicher bis in den Aufenthaltsraum am Ende des Flurs und zurück und äußert dabei keine Angst mehr.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Konkret, messbar, terminiert – aber nach einem Sturz mit Fraktur und ausgeprägter Sturzangst ist der Weg bis zum Aufenthaltsraum am ersten Tag zu weit. Erster Schritt: bis zum Waschbecken." },
         { id: "sz1b", text: "Frau Schmidt mobilisiert sich in der heutigen Frühschicht in Begleitung von 2 Pflegekräften und mit dem Rollator sicher bis vor das Waschbecken und äußert dabei ein Gefühl von Sicherheit.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> 2 PK, Rollator, bis zum Waschbecken. <em>Messbar:</em> Zielort erreicht, verbale Äußerung der Sicherheit. <em>Attraktiv:</em> 2 PK geben ihr die nötige Sicherheit gegen die Angst. <em>Realistisch:</em> Der kurze Weg ist am 3. Tag machbar. <em>Terminiert:</em> Heutige Frühschicht." },
-        { id: "sz1c", text: "Die Patientin wird im Bett gewaschen, damit sie nicht stürzt.", correct: false,
-          feedback: "<strong>Falscher Ansatz (Passivierende Pflege).</strong> Das ist kein patientenzentriertes Ziel, sondern eine Maßnahme, die zudem noch die Immobilität und das Dekubitusrisiko verschlimmert." }
+        { id: "sz1c", text: "Frau Schmidt mobilisiert sich in Begleitung von 2 Pflegekräften und mit dem Rollator sicher bis vor das Waschbecken und äußert dabei ein Gefühl von Sicherheit. Die Mobilisation wird im Pflegebericht dokumentiert.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Alles andere stimmt – nur „in der heutigen Frühschicht“ fehlt. Ohne Zeitangabe kann die Mobilisation von Schicht zu Schicht verschoben werden." }
       ]
     }
   ],
@@ -2635,36 +2635,36 @@ Die Mutter berichtet, Luka werde seit einigen Wochen in der Schule von Mitschül
       cluster: "haut", clusterName: "Hautintegrität / Juckreiz-Kratz-Zyklus",
       diagnose: "Beeinträchtigte Hautintegrität mit Juckreiz-Kratz-Zyklus",
       optionen: [
-        { id: "sz1a", text: "Die Haut soll wieder normal werden.", correct: false,
-          feedback: "<strong>Noch nicht SMART.</strong> Nicht <em>spezifisch</em> (was heißt 'normal'?), nicht <em>messbar</em>, nicht <em>terminiert</em>. Neurodermitis ist eine chronische Erkrankung – vollständige Heilung ist kein realistisches Nahziel. Tipp: Formuliere, was du in 48 Stunden messbar erreichen kannst." },
+        { id: "sz1a", text: "Luka hat innerhalb von 48 Stunden deutlich weniger Juckreiz. Die feuchten Verbände bleiben nachts möglichst lange an Ort und Stelle, und die Mutter weiß, was den Juckreiz auslösen kann.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Deutlich weniger“, „möglichst lange“, „weiß“ – das richtige Ziel setzt: NRS ≤ 5/10, Verbände halten die Nacht (keine frischen Blutspuren), Mutter benennt 2 Trigger." },
         { id: "sz1b", text: "Luka gibt den Juckreiz innerhalb von 48 Stunden mit ≤5/10 (NRS) an. Die feuchten Verbände halten die Nacht durch (Kontrolle morgens: keine frischen Blutspuren). Die Mutter benennt 2 bekannte Triggerfaktoren.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> NRS-Ziel, Verbandsstatus, Triggerwissen. <em>Messbar:</em> NRS ≤5, Verbände intakt ja/nein, 2 Trigger benennbar. <em>Attraktiv:</em> Einbezug der Mutter stärkt das häusliche Management. <em>Realistisch:</em> Juckreizreduktion (nicht -freiheit) in 48h ist erreichbar. <em>Terminiert:</em> 48 Stunden." },
-        { id: "sz1c", text: "Luka soll sich nie mehr kratzen.", correct: false,
-          feedback: "<strong>Nicht realistisch.</strong> Kratzen ist bei Neurodermitis ein unwillkürlicher Reflex – besonders im Schlaf. Das Ziel muss lauten: Kratzen <em>reduzieren</em> und die Haut <em>schützen</em>. Ein unrealistisches Ziel frustriert Kind und Familie gleichermaßen." }
+        { id: "sz1c", text: "Luka gibt den Juckreiz innerhalb von 48 Stunden mit 0/10 (NRS) an und kratzt sich nicht mehr. Die Haut ist morgens vollständig abgeheilt, und die Mutter benennt alle relevanten Triggerfaktoren.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber Juckreiz 0/10 und abgeheilte Haut nach zwei Tagen gibt es bei Neurodermitis nicht. Unrealistische Ziele frustrieren gerade Kinder und Eltern." }
       ]
     },
     {
       cluster: "schlafen", clusterName: "Schlafstörung durch nächtlichen Pruritus",
       diagnose: "Beeinträchtigter Schlaf durch Pruritus nocturnus",
       optionen: [
-        { id: "sz2a", text: "Luka soll gut schlafen.", correct: false,
-          feedback: "<strong>Noch nicht SMART.</strong> Was ist 'gut schlafen'? Wie viele Stunden? Mit oder ohne Kratzepisoden? Bis wann? Nicht <em>spezifisch</em>, nicht <em>messbar</em>, nicht <em>terminiert</em>." },
+        { id: "sz2a", text: "Luka schläft innerhalb von 2 Nächten mit pflegerischer Schlafvorbereitung (Hautpflege, feuchte Verbände, kühles Zimmer) besser und wacht seltener durch Kratzen auf. Der Nachtdienst behält ihn im Blick.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Besser“ und „seltener“ kann man nicht zählen. Das richtige Ziel sagt: mind. 5 Stunden am Stück, Raumtemperatur 18–20 °C, Kratzepisoden dokumentiert." },
         { id: "sz2b", text: "Luka schläft innerhalb von 2 Nächten mit pflegerischer Schlafvorbereitung (Hautpflege, feuchte Verbände, Raumtemperatur 18–20°C) mind. 5 Stunden am Stück. Der Nachtdienst dokumentiert Kratzepisoden.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> Schlafvorbereitung konkret benannt. <em>Messbar:</em> 5 Stunden, Dokumentation von Kratzepisoden. <em>Attraktiv:</em> Zeigt, dass pflegerische Maßnahmen den Schlaf direkt verbessern können. <em>Realistisch:</em> 5 Stunden kontinuierlicher Schlaf mit Antipruritus-Maßnahmen erreichbar. <em>Terminiert:</em> 2 Nächte." },
-        { id: "sz2c", text: "Luka bekommt ein Schlafmittel, damit er endlich durchschläft.", correct: false,
-          feedback: "<strong>Das ist eine ärztliche Entscheidung, kein Pflegeziel.</strong> Schlafmittel bei Kindern sind zudem kritisch zu betrachten. Pflegeziele beschreiben, was durch pflegerische Maßnahmen erreichbar ist – nicht medikamentöse Anordnungen." }
+        { id: "sz2c", text: "Luka schläft mit pflegerischer Schlafvorbereitung (Hautpflege, feuchte Verbände, Raumtemperatur 18–20°C) mind. 5 Stunden am Stück. Der Nachtdienst dokumentiert Kratzepisoden und Aufwachzeiten.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Konkret und messbar – es fehlt „innerhalb von 2 Nächten“. Ohne Termin weiß der Frühdienst nicht, ab wann das Schlafprotokoll bewertet wird." }
       ]
     },
     {
       cluster: "kommunizieren", clusterName: "Psychosoziale Belastung / Stigmatisierung",
       diagnose: "Psychosoziale Belastung mit eingeschränkter sozialer Teilhabe",
       optionen: [
-        { id: "sz3a", text: "Luka soll wieder fröhlich sein und gerne in die Schule gehen.", correct: false,
-          feedback: "<strong>Nicht SMART.</strong> 'Fröhlich sein' ist nicht <em>messbar</em> und nicht direkt pflegerisch beeinflussbar. Der Schulweg ist zudem nicht Aufgabe der stationären Pflege. Tipp: Formuliere, was Luka oder die Mutter konkret tun oder sagen sollen." },
+        { id: "sz3a", text: "Luka weiß bis zur Entlassung, dass er trotz Neurodermitis vieles machen kann, was andere Kinder auch tun. Mutter und Luka sind über Trigger und Alltagstipps informiert und fühlen sich sicherer.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Weiß“, „informiert“, „sicherer“ – das richtige Ziel macht es prüfbar: Luka nennt 2 Alltagsaktivitäten, die Familie erhält eine schriftliche Kurzinformation." },
         { id: "sz3b", text: "Luka nennt bis zur Entlassung 2 Alltagsaktivitäten, die er trotz Neurodermitis durchführen kann (z.B. Schwimmen mit anschließender Nachfettung). Mutter und Luka erhalten eine schriftliche Kurzinformation zu häufigen Triggern und Alltagstipps.", correct: true,
           feedback: "<strong>SMART!</strong> <em>Spezifisch:</em> 2 Aktivitäten benennen, schriftliche Info. <em>Messbar:</em> Aktivitäten benannt ja/nein, Info ausgehändigt. <em>Attraktiv:</em> Ermächtigt Kind und Familie – korrigiert Fehlannahmen positiv ('du darfst fast alles!'). <em>Realistisch:</em> Bis Entlassung gut erreichbar. <em>Terminiert:</em> Bis Entlassung." },
-        { id: "sz3c", text: "Luka darf erst nach Hause, wenn die Haut komplett abgeheilt ist.", correct: false,
-          feedback: "<strong>Das ist eine ärztliche Entscheidung, kein Pflegeziel.</strong> Neurodermitis heilt zudem nicht 'komplett' – es ist eine chronische Erkrankung mit Schüben und schubfreien Phasen. Pflegeziele müssen auf Alltagsbewältigung ausgerichtet sein, nicht auf vollständige Heilung." }
+        { id: "sz3c", text: "Luka nennt 2 Alltagsaktivitäten, die er trotz Neurodermitis durchführen kann (z.B. Schwimmen mit anschließender Nachfettung). Mutter und Luka erhalten eine schriftliche Kurzinformation zu häufigen Triggern und Alltagstipps.", correct: false,
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Inhaltlich identisch mit dem richtigen Ziel – nur „bis zur Entlassung“ fehlt. Gerade bei Beratungszielen ist der Zeitpunkt wichtig, sonst passiert es am Ende nicht mehr." }
       ]
     },
   ],
@@ -2943,9 +2943,9 @@ Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Be
       optionen: [
         {
           id: "sz1a",
-          text: "Anna soll täglich selbstständig duschen und ihre Kleidung wechseln.",
+          text: "Anna bewältigt innerhalb von 3 Tagen die morgendliche Grundpflege mit Begleitung der Bezugspflegekraft zunehmend besser. Sie steht morgens früher auf und nimmt öfter an Mahlzeiten außerhalb des Zimmers teil. Der Verlauf wird täglich im Pflegebericht beschrieben, damit Fortschritte sichtbar werden.",
           correct: false,
-          feedback: "<strong>Verständlicher Wunsch, aber nicht SMART.</strong> Bei schwerer Depression ist die Fähigkeit zur Eigeninitiative stark eingeschränkt – das ist eine neurobiologische Realität, keine Willensschwäche. Das Ziel formuliert, was Anna tun soll, nicht was pflegerisch unterstützt wird. Tipp: Formuliere 'mit pflegerischer Begleitung' statt 'selbstständig'."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Zunehmend besser“, „früher“, „öfter“ – das richtige Ziel legt fest: Waschen, Haare kämmen, Kleidung wechseln; bis 9 Uhr aufstehen; mindestens eine Mahlzeit außerhalb des Zimmers."
         },
         {
           id: "sz1b",
@@ -2955,9 +2955,9 @@ Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Be
         },
         {
           id: "sz1c",
-          text: "Anna muss ab morgen alle Aktivitäten des täglichen Lebens selbstständig durchführen, da körperlich keine Einschränkungen vorliegen.",
+          text: "Anna führt innerhalb von 3 Tagen die morgendliche Grundpflege (Duschen, Haare waschen, Kleidung wechseln) selbstständig und ohne Begleitung durch. Sie steht täglich um 7 Uhr auf und nimmt an allen 3 Mahlzeiten im Speisesaal teil. Fortschritt wird täglich im Pflegebericht dokumentiert.",
           correct: false,
-          feedback: "<strong>Nicht SMART – und falsch verstandenes Krankheitsbild.</strong> Depression ist eine Erkrankung, keine Willensschwäche. Körperliche Intaktheit bedeutet nicht, dass Antrieb und Handlungsinitiative vorhanden sind. Solche Forderungen können das Schamgefühl verstärken und das Vertrauen in die Pflege zerstören."
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber „selbstständig, 7 Uhr, alle Mahlzeiten“ überspringt bei schwerer Antriebslosigkeit die Zwischenschritte. Begleitung und kleine Ziele sind hier der Weg."
         }
       ]
     },
@@ -2968,9 +2968,9 @@ Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Be
       optionen: [
         {
           id: "sz2a",
-          text: "Anna soll jede Nacht 8 Stunden schlafen.",
+          text: "Anna schläft innerhalb von 5 Tagen besser und länger durch, dokumentiert über das Schlafprotokoll. Ein abendliches Ruheritual (warmes Getränk, ruhige Musik, abgedunkeltes Zimmer, kurzes Gespräch) wird eingeführt. Die Wirkung des Rituals wird im Pflegebericht beschrieben und bei Bedarf angepasst.",
           correct: false,
-          feedback: "<strong>Nicht SMART.</strong> Schlaf lässt sich nicht verordnen. Bei Depression ist die Schlafarchitektur neurobiologisch verändert – 8 Stunden sind kein realistisches Kurzzeitziel. Das Ziel benennt keine Maßnahmen und gibt keine Orientierung, wie es erreicht werden soll."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Besser und länger“ – wie lange? Das richtige Ziel sagt: mindestens 5 Stunden zusammenhängend (22–4 Uhr), Ritual täglich um 21:30 Uhr. Das Protokoll allein macht ein Ziel noch nicht messbar."
         },
         {
           id: "sz2b",
@@ -2980,9 +2980,9 @@ Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Be
         },
         {
           id: "sz2c",
-          text: "Die Patientin bekommt Schlafmittel – dann ist das Schlafproblem gelöst.",
+          text: "Anna schläft innerhalb von 5 Tagen jede Nacht 8 Stunden ohne Unterbrechung (22–6 Uhr), gemessen über das Schlafprotokoll, und wacht morgens erholt auf. Ein abendliches Ruheritual wird täglich um 21:30 Uhr etabliert. Das Ritual umfasst warmes Getränk, ruhige Musik, abgedunkeltes Zimmer und ein kurzes Gespräch.",
           correct: false,
-          feedback: "<strong>Nicht SMART – und kein Pflegeziel.</strong> Schlafmittel sind eine ärztliche Anordnung, kein Pflegeziel. Pflegeziele beschreiben erreichbare Outcomes und pflegerische Interventionen, keine medizinischen Verordnungen. Pharmakologische Behandlung allein löst depressionsbedingten Schlafstörungen dauerhaft nicht."
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber 8 Stunden Durchschlafen nach 5 Tagen ist bei depressivem Früherwachen nicht erreichbar. Das richtige Ziel setzt mit 5 Stunden einen erreichbaren ersten Schritt."
         }
       ]
     },
@@ -2993,9 +2993,9 @@ Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Be
       optionen: [
         {
           id: "sz3a",
-          text: "Anna soll nicht mehr über den Tod nachdenken.",
+          text: "Anna nimmt innerhalb von 3 Tagen regelmäßig an Pflegegesprächen teil und öffnet sich dabei zunehmend. Ihre Suizidalität wird aufmerksam beobachtet, und sie weiß, an wen sie sich im Notfall wenden kann. Die Gespräche und ihre Inhalte werden im Pflegebericht festgehalten, um Veränderungen im Verlauf erkennen zu können.",
           correct: false,
-          feedback: "<strong>Nicht SMART – und gefährlich.</strong> Suizidgedanken lassen sich nicht verbieten oder wegwünschen. Ein solches Ziel pathologisiert das Erleben, ohne Unterstützung zu bieten, und verhindert offene Kommunikation. Suizidalität muss offen angesprochen, eingeschätzt und dokumentiert werden – nicht tabuisiert."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Regelmäßig“, „zunehmend“, „aufmerksam beobachtet“ – bei Suizidalität braucht es Verbindlichkeit: täglich 10–15 Minuten, Einschätzung bei jedem Kontakt, eine konkret benannte Notfallperson."
         },
         {
           id: "sz3b",
@@ -3005,9 +3005,9 @@ Im Aufnahmegespräch ergibt sich: Anna ist seit drei Wochen krankgeschrieben (Be
         },
         {
           id: "sz3c",
-          text: "Da Anna nur passive Suizidgedanken hat und keinen konkreten Plan nennt, ist kein pflegerisches Handeln erforderlich.",
+          text: "Anna nimmt täglich an einem strukturierten Pflegegespräch (10–15 Min.) teil. Suizidalität wird bei jedem Kontakt eingeschätzt und dokumentiert. Am Ende jedes Gesprächs benennt Anna eine Person, die sie im Notfall kontaktieren würde. Dieses Sicherheitsplan-Element wird im Pflegebericht dokumentiert.",
           correct: false,
-          feedback: "<strong>Falsch und gefährlich.</strong> Auch passive Suizidgedanken erfordern Sicherheitseinschätzung, Dokumentation und engmaschige Beobachtung. Die Grenze zwischen passiv und aktiv kann sich schnell verschieben – besonders in der Frühphase einer stationären Aufnahme. Abwarten ist keine pflegerische Option."
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Inhaltlich sehr gut – aber ohne „innerhalb von 3 Tagen“ fehlt der Evaluationszeitpunkt. Gerade bei Sicherheitszielen muss klar sein, ab wann die Vereinbarung gilt."
         }
       ]
     }
@@ -3280,9 +3280,9 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
       optionen: [
         {
           id: "sz1a",
-          text: "Ben soll besser schlafen.",
+          text: "Ben schläft innerhalb von 7 Tagen an den meisten Nächten früher ein und wacht nachts seltener auf. Ein- und Aufwachzeit werden im Schlafprotokoll festgehalten. Koffeinhaltige Getränke trinkt er abends weniger. Das subjektive Erholungserleben wird morgens erfragt und ebenfalls notiert.",
           correct: false,
-          feedback: "<strong>Nicht SMART.</strong> Das Ziel ist zu vage – 'besser schlafen' ist weder spezifisch noch messbar. Was bedeutet besser? Wie wird es gemessen? Bis wann? Ein SMART-Ziel braucht konkrete Schlafzeiten, ein Messinstrument (z.B. Schlafprotokoll) und einen Zeitrahmen."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Die meisten Nächte“, „früher“, „seltener“, „weniger“ – das richtige Ziel setzt: mindestens 4 Nächte vor 24 Uhr, mindestens 6 Stunden, kein Koffein ab 17 Uhr."
         },
         {
           id: "sz1b",
@@ -3292,9 +3292,9 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
         },
         {
           id: "sz1c",
-          text: "Ben schläft ab morgen jede Nacht von 22:00 bis 7:00 Uhr durch und verzichtet vollständig auf Energydrinks.",
+          text: "Ben schläft innerhalb von 7 Tagen an mindestens 4 Nächten vor 24:00 Uhr ein und schläft mindestens 6 Stunden durch. Ein- und Aufwachzeit sowie subjektives Erholungserleben werden täglich im Schlafprotokoll dokumentiert. Die Ergebnisse werden in der wöchentlichen Teambesprechung ausgewertet.",
           correct: false,
-          feedback: "<strong>Nicht SMART – zu wenig realistisch.</strong> Nach monatelanger Schlafstörung ist eine sofortige Normalisierung des Schlaf-Wach-Rhythmus unrealistisch. Ziele müssen erreichbar sein – sonst erzeugen sie Druck und Versagensgefühle, die die Symptomatik verschlechtern können. Schrittweise Annäherung ist evidenzbasiert."
+          feedback: "<strong>Fast – aber nicht <em>attraktiv</em>.</strong> Messbar, terminiert, realistisch – aber dieses Ziel lässt Bens eigenen Beitrag weg. Das richtige Ziel nimmt ihn mit ins Boot (Koffeinverzicht ab 17 Uhr): Ein Ziel, an dem die Person selbst mitwirkt, wird eher erreicht."
         }
       ]
     },
@@ -3305,9 +3305,9 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
       optionen: [
         {
           id: "sz2a",
-          text: "Ben muss wieder regelmäßig Vorlesungen besuchen und sich mit Freunden treffen.",
+          text: "Ben nimmt innerhalb von 5 Tagen häufiger an Gruppenangeboten der Tagesklinik teil und plant seinen Tag gemeinsam mit der Pflegekraft etwas strukturierter. Der Verlauf wird im Pflegebericht festgehalten. Aufsteh- und Mahlzeitenzeiten werden dabei besprochen und schrittweise an einen geregelten Tagesablauf angenähert.",
           correct: false,
-          feedback: "<strong>Nicht SMART.</strong> Das Ziel formuliert eine Forderung statt ein erreichbares Ergebnis. Bei einer Anpassungsstörung ist der Wiedereinstieg ein Prozess – 'muss' und 'wieder regelmäßig' ignorieren den aktuellen Leistungsstand und können Druck erzeugen. Es fehlen Messbarkeit, Zeitrahmen und Ressourcenorientierung."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Häufiger“ und „etwas strukturierter“ sind keine Kriterien. Das richtige Ziel sagt: mindestens 3 Gruppenangebote, täglich ein Tagesstrukturplan mit Aufsteh- und Mahlzeitenzeiten und einer Aktivität."
         },
         {
           id: "sz2b",
@@ -3317,9 +3317,9 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
         },
         {
           id: "sz2c",
-          text: "Da Ben körperlich gesund ist, soll er eigenverantwortlich entscheiden, wann er wieder am Leben teilnimmt.",
+          text: "Ben nimmt innerhalb von 5 Tagen an allen Gruppenangeboten der Tagesklinik teil, besucht wieder täglich seine Vorlesungen und trifft sich an mindestens 3 Abenden pro Woche mit Freunden. Fortschritt wird täglich dokumentiert. Aufsteh- und Mahlzeitenzeiten werden täglich gemeinsam mit der Pflegekraft festgelegt.",
           correct: false,
-          feedback: "<strong>Nicht SMART – und falsch verstandene Autonomie.</strong> Autonomie ohne Unterstützungsstruktur führt bei Anpassungsstörungen häufig zu weiterem Rückzug. Pflegerische Begleitung und Tagesstruktur sind evidenzbasierte Interventionen. Ein Pflegeziel darf nicht Untätigkeit formulieren."
+          feedback: "<strong>Fast – aber nicht <em>realistisch</em>.</strong> Messbar und terminiert – aber von sozialem Rückzug direkt zu „alle Angebote, täglich Uni, drei Abende Freunde“ in fünf Tagen überfordert. Tagesstruktur entsteht in kleinen Schritten."
         }
       ]
     },
@@ -3330,9 +3330,9 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
       optionen: [
         {
           id: "sz3a",
-          text: "Ben soll wieder mehr essen.",
+          text: "Ben isst innerhalb von 5 Tagen wieder regelmäßiger und zu festeren Zeiten, dokumentiert im Ernährungsprotokoll. Das Gewicht wird kontrolliert, und der weitere Gewichtsverlust soll gestoppt werden.",
           correct: false,
-          feedback: "<strong>Nicht SMART.</strong> 'Mehr essen' ist weder spezifisch noch messbar. Wie viele Mahlzeiten? Wann? Mit welchem Ziel? Es fehlt ein Messinstrument, eine konkrete Mahlzeitenstruktur und ein Zeitrahmen."
+          feedback: "<strong>Fast – aber nicht <em>messbar</em>.</strong> „Regelmäßiger“, „festere Zeiten“, „wird kontrolliert“ – das richtige Ziel sagt: 3 Mahlzeiten täglich zu geregelten Zeiten, Gewichtskontrolle 2× wöchentlich, stabiles Gewicht."
         },
         {
           id: "sz3b",
@@ -3342,9 +3342,9 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
         },
         {
           id: "sz3c",
-          text: "Ben bekommt Aufbaunahrung verschrieben, damit der Gewichtsverlust gestoppt wird.",
+          text: "Ben isst täglich 3 Mahlzeiten zu geregelten Zeiten (Frühstück, Mittagessen, Abendessen), dokumentiert im Ernährungsprotokoll. Das Gewicht wird 2× wöchentlich kontrolliert. Ziel ist ein stabiles Gewicht (kein weiterer Verlust).",
           correct: false,
-          feedback: "<strong>Kein Pflegeziel – und falscher Ansatz.</strong> Aufbaunahrung ist eine ärztliche Anordnung, kein Pflegeziel. Bei einem 22-Jährigen mit Anpassungsstörung ist das primäre Ziel die Wiederherstellung einer geregelten Mahlzeitenstruktur, nicht eine medizinische Supplementierung. Das Pflegeziel beschreibt den angestrebten Outcome, nicht eine ärztliche Maßnahme."
+          feedback: "<strong>Fast – aber nicht <em>terminiert</em>.</strong> Mit dem richtigen Ziel fast wortgleich – nur „innerhalb von 5 Tagen“ fehlt. Ohne Termin bleibt offen, wann Protokoll und Gewicht bewertet werden."
         }
       ]
     }

@@ -243,6 +243,19 @@ function filtered() {
   var out = f === 'alle' ? FAELLE.slice() : FAELLE.filter(function (x) { return normDiff(x) === f; });
   return out.length ? out : FAELLE.slice();
 }
+var GRUPPEN = [
+  { key: 'akut', name: 'Akutstationär', icon: 'lungs' },
+  { key: 'psych', name: 'Psychiatrie', icon: 'chat' },
+  { key: 'paed', name: 'Pädiatrie', icon: 'person' },
+  { key: 'lang', name: 'Langzeit & ambulant', icon: 'home' }
+];
+function bereich(f) {
+  var s = (f.setting || '').toLowerCase();
+  if (s.indexOf('psychiatr') !== -1) return 'psych';
+  if (s.indexOf('pädiatr') !== -1 || s.indexOf('kinder') !== -1) return 'paed';
+  if (s.indexOf('langzeit') !== -1 || s.indexOf('ambulant') !== -1 || s.indexOf('pflegeheim') !== -1) return 'lang';
+  return 'akut';
+}
 function renderLibrary() {
   view = 'library'; setHeader();
   document.body.classList.toggle('exam', exam());
@@ -258,16 +271,23 @@ function renderLibrary() {
       '<div class="seg" id="seg-modus"><button data-v="lernen" class="' + (!exam() ? 'on' : '') + '">Lernmodus</button><button data-v="pruefung" class="' + (exam() ? 'on' : '') + '">Prüfungsmodus</button></div>' +
     '</div>' +
     '<div class="lib-stats"><div class="stat"><b>' + done + ' / ' + FAELLE.length + '</b><span>Fälle bearbeitet</span></div><div class="stat"><b>' + sum + '</b><span>XP gesamt</span></div></div>' +
-    '<div class="section-h">' + list.length + ' Fälle' + (settings.filter !== 'alle' ? ' · nur ' + settings.filter + ' <button id="lib-filter-reset" style="font:inherit;color:var(--accent);text-transform:none;letter-spacing:0">(alle zeigen)</button>' : '') + '</div>' +
-    list.map(function (f) {
+    (settings.filter !== 'alle' ? '<div class="section-h">' + list.length + ' Fälle · nur ' + settings.filter + ' <button id="lib-filter-reset" style="font:inherit;color:var(--accent);text-transform:none;letter-spacing:0">(alle zeigen)</button></div>' : '') +
+    GRUPPEN.map(function (g) {
+      var inG = list.filter(function (f) { return bereich(f) === g.key; });
+      if (!inG.length) return '';
+      var doneG = inG.filter(function (f) { return hs[hsKey(f)]; }).length;
+      return '<div class="grp-h"><span class="grp-ic">' + icon(g.icon, 16) + '</span>' + g.name + '<span class="grp-n">' + doneG + '/' + inG.length + '</span></div>' + inG.map(caseCard).join('');
+    }).join('') +
+    '';
+  function caseCard(f) {
       var h = hs[hsKey(f)], d = normDiff(f);
       return '<button class="case" data-id="' + esc(f.id) + '">' +
         '<div class="avatar">' + esc(initials(f.titel)) + '</div>' +
-        '<div class="body"><div class="name">' + esc(shortName(f)) + '</div><div class="meta"><span class="diff ' + d + '"></span>' + esc(d) + ' · ' + esc(f.setting || '') + '</div></div>' +
+        '<div class="body"><div class="name">' + esc(shortName(f)) + '</div><div class="meta"><span class="diff ' + d + '"></span>' + esc(d) + ' · ' + esc(((f.setting || '').split('/')[1] || f.setting || '').trim()) + '</div></div>' +
         '<div class="right">' + (h ? '<div class="mini-ring">' + ringSvg(h.xp / XP_TOTAL * 100, 34, 4) + '</div><div class="best">' + h.xp + ' XP</div>' : '<span class="new">Neu</span>') + '</div>' +
       '</button>';
-    }).join('') +
-    '<footer class="app-footer"><a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum</a> · Inhalte CC BY-SA 4.0 · Code MIT</footer>';
+  }
+  content.innerHTML += '<footer class="app-footer"><a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum</a> · Inhalte CC BY-SA 4.0 · Code MIT</footer>';
   animateRings();
   $$('#seg-modus button').forEach(function (b) { b.onclick = function () { settings.modus = b.dataset.v; saveSettings(); renderLibrary(); }; });
   $$('.case').forEach(function (b) { b.onclick = function () { startCase(FAELLE.filter(function (f) { return f.id === b.dataset.id; })[0]); }; });
