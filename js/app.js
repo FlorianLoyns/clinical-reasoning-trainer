@@ -108,7 +108,7 @@ if (!store.get('cr-settings', null)) { var oldF = store.raw('fallFilter'); if (o
 function saveSettings() { store.set('cr-settings', settings); }
 function modell() { return MODELLE[settings.modell] ? settings.modell : 'abedl'; }
 function modellKurz() { return MODELLE[modell()].kurz; }
-function exam() { return settings.modus === 'pruefung'; }
+function exam() { return settings.modus === 'pruefung' && !(S && S.daily); }
 
 /* ---------- Highscores (kompatibel zur alten Version) ---------- */
 function hsKey(fall) { return fall.titel.replace(/[^a-zA-Z0-9]/g, '_'); }
@@ -204,8 +204,9 @@ function award(step, score, nItems) {
 /* ---------- Header / Fortschritt ---------- */
 function setHeader() {
   if (view === 'library') {
-    hd.classList.add('lib'); $('#hd-sub').textContent = 'Pflegeplanung Schritt für Schritt durchdenken'; return;
+    hd.classList.add('lib'); $('#hd-sub').textContent = 'Pflegeplanung Schritt für Schritt'; dailyHeader(); return;
   }
+  dailyHeader();
   hd.classList.remove('lib');
   $('#hd-sub').textContent = shortName(S.fall) + ' · ' + (S.fall.setting || '').split('/')[0].trim();
   var step = S.step;
@@ -270,6 +271,7 @@ function renderLibrary() {
     '<div class="lib-tools">' +
       '<div class="seg" id="seg-modus"><button data-v="lernen" class="' + (!exam() ? 'on' : '') + '">Lernmodus</button><button data-v="pruefung" class="' + (exam() ? 'on' : '') + '">Prüfungsmodus</button></div>' +
     '</div>' +
+    dailyCardHtml() +
     '<div class="lib-stats"><div class="stat"><b>' + done + ' / ' + FAELLE.length + '</b><span>Fälle bearbeitet</span></div><div class="stat"><b>' + sum + '</b><span>XP gesamt</span></div></div>' +
     (settings.filter !== 'alle' ? '<div class="section-h">' + list.length + ' Fälle · nur ' + settings.filter + ' <button id="lib-filter-reset" style="font:inherit;color:var(--accent);text-transform:none;letter-spacing:0">(alle zeigen)</button></div>' : '') +
     GRUPPEN.map(function (g) {
@@ -292,6 +294,7 @@ function renderLibrary() {
   $$('#seg-modus button').forEach(function (b) { b.onclick = function () { settings.modus = b.dataset.v; saveSettings(); renderLibrary(); }; });
   $$('.case').forEach(function (b) { b.onclick = function () { startCase(FAELLE.filter(function (f) { return f.id === b.dataset.id; })[0]); }; });
   var fr = $('#lib-filter-reset'); if (fr) fr.onclick = function () { settings.filter = 'alle'; saveSettings(); renderLibrary(); };
+  var dg = $('#daily-go'); if (dg) dg.onclick = startDaily;
   setBar('Zufälliger Fall', { noBack: true });
   window.scrollTo(0, 0);
 }
@@ -326,6 +329,7 @@ function render() {
     case 6: renderEval(); break;
     case 7: renderResult(); break;
   }
+  if (S.daily) dailyAfterRender();
   content.classList.remove('anim-in'); void content.offsetWidth; content.classList.add('anim-in');
   window.scrollTo({ top: 0 });
 }
@@ -860,6 +864,7 @@ function shareCard(f, total, label, lvlNr) {
 function go(step) { S.step = step; render(); }
 btnNext.addEventListener('click', function () {
   if (view === 'library') { startCase(randomCase()); return; }
+  if (S.daily && dailyStepDone()) { finishDaily(); return; }
   var f = S.fall;
   switch (S.step) {
     case 0: go(1); break;
@@ -906,6 +911,7 @@ btnNext.addEventListener('click', function () {
 });
 btnBack.addEventListener('click', function () {
   if (view === 'library') return;
+  if (S.daily) { if (dailyStepDone()) finishDaily(); else confirmDlg('Fall des Tages abbrechen?', 'Du kannst ihn heute jederzeit neu starten.', 'Abbrechen', renderLibrary); return; }
   if (S.step === 0 || S.step === 7) {
     if (S.step === 0 || S.recorded) { renderLibrary(); return; }
   }
@@ -918,9 +924,151 @@ btnBack.addEventListener('click', function () {
 });
 $('#hd-home').addEventListener('click', function () {
   if (view === 'library') return;
+  if (S && S.daily) { if (dailyStepDone()) finishDaily(); else confirmDlg('Fall des Tages abbrechen?', 'Du kannst ihn heute jederzeit neu starten.', 'Abbrechen', renderLibrary); return; }
   if (S && S.step > 0 && S.step < 7) confirmDlg('Fall verlassen?', 'Dein Fortschritt in diesem Fall geht verloren.', 'Verlassen', renderLibrary);
   else renderLibrary();
 });
+
+
+/* ============================================================
+   FALL DES TAGES + STREAK
+   Erscheint erst, wenn mindestens ein Fall komplett durchlaufen wurde.
+   Die Schrittwahl orientiert sich am Spinnennetz: schwächere Schritte
+   kommen häufiger dran (gewichtete, datumsgeseedete Zufallswahl).
+   Eigener Topf (cr-daily) – Highscores der Fälle bleiben unberührt.
+   ============================================================ */
+var DAILY_TASKS = [
+  { title: 'Finde die relevanten Hinweise', min: 2 },
+  { title: 'Ordne die Hinweise den Lebensbereichen zu', min: 2 },
+  { title: 'Baue die PESR-Diagnosen', min: 4 },
+  { title: 'Prüfe die SMART-Ziele', min: 2 },
+  { title: 'Formuliere die Maßnahmen (6 W)', min: 4 },
+  { title: 'Beurteile die Evaluation', min: 3 }
+];
+var DAILY_XP = 40;
+function dailyGet() { return store.get('cr-daily', null) || { count: 0, best: 0, last: null, days: {}, freezeWeek: null, freezeUsed: false, xp: 0 }; }
+function dailySave(d) { store.set('cr-daily', d); }
+function dailyActive() { return completedCount() >= 1; }
+/* Tagesgrenze 4 Uhr (Nachtdienst) */
+function dayKey(offsetDays) {
+  var d = new Date(); d.setHours(d.getHours() - 4); if (offsetDays) d.setDate(d.getDate() + offsetDays);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function weekKey() { var d = new Date(); d.setHours(d.getHours() - 4); var day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+function weekDays() { var d = new Date(); d.setHours(d.getHours() - 4); var day = (d.getDay() + 6) % 7; var out = []; for (var i = 0; i < 7; i++) out.push(dayKey(i - day)); return out; }
+function dailyFreezeLeft(d) { return d.freezeWeek === weekKey() && d.freezeUsed ? 0 : 1; }
+/* aktueller Streak unter Berücksichtigung von gestern / Freeze */
+function dailyStreak(d) {
+  if (!d.last) return 0;
+  if (d.last === dayKey(0) || d.last === dayKey(-1)) return d.count;
+  if (d.last === dayKey(-2) && dailyFreezeLeft(d)) return d.count;
+  return 0;
+}
+function seededRnd(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return function () { h += 0x6D2B79F5; var t = Math.imul(h ^ h >>> 15, 1 | h); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+/* Mittelwert je Schritt über alle gespielten Fälle (letzter Durchlauf) */
+function stepAverages() {
+  var hs = getHighscores(), sum = [0, 0, 0, 0, 0, 0], n = 0;
+  Object.keys(hs).forEach(function (k) { var a = hs[k].last || hs[k].steps; if (a && a.length === 6) { n++; a.forEach(function (v, i) { sum[i] += v; }); } });
+  return sum.map(function (v) { return n ? v / n : 50; });
+}
+function dailyTask() {
+  var key = dayKey(0), rnd = seededRnd(key + '|' + FAELLE.length), avg = stepAverages();
+  var w = avg.map(function (a) { return Math.pow(101 - Math.min(100, a), 1.5); }), tot = w.reduce(function (a, b) { return a + b; }, 0);
+  var r = rnd() * tot, step = 0; for (var i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) { step = i; break; } }
+  var hs = getHighscores();
+  var pool = FAELLE.slice().sort(function (a, b) { var ha = hs[hsKey(a)], hb = hs[hsKey(b)]; var va = ha && ha.last ? ha.last[step] : -1, vb = hb && hb.last ? hb.last[step] : -1; return va - vb; });
+  pool = pool.slice(0, Math.max(1, Math.ceil(pool.length / 3)));
+  var fall = pool[Math.floor(rnd() * pool.length)];
+  return { key: key, step: step, fall: fall };
+}
+function dailyWeekHtml(d, extra) {
+  var names = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], today = dayKey(0);
+  return '<div class="week">' + weekDays().map(function (k, i) {
+    var st = d.days[k], cls = '', inner = '';
+    if (st === 'frz') { cls = 'd'; inner = '❄'; } else if (st) { cls = 'd'; inner = '✓'; } else if (k > today) cls = 'f';
+    if (k === today) cls += ' t';
+    return '<div class="' + cls + '"><i>' + inner + '</i>' + names[i] + '</div>';
+  }).join('') + (extra || '') + '</div>';
+}
+function dailyCardHtml() {
+  if (!dailyActive() || exam()) return '';
+  var d = dailyGet(), today = dayKey(0), doneToday = d.days[today] && d.today && d.today.key === today;
+  var frz = '<div class="freeze">❄ Streak-Freeze: <b>' + dailyFreezeLeft(d) + ' übrig</b></div>';
+  if (doneToday) {
+    var t = d.today, n = dailyStreak(d), tf = FAELLE.filter(function (f) { return f.id === t.fall; })[0];
+    return '<div class="daily done anim-in"><div class="k">Fall des Tages · erledigt ✓</div><h3>' + n + ' ' + (n === 1 ? 'Tag' : 'Tage') + ' in Folge</h3>' +
+      '<p>' + esc(XP_LABELS[t.step]) + (tf ? ' bei ' + esc(shortName(tf).split(' · ')[0]) : '') + ' · ' + t.score + ' % · +' + t.xp + ' XP</p>' +
+      dailyWeekHtml(d) + frz + '</div>';
+  }
+  var task = dailyTask(), f = task.fall, info = DAILY_TASKS[task.step];
+  return '<div class="daily anim-in"><div class="k">Fall des Tages · ~' + info.min + ' Min</div><h3>' + esc(info.title) + '</h3>' +
+    '<p>' + esc(shortName(f)) + ' · ' + esc(((f.setting || '').split('/')[1] || f.setting || '').trim()) + ' · +' + DAILY_XP + ' XP</p>' +
+    dailyWeekHtml(d, '<button class="go" id="daily-go">Los ›</button>') + frz + '</div>';
+}
+function dailyHeader() {
+  var b = $('#btn-streak'); if (!b) return;
+  b.onclick = function () {
+    var d = dailyGet(), n = dailyStreak(d);
+    openSheet('<h3>🔥 ' + n + ' ' + (n === 1 ? 'Tag' : 'Tage') + ' in Folge</h3><p class="ctx-p">Längster Streak: ' + (d.best || 0) + ' Tage · ' + (d.xp || 0) + ' XP aus Tagesfällen</p>' +
+      '<div class="daily" style="margin:10px 0 0">' + dailyWeekHtml(d) + '<div class="freeze">❄ Freeze: <b>' + dailyFreezeLeft(d) + ' übrig</b> · 1× pro Woche</div></div>' +
+      '<p class="ctx-p" style="margin-top:10px">Der Fall des Tages greift häufiger die Schritte auf, die in deinem Profil (Spinnennetz) schwächer sind. Tagesgrenze ist 4 Uhr morgens.</p>');
+  };
+  if (!dailyActive()) { b.style.display = 'none'; return; }
+  b.style.display = ''; $('#streak-n').textContent = dailyStreak(dailyGet());
+}
+function startDaily() {
+  var task = dailyTask();
+  S = newCaseState(task.fall); S.daily = { step: task.step, key: task.key }; S.step = task.step + 1; view = 'case';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  render();
+}
+function dailyStepDone() {
+  if (!S || !S.daily) return false;
+  var all = function (arr) { return arr.every(function (x) { return x; }); };
+  switch (S.step) {
+    case 1: return S.cue.done;
+    case 2: return S.cluster.done;
+    case 3: return !S.pes.prio.stage && all(S.pes.done);
+    case 4: return all(S.smart.done);
+    case 5: return all(S.w.done);
+    case 6: return all(S.ev.done);
+  }
+  return false;
+}
+function dailyAfterRender() {
+  var f = S.fall;
+  var ctx = document.createElement('div'); ctx.className = 'daily-ctx';
+  ctx.innerHTML = '<span class="k">Fall des Tages</span><span class="who">' + esc(shortName(f)) + ' · ' + esc((f.setting || '').split('/')[0].trim()) + '</span><button type="button" id="daily-read">Fallbeispiel</button>';
+  content.insertBefore(ctx, content.firstChild);
+  $('#daily-read').onclick = function () {
+    openSheet('<h3>' + esc(f.titel) + '</h3>' + f.text.split(/\n\s*\n/).map(function (pz) { return '<p class="ctx-p">' + esc(pz.trim()) + '</p>'; }).join(''));
+  };
+  var done = dailyStepDone();
+  if (done) setBar('Fertig für heute ✓', { backIcon: 'home' });
+  else setBar(btnNext.textContent, { backIcon: 'home', disabled: btnNext.disabled });
+}
+function finishDaily() {
+  var d = dailyGet(), today = dayKey(0), step = S.daily.step;
+  var score = S.stepScores[step] || 0, xp = Math.round(score / 100 * DAILY_XP);
+  if (d.freezeWeek !== weekKey()) { d.freezeWeek = weekKey(); d.freezeUsed = false; }
+  if (!d.days[today]) {
+    if (d.last === dayKey(-1)) d.count++;
+    else if (d.last === dayKey(-2) && !d.freezeUsed) { d.freezeUsed = true; d.days[dayKey(-1)] = 'frz'; d.count++; }
+    else d.count = 1;
+    d.days[today] = true; d.last = today; d.xp = (d.xp || 0) + xp;
+    if (d.count > d.best) d.best = d.count;
+  }
+  d.today = { key: today, fall: S.fall.id, step: step, score: score, xp: xp };
+  /* alte Tage aufräumen */
+  Object.keys(d.days).forEach(function (k) { if (k < dayKey(-21)) delete d.days[k]; });
+  dailySave(d);
+  S = null; renderLibrary();
+  var n = d.count, ms = [3, 7, 14, 30, 50, 100].indexOf(n) !== -1;
+  setTimeout(function () { toast(ms ? '🔥 ' + n + ' Tage in Folge – stark!' : '+' + xp + ' XP · Streak: ' + n, true); }, 350);
+}
+
+/* Test-Hook (nur lesend/steuernd, keine UI) */
+window.__crt = { dayKey: dayKey, dailyTask: dailyTask, dailyFreezeLeft: dailyFreezeLeft, finishDailyWith: function (fall, step, score) { S = newCaseState(fall); S.daily = { step: step, key: dayKey(0) }; S.stepScores[step] = score; finishDaily(); }, setDayKey: function (fn) { dayKey = fn; } };
 
 /* ============================================================
    EINSTELLUNGEN

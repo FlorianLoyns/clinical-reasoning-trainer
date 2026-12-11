@@ -104,6 +104,7 @@ Der Trainer umfasst **11 Fälle** aus allen Vertiefungsbereichen der generalisti
 - **6 Level** – von Beobachter/in bis Clinical-Reasoning-Coach
 - **Streak-Anzeige** – zählt aufeinanderfolgende Schritte mit ≥ 70 % Ergebnis
 - **Highscore pro Fall** – speichert den besten Durchlauf lokal im Browser
+- **Fall des Tages + Tages-Streak** – erscheint, sobald ein Fall einmal komplett durchlaufen wurde: ein einzelner Schritt (ca. 2–4 Minuten) aus einem Fall, täglich neu. Welcher Schritt dran ist, richtet sich am Kompetenzprofil (Spinnennetz) aus – schwächere Schritte kommen häufiger vor, aber jeder Schritt kommt dran. Aufeinanderfolgende Tage bilden einen Streak (Flamme im Kopf); ein **Streak-Freeze** pro Woche fängt einen verpassten Tag ab. Tagesgrenze ist 4 Uhr morgens (Nachtdienst). Die Tagesfälle haben einen eigenen XP-Topf (`cr-daily`) und verändern die Highscores der Fälle nicht
 
 
 ## Eigene Fälle ergänzen
@@ -137,7 +138,7 @@ sw.js · manifest.json   PWA
 ```
 
 - Keine externen Ressourcen (keine CDN-Bibliotheken, keine Google Fonts, keine Tracker)
-- Rekorde, Reflexionsnotizen und Einstellungen liegen im localStorage – keine Daten verlassen das Gerät
+- Rekorde, Tages-Streak, Reflexionsnotizen und Einstellungen liegen im localStorage – keine Daten verlassen das Gerät
 - Mobile-first: Wisch-Karten für die Cues, Bottom-Sheets statt Drag & Drop, Daumen-Zone unten, Safe-Areas für iPhone
 - **Lern- und Prüfungsmodus**, **Pflegemodell wählbar** (ABEDL oder AEDL nach Krohwinkel, ATL nach Juchli – die Fälle sind identisch, nur die Bereichsnamen wechseln)
 - **Fallbibliothek** mit Direktlinks: `index.html#fall-kara-pneumonie` öffnet einen bestimmten Fall (praktisch für Arbeitsaufträge)

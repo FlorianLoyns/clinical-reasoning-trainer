@@ -379,3 +379,28 @@ footer.app-footer a { color:var(--muted); }
 
 /* Tastatur-Hinweis nur mit Maus/Tastatur */
 @media (hover:none) and (pointer:coarse) { .kbd-hint { display:none; } }
+
+/* ---------- Fall des Tages / Streak ---------- */
+.icon-btn.streak { display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; margin-right:6px; }
+.icon-btn.streak em { font-style:normal; font-size:15px; }
+.icon-btn.streak b { font-size:10px; font-weight:800; color:#b45309; margin-top:1px; }
+[data-theme="dark"] .icon-btn.streak b { color:#fbbf24; }
+.daily { position:relative; border-radius:var(--radius); padding:13px 14px 12px; margin:14px 0 0; color:#fff; background:var(--accent); box-shadow:0 8px 20px rgba(18,120,120,.25); }
+.daily .k { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; opacity:.8; }
+.daily h3 { margin:2px 0 0; font-size:17px; font-weight:800; letter-spacing:-.01em; color:#fff; }
+.daily p { margin:2px 0 0; font-size:13px; opacity:.9; line-height:1.4; }
+.daily .week { display:flex; gap:4px; margin:10px 0 0; align-items:center; justify-content:space-between; }
+.daily .week div { text-align:center; font-size:10px; font-weight:700; opacity:.85; width:27px; }
+.daily .week i { display:block; width:22px; height:22px; margin:0 auto 2px; border-radius:50%; border:2px solid rgba(255,255,255,.45); font-style:normal; line-height:18px; font-size:11px; color:var(--accent); }
+.daily .week .d i { background:#fff; border-color:#fff; }
+.daily .week .t i { border-color:#fde68a; box-shadow:0 0 0 3px rgba(253,230,138,.35); }
+.daily .week .f i { border-style:dashed; opacity:.6; }
+.daily .go { height:36px; padding:0 14px; margin-left:6px; border-radius:12px; border:0; background:#fff; color:var(--accent); font:inherit; font-weight:800; font-size:15px; white-space:nowrap; }
+.daily .go:active { transform:scale(.96); }
+.daily .freeze { display:flex; align-items:center; gap:6px; margin-top:9px; font-size:12px; opacity:.85; }
+.daily .freeze b { background:rgba(255,255,255,.18); padding:2px 8px; border-radius:999px; font-weight:700; white-space:nowrap; }
+.daily-ctx { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; margin:0 0 12px; border-radius:var(--radius-sm); background:var(--card); box-shadow:var(--shadow); font-size:13px; }
+.daily-ctx .k { font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+.daily-ctx .who { color:var(--muted); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.daily-ctx button { font:inherit; font-size:13px; font-weight:700; color:var(--accent); background:var(--muted-bg); border:0; border-radius:999px; padding:5px 11px; }
+.ctx-p { font-size:14px; line-height:1.5; margin:8px 0 0; }
