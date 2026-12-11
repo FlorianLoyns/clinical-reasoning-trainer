@@ -223,7 +223,7 @@ function setBar(nextLabel, opts) {
 }
 function ori(nr, what, next) {
   if (exam()) return '';
-  return '<details class="ori"><summary><span class="q">' + nr + '</span>Was passiert hier?<span class="chev">' + icon('chev', 16) + '</span></summary><div class="body">' + what + (next ? '<div class="next">Danach: ' + next + ' →</div>' : '') + '</div></details>';
+  return '<details class="ori"><summary><span class="row"><span class="q">' + nr + '</span><span class="lbl">Was passiert hier?</span><span class="chev">' + icon('chev', 16) + '</span></span></summary><div class="body">' + what + (next ? '<div class="next">Danach: ' + next + ' →</div>' : '') + '</div></details>';
 }
 function ringSvg(valuePct, size, stroke, color) {
   size = size || 118; stroke = stroke || 10; var r = (size - stroke) / 2, C = 2 * Math.PI * r;
@@ -455,7 +455,7 @@ function renderCueFeedback() {
 function fbRow(r) {
   var c = r.c, cls = r.ok ? 'ok' : (c.relevant ? 'miss' : 'bad');
   var lab = r.ok ? (c.relevant ? 'Richtig: relevant' : 'Richtig: Kontext') : (c.relevant ? 'Übersehen – war relevant' : 'Fälschlich markiert – ist Kontext');
-  return '<details class="fb ' + cls + '"><summary><span class="m">' + (r.ok ? '✓' : '!') + '</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></summary><div class="why"><b>' + lab + '.</b> ' + c.grund + '</div></details>';
+  return '<details class="fb ' + cls + '"><summary><span class="row"><span class="m">' + (r.ok ? '✓' : '!') + '</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></span></summary><div class="why"><b>' + lab + '.</b> ' + c.grund + '</div></details>';
 }
 
 /* ============================================================
@@ -516,10 +516,10 @@ function renderClusterFeedback(defs) {
     inZone.forEach(function (id) {
       var c = cueById(id), ok = c.cluster === d.id;
       var corr = ok ? null : defs.filter(function (x) { return x.id === c.cluster; })[0];
-      html += '<details class="fb ' + (ok ? 'ok' : 'bad') + '"><summary><span class="m">' + (ok ? '✓' : '✗') + '</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></summary><div class="why">' + (ok ? '' : '<b>Gehört zu: ' + esc(corr ? corr.name : '?') + '.</b> ') + c.clusterGrund + '</div></details>';
+      html += '<details class="fb ' + (ok ? 'ok' : 'bad') + '"><summary><span class="row"><span class="m">' + (ok ? '✓' : '✗') + '</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></span></summary><div class="why">' + (ok ? '' : '<b>Gehört zu: ' + esc(corr ? corr.name : '?') + '.</b> ') + c.clusterGrund + '</div></details>';
     });
     missing.forEach(function (id) {
-      var c = cueById(id); if (!S.cluster.assign[id]) html += '<details class="fb miss"><summary><span class="m">!</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></summary><div class="why"><b>Fehlt hier – wurde nicht zugeordnet.</b> ' + c.clusterGrund + '</div></details>';
+      var c = cueById(id); if (!S.cluster.assign[id]) html += '<details class="fb miss"><summary><span class="row"><span class="m">!</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></span></summary><div class="why"><b>Fehlt hier – wurde nicht zugeordnet.</b> ' + c.clusterGrund + '</div></details>';
     });
   });
   html += '<div class="box info"><strong>Bevor du weitergehst:</strong> Welcher Bereich ist jetzt zuerst wichtig? Hilfreiche Reihenfolge: akut → potenzielle Risiken → chronische und psychosoziale Probleme.</div>';

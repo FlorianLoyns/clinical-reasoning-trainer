@@ -95,11 +95,13 @@ main { flex:1; padding:14px 18px calc(var(--bar-h) + 24px + env(safe-area-inset-
 
 /* Orientierung (zuklappbar) */
 .ori { border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--card); margin-bottom:12px; }
-.ori summary { list-style:none; display:flex; align-items:center; gap:10px; padding:10px 14px; font-size:14px; font-weight:600; cursor:pointer; }
+.ori summary { list-style:none; display:block; padding:10px 14px; font-size:14px; font-weight:600; cursor:pointer; }
+.ori summary .row { display:flex; align-items:center; gap:10px; }
+.ori summary .lbl { flex:1; }
 .ori summary::-webkit-details-marker { display:none; }
 .ori summary .q { width:24px; height:24px; border-radius:8px; background:var(--accent-soft); color:var(--accent-2); display:flex; align-items:center; justify-content:center; line-height:1; padding:0; font-weight:800; font-size:13px; flex:none; font-variant-numeric:tabular-nums; }
 [data-theme="dark"] .ori summary .q { color:var(--accent); }
-.ori summary .chev { margin-left:auto; color:var(--muted); transition:transform .2s; }
+.ori summary .chev { margin-left:0; color:var(--muted); transition:transform .2s; }
 .ori[open] summary .chev { transform:rotate(180deg); }
 .ori .body { padding:0 14px 12px 48px; font-size:14px; color:var(--muted); line-height:1.5; }
 .ori .body .next { margin-top:6px; font-style:italic; font-size:13px; }
@@ -186,7 +188,9 @@ main { flex:1; padding:14px 18px calc(var(--bar-h) + 24px + env(safe-area-inset-
 .ring .v b { font-size:30px; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
 .ring-cap { text-align:center; font-size:13px; color:var(--muted); margin:6px 0 10px; }
 .fb { background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); margin-bottom:8px; overflow:hidden; }
-.fb summary { list-style:none; display:flex; gap:12px; align-items:flex-start; padding:12px 14px; font-size:15px; font-weight:600; cursor:pointer; }
+.fb summary { list-style:none; display:block; padding:12px 14px; font-size:15px; font-weight:600; cursor:pointer; }
+.fb summary .row { display:flex; gap:12px; align-items:flex-start; }
+.fb summary .row > span:nth-child(2) { flex:1; }
 .fb summary::-webkit-details-marker { display:none; }
 .fb .m { width:24px; height:24px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; line-height:1; font-size:13px; font-weight:800; margin-top:1px; }
 .fb.ok .m { background:var(--ok-soft); color:var(--ok); } .fb.bad .m { background:var(--bad-soft); color:var(--bad); } .fb.miss .m { background:var(--warn-soft); color:var(--warn); }
@@ -370,3 +374,7 @@ footer.app-footer a { color:var(--muted); }
 .grp-h .grp-ic { width:26px; height:26px; border-radius:8px; background:var(--accent-soft); color:var(--accent-2); display:grid; place-items:center; flex:none; }
 [data-theme="dark"] .grp-h .grp-ic { color:var(--accent); }
 .grp-h .grp-n { margin-left:auto; font-size:12px; font-weight:600; color:var(--muted); }
+
+/* Safari/Inter: Ziffern in runden Zählern optisch zentrieren (Glyphe sitzt sonst 1–2 px zu tief) */
+.ori summary .q, .fb .m, .tab .c, .slot .letter, .opt .letter, .refl .qm, .stat b, .ring .v b { padding-bottom:2px; box-sizing:border-box; }
+.ori summary .q, .fb .m, .tab .c, .slot .letter, .opt .letter, .refl .qm { line-height:1; }
