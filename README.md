@@ -13,13 +13,13 @@ Klicken Sie hier zum Ausprobieren: [index.html](https://florianloyns.github.io/c
 
 ---
 
-| Step 1: Situation erfassen | Step 4: Pflegediagnose (PESR) | Ergebnis & XP |
-|:---:|:---:|:---:|
-| ![Situation](docs/screenshot-situation.png) | ![PESR](docs/screenshot-pesr.png) | ![Ergebnis](docs/screenshot-ergebnis.png) |
+| Schritt 1: Situation | Schritt 2: Cues wischen | Schritt 3: Clustern | Schritt 4: PESR | Ergebnis |
+|:---:|:---:|:---:|:---:|:---:|
+| ![Situation](docs/screenshot-situation.png) | ![Cues](docs/screenshot-cues.png) | ![Clustern](docs/screenshot-cluster.png) | ![PESR](docs/screenshot-pesr.png) | ![Ergebnis](docs/screenshot-ergebnis.png) |
 
 ---
 
-> Ein interaktives Lernwerkzeug für die generalistische Pflegeausbildung. Der Trainer führt Lernende Schritt für Schritt durch klinisches Pflegedenken – von der Situationserfassung über Pflegediagnose und Maßnahmenplanung bis zur Evaluation. Alles in einer einzigen HTML-Datei, ohne Installation, offline nutzbar.
+> Ein interaktives Lernwerkzeug für die generalistische Pflegeausbildung. Der Trainer führt Lernende Schritt für Schritt durch klinisches Pflegedenken – von der Situationserfassung über Pflegediagnose und Maßnahmenplanung bis zur Evaluation. Ohne Installation und ohne Server, offline nutzbar, als App installierbar.
 
 ---
 
@@ -57,7 +57,7 @@ Der Trainer orientiert sich am Pflegeprozess nach Fiechter und Meier (1981) sowi
 
 1. **Situation erfassen** – Fall lesen und Überblick gewinnen
 2. **Cues erkennen** – pflegerisch relevante Hinweise auswählen
-3. **Informationen clustern** – Hinweise nach ATL thematisch ordnen
+3. **Informationen clustern** – Hinweise nach ABEDL (Krohwinkel) oder ATL (Juchli) thematisch ordnen
 4. **Pflegediagnose (PESR)** – Problem, Etiologie, Symptome/Zeichen und Ressourcen zuordnen; Priorisierungsregel: akute vor potenziellen vor chronischen Problemen
 5. **Ziele prüfen (SMART)** – Ziele fachlich bewerten
 6. **Maßnahmen planen (6 W)** – Wer, Was, Wann, Wie oft, Womit, Wie?
@@ -108,29 +108,45 @@ Der Trainer umfasst **11 Fälle** aus allen Vertiefungsbereichen der generalisti
 
 ## Eigene Fälle ergänzen
 
-Die Falldaten stehen als JavaScript-Objekte direkt in der HTML-Datei (Suche nach `const fall1 =`). Struktur pro Fall:
+Die Falldaten liegen in `js/data/faelle.js` (ein Objekt pro Fall, `const fall1 =` …). Struktur pro Fall:
 
-- `titel`, `setting`, `schwierigkeit`, `text` – Fallbeschreibung und Metadaten
+- `id` (für Direktlinks), `titel`, `setting`, `schwierigkeit`, `text` – Fallbeschreibung und Metadaten
 - `cues` – Hinweise mit `relevant: true/false` und Feedback
-- `cluster` – ATL-Zuordnung nach Juchli (12 ATLs) mit Zielzonen
-- `pes` – PESR-Diagnosen mit Drag-and-Drop-Feldern (P, E, S, R, X als Distraktoren) und `prioritaet`-Feld (akut / potenziell / chronisch)
+- `clusters` – Bereiche in ATL-Benennung (werden bei Bedarf automatisch in ABEDL übersetzt, siehe `js/data/modelle.js`)
+- `pes` – PESR-Bausteine (P, E, S, R, X als Distraktor) und `prioritaet`-Feld (akut / potenziell / chronisch)
 - `smartZiele` – je 3 Optionen pro Cluster, eine SMART-konform
-- `sechsW` – Lückentext mit Dropdown-Auswahl (Wer / Was / Wann / Wie oft / Womit / Wie)
+- `sechsW` – Satzbauer mit Lücken (Wer / Was / Wann / Wie oft / Womit / Wie)
 - `evaluation` – Zielerreichung, Maßnahmenanpassung, Begründung
 
-Neue Fälle werden ins `faelle`-Array aufgenommen und sind sofort spielbar. Tooltips, Level-System und Oberfläche passen sich automatisch an.
+Neue Fälle werden ins `window.FAELLE`-Array am Dateiende aufgenommen und sind sofort spielbar. Tooltips, Level-System und Oberfläche passen sich automatisch an.
 
 
 ## Technisches
 
-Eine einzelne HTML-Datei – kein Build, kein Framework, kein Server, keine externen Abhängigkeiten. Läuft vollständig im Browser, auch offline.
+Kein Build, kein Framework, kein Server, keine externen Abhängigkeiten. Läuft vollständig im Browser, auch offline.
+
+```
+index.html              Hülle (Header, Fortschritt, Inhalt, Bottom-Bar, Sheet, Dialog)
+css/app.css             Gestaltung, Design-Tokens (hell/dunkel), mobile-first
+js/app.js               Zustand, Navigation, Auswertung, alle Bildschirme
+js/data/faelle.js       die 11 Fälle (Inhalte, CC BY-SA 4.0)
+js/data/modelle.js      ATL ↔ ABEDL: Bereichsnamen, Icons, Übersetzung, Ablenker-Cluster
+js/data/fachbegriffe.js Tooltips
+fonts/inter-var.woff2   Schrift (lokal)
+sw.js · manifest.json   PWA
+```
 
 - Keine externen Ressourcen (keine CDN-Bibliotheken, keine Google Fonts, keine Tracker)
-- Highscores und Filtereinstellungen werden lokal im Browser gespeichert (localStorage) – keine Daten verlassen das Gerät
-- Mobile- und touchoptimiert
-- **Dark Mode** – per Klick auf das Logo umschaltbar, respektiert die Systempräferenz, Einstellung wird gespeichert
-- **PWA (Progressive Web App)** – auf iPhone und Android als App installierbar, danach auch offline nutzbar
+- Rekorde, Reflexionsnotizen und Einstellungen liegen im localStorage – keine Daten verlassen das Gerät
+- Mobile-first: Wisch-Karten für die Cues, Bottom-Sheets statt Drag & Drop, Daumen-Zone unten, Safe-Areas für iPhone
+- **Lern- und Prüfungsmodus**, **Pflegemodell wählbar** (ABEDL nach Krohwinkel oder ATL nach Juchli – die Fälle sind identisch, nur die Bereichsnamen wechseln)
+- **Fallbibliothek** mit Direktlinks: `index.html#fall-kara-pneumonie` öffnet einen bestimmten Fall (praktisch für Arbeitsaufträge)
+- **Dark Mode** – folgt der Systemeinstellung, in den Einstellungen umschaltbar
+- **PWA** – installierbar, danach offline nutzbar; Assets werden im Hintergrund aktualisiert
 
+### Als native App (iOS / Android)
+
+Die Trennung in Hülle, Daten und Logik ist so gewählt, dass der Ordner unverändert in eine [Capacitor](https://capacitorjs.com)-Hülle passt (`npx cap add ios`, `webDir` auf dieses Verzeichnis). Was dann noch zu tun wäre: Web-Share-API gegen das Capacitor-Share-Plugin tauschen, localStorage optional durch Preferences ersetzen, Statusleisten-Farbe setzen. Keine Änderung an Fällen oder Logik nötig.
 
 ### Als App auf dem iPhone installieren
 

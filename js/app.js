@@ -1,0 +1,969 @@
+/* ============================================================
+   CLINICAL-REASONING-TRAINER – App (mobile-first)
+   ------------------------------------------------------------
+   Schichten:  js/data/*.js  = Inhalte (Fälle, Modelle, Begriffe)
+               js/app.js     = Zustand, Logik, Darstellung
+               css/app.css   = Gestaltung
+   Keine Build-Tools, keine externen Abhängigkeiten – läuft als
+   PWA und lässt sich unverändert in eine Capacitor-Hülle (iOS/
+   Android) packen.
+   ============================================================ */
+(function () {
+'use strict';
+
+var FAELLE = window.FAELLE || [];
+var FACH = window.FACHBEGRIFFE || {};
+var MODELLE = window.MODELLE;
+
+/* ---------- kleine Helfer ---------- */
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function shuffle(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+function initials(titel) {
+  var name = String(titel).replace(/^(Frau|Herr)\s+/, '').split(',')[0].trim().split(/\s+/);
+  return (name[0] ? name[0][0] : '') + (name.length > 1 ? name[name.length - 1][0] : '');
+}
+function shortName(fall) {
+  var t = fall.titel.split(',');
+  var alter = (t[1] || '').trim().replace(' Jahre', ' J.');
+  return t[0] + (alter ? ' · ' + alter : '');
+}
+function normDiff(f) {
+  var d = String(f.schwierigkeit || 'mittel').toLowerCase();
+  if (d.indexOf('leicht') !== -1 || d.indexOf('einfach') !== -1) return 'leicht';
+  if (d.indexOf('schwer') !== -1) return 'schwer';
+  return 'mittel';
+}
+var store = {
+  get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  raw: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  rawSet: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+/* ---------- Icons (inline SVG, 24×24, Stroke) ---------- */
+var ICONS = {
+  moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
+  walk: 'M13 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 22l1.5-6 2.5 2 .5 4M7 13l2-5 3.5 1 2 3h2.5M10.5 9l-3 2.5v3',
+  drop: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+  food: 'M4 3v8a3 3 0 0 0 3 3v7M7 3v8M10 3v8M17 3c-2 0-3 3-3 7v2h3v9',
+  toilet: 'M6 3h8v8H6zM6 11h12a6 6 0 0 1-6 6H8l-1 4',
+  thermo: 'M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z',
+  lungs: 'M12 4v9M9 8c-3 0-5 3-5 7v3h5V8zM15 8c3 0 5 3 5 7v3h-5V8z',
+  shield: 'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z',
+  clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 7v5l3 2',
+  chat: 'M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-4.5A8 8 0 1 1 21 12z',
+  person: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  spark: 'M12 2l2 7 7 2-7 2-2 7-2-7-7-2 7-2z',
+  people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20a7 7 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-5-6.7',
+  shirt: 'M8 3l4 2 4-2 5 4-3 3-1-1v12H7V9L6 10 3 7z',
+  pain: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  dot: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z',
+  check: 'M20 6L9 17l-5-5',
+  x: 'M18 6L6 18M6 6l12 12',
+  undo: 'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-2',
+  chev: 'M6 9l6 6 6-6',
+  share: 'M4 12v8h16v-8M12 3v13M8 7l4-4 4 4',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  sun: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  shuffle: 'M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5',
+  home: 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z'
+};
+function icon(name, size) {
+  var d = ICONS[name] || ICONS.dot; size = size || 24;
+  return '<svg class="ic" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+}
+
+/* ---------- Fachbegriffe ---------- */
+function fach(term, display) {
+  var tip = FACH[term] || '';
+  if (!tip) return esc(display || term);
+  return '<span class="fach" tabindex="0"><span class="fach-tip">' + tip + '</span>' + esc(display || term) + '</span>';
+}
+function placeTip(el) {
+  var tip = el && el.querySelector('.fach-tip'); if (!tip) return;
+  tip.style.setProperty('--shift', '0px'); el.classList.remove('unten');
+  var r = tip.getBoundingClientRect(); if (!r.width) return;
+  var rand = 12, vw = document.documentElement.clientWidth, shift = 0;
+  if (r.left < rand) shift = rand - r.left; else if (r.right > vw - rand) shift = (vw - rand) - r.right;
+  tip.style.setProperty('--shift', Math.round(shift) + 'px');
+  if (r.top < rand) el.classList.add('unten');
+}
+['mouseover', 'focusin'].forEach(function (ev) {
+  document.addEventListener(ev, function (e) { var t = e.target.closest && e.target.closest('.fach'); if (t) placeTip(t); });
+});
+document.addEventListener('click', function (e) {
+  var target = e.target.closest('.fach');
+  $$('.fach.active').forEach(function (el) { if (el !== target) el.classList.remove('active'); });
+  if (target) { target.classList.toggle('active'); if (target.classList.contains('active')) placeTip(target); e.preventDefault(); }
+});
+
+/* ---------- Einstellungen ---------- */
+var settings = store.get('cr-settings', null) || { modus: 'lernen', modell: 'abedl', filter: 'alle' };
+// Rückwärtskompatibel: alter Filter-Schlüssel
+if (!store.get('cr-settings', null)) { var oldF = store.raw('fallFilter'); if (oldF) settings.filter = oldF; }
+function saveSettings() { store.set('cr-settings', settings); }
+function modell() { return settings.modell === 'atl' ? 'atl' : 'abedl'; }
+function modellKurz() { return MODELLE[modell()].kurz; }
+function exam() { return settings.modus === 'pruefung'; }
+
+/* ---------- Highscores (kompatibel zur alten Version) ---------- */
+function hsKey(fall) { return fall.titel.replace(/[^a-zA-Z0-9]/g, '_'); }
+function getHighscores() { return store.get('cr-trainer-highscores', {}) || {}; }
+function getHighscore(fall) { return getHighscores()[hsKey(fall)] || null; }
+function saveResult(fall, xp, steps) {
+  var hs = getHighscores(), k = hsKey(fall), prev = hs[k];
+  var isRecord = !prev || xp > prev.xp;
+  var entry = prev || { titel: fall.titel };
+  if (isRecord) { entry.xp = xp; entry.steps = steps.slice(); entry.date = new Date().toLocaleDateString('de-DE'); }
+  entry.last = steps.slice(); entry.lastXP = xp; entry.runs = (entry.runs || 0) + 1;
+  hs[k] = entry; store.set('cr-trainer-highscores', hs);
+  return isRecord;
+}
+function completedCount() { return Object.keys(getHighscores()).length; }
+
+/* ---------- Konstanten ---------- */
+var XP_MAX = [100, 100, 150, 100, 150, 100]; // Cues, Cluster, PESR, SMART, 6W, Eval
+var XP_TOTAL = 700;
+var STREAK_PASS = 70;
+var STEPS = ['Situation', 'Cues erkennen', 'Clustern', 'PESR-Diagnose', 'SMART-Ziel', '6-W-Maßnahme', 'Evaluation'];
+var XP_LABELS = ['Cues erkennen', 'Clustern', 'PESR-Diagnosen', 'SMART-Ziele', '6-W-Maßnahmen', 'Evaluation'];
+var LEVELS = [
+  { min: 0, label: 'Beobachter/in' }, { min: 120, label: 'Hinweis-Detektiv/in' }, { min: 240, label: 'Strukturierer/in' },
+  { min: 360, label: 'Diagnostiker/in' }, { min: 500, label: 'Pflegeplan-Profi' }, { min: 630, label: 'Clinical-Reasoning-Coach' }
+];
+var PRIO_OPTIONS = ['Akutes Problem', 'Potenzielles Problem', 'Chronisches Problem'];
+var PRIO_ORDER = { 'Akutes Problem': 1, 'Potenzielles Problem': 2, 'Chronisches Problem': 3 };
+
+/* ---------- DOM ---------- */
+var content = $('#content'), btnNext = $('#btnNext'), btnBack = $('#btnBack'), hd = $('#hd');
+
+/* ---------- Zustand ---------- */
+var view = 'library';   // 'library' | 'case'
+var S = null;           // Fallzustand
+var itemMax = function (step, n) { return Math.round(XP_MAX[step] / Math.max(1, n)); };
+
+function newCaseState(fall) {
+  var rel = fall.cues.filter(function (c) { return c.relevant; });
+  return {
+    fall: fall, step: 0, maxStep: 0, xp: 0, streak: 0, bestStreak: 0, recorded: false, newRecord: false,
+    stepScores: [0, 0, 0, 0, 0, 0],
+    cue: { order: shuffle(fall.cues.map(function (c) { return c.id; })), idx: 0, ans: {}, hist: [], done: false },
+    cluster: { order: shuffle(rel.map(function (c) { return c.id; })), assign: {}, done: false, tab: 'open',
+               distraktor: window.distraktorBereiche(fall, modell(), 1) },
+    pes: { i: 0, assign: fall.pes.map(function () { return {}; }), done: fall.pes.map(function () { return false; }),
+           scores: fall.pes.map(function () { return 0; }), frei: fall.pes.map(function () { return ''; }),
+           shuffles: fall.pes.map(function (p) { return shuffle(p.bausteine); }),
+           prio: { stage: false, sel: {}, checked: false, fehlerSel: null, order: shuffle(fall.pes.map(function (_, i) { return i; })),
+                   fehlerOrder: shuffle(['pe', 'none', 'sr']) } },
+    smart: { i: 0, sel: fall.smartZiele.map(function () { return null; }), done: fall.smartZiele.map(function () { return false; }),
+             scores: fall.smartZiele.map(function () { return 0; }), shuffles: fall.smartZiele.map(function (s) { return shuffle(s.optionen); }) },
+    w: { i: 0, sel: fall.sechsW.map(function () { return {}; }), done: fall.sechsW.map(function () { return false; }),
+         scores: fall.sechsW.map(function () { return 0; }),
+         shuffles: fall.sechsW.map(function (sw) { var o = {}; sw.teile.forEach(function (t) { if (t.luecke) o[t.id] = shuffle(t.optionen); }); return o; }) },
+    ev: { i: 0, sel: fall.evaluation.map(function () { return {}; }), done: fall.evaluation.map(function () { return false; }),
+          scores: fall.evaluation.map(function () { return 0; }) }
+  };
+}
+
+/* ---------- Toast / Dialog / Sheet ---------- */
+var toastT;
+function toast(msg, xp) {
+  var t = $('#toast'); t.textContent = msg; t.classList.toggle('xp', !!xp); t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, xp ? 1100 : 2200);
+}
+function confirmDlg(title, msg, okLabel, onOk) {
+  var d = $('#dlg'); $('#dlg-title').textContent = title; $('#dlg-msg').textContent = msg; $('#dlg-ok').textContent = okLabel || 'OK';
+  d.classList.add('open');
+  var close = function () { d.classList.remove('open'); };
+  $('#dlg-ok').onclick = function () { close(); onOk(); };
+  $('#dlg-cancel').onclick = close;
+  d.onclick = function (e) { if (e.target === d) close(); };
+}
+function openSheet(html, mount) {
+  var s = $('#sheet'); s.innerHTML = '<div class="grab"></div>' + html;
+  $('#sheet-bg').classList.add('on'); s.classList.add('on');
+  if (mount) mount(s);
+}
+function closeSheet() { $('#sheet-bg').classList.remove('on'); $('#sheet').classList.remove('on'); }
+$('#sheet-bg').addEventListener('click', closeSheet);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+/* ---------- XP / Streak ---------- */
+function award(step, score, nItems) {
+  var earned = Math.round(score / 100 * itemMax(step, nItems));
+  S.xp += earned; $('#xp').textContent = S.xp;
+  if (!exam()) toast(earned > 0 ? '+' + earned + ' XP' : '0 XP – schau dir die Begründung an', true);
+  if (score >= STREAK_PASS) { S.streak++; if (S.streak > S.bestStreak) S.bestStreak = S.streak; }
+  else S.streak = 0;
+}
+
+/* ---------- Header / Fortschritt ---------- */
+function setHeader() {
+  if (view === 'library') {
+    hd.classList.add('lib'); $('#hd-sub').textContent = 'Klinisches Urteilen in der Pflege'; return;
+  }
+  hd.classList.remove('lib');
+  $('#hd-sub').textContent = shortName(S.fall) + ' · ' + (S.fall.setting || '').split('/')[0].trim();
+  var step = S.step;
+  $('#prog').innerHTML = STEPS.map(function (_, i) { return '<i class="' + (step === 7 || i < step ? 'done' : i === step ? 'now' : '') + '"></i>'; }).join('');
+  $('#prog-txt').innerHTML = step === 7 ? '<b>Ergebnis</b> · ' + esc(S.fall.titel.split(',')[0]) : '<b>Schritt ' + (step + 1) + ' von 7</b> · ' + STEPS[step];
+  $('#xp').textContent = S.xp;
+  $('#xp-pill').style.display = exam() ? 'none' : '';
+}
+function setBar(nextLabel, opts) {
+  opts = opts || {};
+  btnNext.textContent = nextLabel; btnNext.disabled = !!opts.disabled;
+  btnBack.style.visibility = opts.noBack ? 'hidden' : 'visible';
+  btnBack.innerHTML = opts.backIcon === 'home' ? icon('home', 20) : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+  btnBack.setAttribute('aria-label', opts.backIcon === 'home' ? 'Zur Fallübersicht' : 'Zurück');
+}
+function ori(nr, what, next) {
+  if (exam()) return '';
+  return '<details class="ori"><summary><span class="q">' + nr + '</span>Was passiert hier?<span class="chev">' + icon('chev', 16) + '</span></summary><div class="body">' + what + (next ? '<div class="next">Danach: ' + next + ' →</div>' : '') + '</div></details>';
+}
+function ringSvg(valuePct, size, stroke, color) {
+  size = size || 118; stroke = stroke || 10; var r = (size - stroke) / 2, C = 2 * Math.PI * r;
+  return '<svg width="' + size + '" height="' + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--line-strong)" stroke-width="' + stroke + '"/><circle class="ring-v" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + (color || 'var(--accent)') + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-off="' + (C * (1 - valuePct / 100)) + '" style="transition:stroke-dashoffset 1s ease-out"/></svg>';
+}
+function animateRings() {
+  requestAnimationFrame(function () { requestAnimationFrame(function () {
+    $$('.ring-v').forEach(function (c) { c.style.strokeDashoffset = c.getAttribute('data-off'); });
+  }); });
+}
+
+/* ============================================================
+   FALLBIBLIOTHEK
+   ============================================================ */
+function filtered() {
+  var f = settings.filter || 'alle';
+  var out = f === 'alle' ? FAELLE.slice() : FAELLE.filter(function (x) { return normDiff(x) === f; });
+  return out.length ? out : FAELLE.slice();
+}
+function renderLibrary() {
+  view = 'library'; setHeader();
+  document.body.classList.toggle('exam', exam());
+  try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  var hs = getHighscores(), done = completedCount();
+  var sum = 0; Object.keys(hs).forEach(function (k) { sum += hs[k].xp || 0; });
+  var list = filtered();
+  content.innerHTML =
+    '<div class="lib-hero anim-in"><h2>Wähle einen Fall</h2><p>' + (exam()
+      ? 'Prüfungsmodus: keine Hilfen, Auswertung erst am Ende.'
+      : 'Clinical Reasoning in 7 Schritten – vom Fallbeispiel bis zur Evaluation. Cluster nach ' + fach(modellKurz()) + '.') + '</p></div>' +
+    '<div class="lib-tools">' +
+      '<div class="seg" id="seg-modus"><button data-v="lernen" class="' + (!exam() ? 'on' : '') + '">Lernmodus</button><button data-v="pruefung" class="' + (exam() ? 'on' : '') + '">Prüfungsmodus</button></div>' +
+      '<div class="seg sm" id="seg-filter">' + ['alle', 'leicht', 'mittel', 'schwer'].map(function (f) { return '<button data-v="' + f + '" class="' + (settings.filter === f ? 'on' : '') + '">' + (f === 'alle' ? 'Alle' : f[0].toUpperCase() + f.slice(1)) + '</button>'; }).join('') + '</div>' +
+    '</div>' +
+    '<div class="lib-stats"><div class="stat"><b>' + done + ' / ' + FAELLE.length + '</b><span>Fälle bearbeitet</span></div><div class="stat"><b>' + sum + '</b><span>XP gesamt</span></div></div>' +
+    '<div class="section-h">' + list.length + ' Fälle' + (settings.filter !== 'alle' ? ' · ' + settings.filter : '') + '</div>' +
+    list.map(function (f) {
+      var h = hs[hsKey(f)], d = normDiff(f);
+      return '<button class="case" data-id="' + esc(f.id) + '">' +
+        '<div class="avatar">' + esc(initials(f.titel)) + '</div>' +
+        '<div class="body"><div class="name">' + esc(shortName(f)) + '</div><div class="meta"><span class="diff ' + d + '"></span>' + esc(d) + ' · ' + esc(f.setting || '') + '</div></div>' +
+        '<div class="right">' + (h ? '<div class="mini-ring">' + ringSvg(h.xp / XP_TOTAL * 100, 34, 4) + '</div><div class="best">' + h.xp + ' XP</div>' : '<span class="new">Neu</span>') + '</div>' +
+      '</button>';
+    }).join('') +
+    '<footer class="app-footer"><a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum</a> · Inhalte CC BY-SA 4.0 · Code MIT</footer>';
+  animateRings();
+  $$('#seg-modus button').forEach(function (b) { b.onclick = function () { settings.modus = b.dataset.v; saveSettings(); renderLibrary(); }; });
+  $$('#seg-filter button').forEach(function (b) { b.onclick = function () { settings.filter = b.dataset.v; saveSettings(); renderLibrary(); }; });
+  $$('.case').forEach(function (b) { b.onclick = function () { startCase(FAELLE.filter(function (f) { return f.id === b.dataset.id; })[0]); }; });
+  setBar('Zufälliger Fall', { noBack: true });
+  window.scrollTo(0, 0);
+}
+function randomCase(exclude) {
+  var pool = filtered().filter(function (f) { return !exclude || f !== exclude; });
+  if (!pool.length) pool = filtered();
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function startCase(fall) {
+  if (!fall) return;
+  S = newCaseState(fall); view = 'case';
+  try { history.replaceState(null, '', '#fall-' + fall.id); } catch (e) {}
+  render();
+}
+
+/* ============================================================
+   RENDER-DISPATCH
+   ============================================================ */
+function render() {
+  if (view === 'library') { renderLibrary(); return; }
+  S.maxStep = Math.max(S.maxStep, S.step);
+  document.body.classList.toggle('exam', exam());
+  setHeader();
+  document.documentElement.style.setProperty('--hd-h', hd.offsetHeight + 'px');
+  switch (S.step) {
+    case 0: renderSituation(); break;
+    case 1: (S.cue.done && !exam()) ? renderCueFeedback() : renderCues(); break;
+    case 2: renderCluster(); break;
+    case 3: S.pes.prio.stage ? renderPrio() : renderPES(); break;
+    case 4: renderSMART(); break;
+    case 5: renderSechsW(); break;
+    case 6: renderEval(); break;
+    case 7: renderResult(); break;
+  }
+  content.classList.remove('anim-in'); void content.offsetWidth; content.classList.add('anim-in');
+  window.scrollTo({ top: 0 });
+}
+
+/* ============================================================
+   SCHRITT 1 – Situation
+   ============================================================ */
+function renderSituation() {
+  var f = S.fall, d = normDiff(f), hs = getHighscore(f);
+  content.innerHTML =
+    '<h2 class="step-title">Situation erfassen</h2>' +
+    ori(1, 'Du sammelst Informationen – wie bei einer Übergabe oder Aufnahme. Ziel: einen Überblick über die Gesamtsituation gewinnen, bevor du bewertest.', 'Relevantes von Irrelevantem trennen') +
+    '<div class="card">' +
+      '<div class="patient"><div class="avatar">' + esc(initials(f.titel)) + '</div><div><div class="name">' + esc(f.titel.split(',')[0]) + '</div><div class="badges"><span class="badge">' + esc((f.titel.split(',')[1] || '').trim()) + '</span><span class="badge">' + esc(f.setting || '') + '</span><span class="badge ' + d + '">' + d + '</span></div></div></div>' +
+      '<div class="falltext">' + f.text.split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('') + '</div>' +
+    '</div>' +
+    (exam() ? '' : '<p class="small" style="margin-top:12px;text-align:center">Lies aufmerksam: Relevante und weniger relevante Informationen sind bewusst gemischt.</p>') +
+    (hs ? '<div class="lib-stats"><div class="stat"><b>' + hs.xp + ' <span style="font-size:12px;color:var(--muted)">/ 700</span></b><span>Dein Rekord</span></div><div class="stat"><b>' + (hs.runs || 1) + '×</b><span>bearbeitet</span></div></div>' : '');
+  setBar('Weiter zu den Hinweisen', { backIcon: 'home' });
+}
+
+/* ============================================================
+   SCHRITT 2 – Cues (Swipe)
+   ============================================================ */
+function cueById(id) { return S.fall.cues.filter(function (c) { return c.id === id; })[0]; }
+function renderCues() {
+  var n = S.cue.order.length;
+  content.innerHTML =
+    '<h2 class="step-title">Relevante Hinweise erkennen</h2>' +
+    ori(2, 'Aus dem Fall haben wir mögliche Hinweise (' + fach('Cues') + ') herausgefiltert. Nicht alles davon gehört in die Pflegeplanung. Frage dich: Trägt diese Information zur Pflegediagnose bei – als Problem, Ursache, Symptom oder Ressource? Oder ist sie reiner Kontext?', 'Zusammenhänge erkennen und Muster bilden') +
+    '<p class="hint">Ist dieser Hinweis <b>pflegerisch relevant</b>?<br>Nach rechts wischen = ja · nach links = Kontext</p>' +
+    '<div class="deck" id="deck"></div>' +
+    '<div class="legend"><span>← Kontext</span><span>Relevant →</span></div>' +
+    '<div class="acts">' +
+      '<button class="act l" id="a-l" aria-label="Kontext – nicht relevant">' + icon('x', 26) + '</button>' +
+      '<button class="act u" id="a-u" aria-label="Letzte Entscheidung zurücknehmen">' + icon('undo', 20) + '</button>' +
+      '<button class="act r" id="a-r" aria-label="Pflegerisch relevant">' + icon('check', 28) + '</button>' +
+    '</div>' +
+    '<div class="counter" id="cnt" aria-hidden="true"></div>' +
+    '<p class="small" style="text-align:center;margin-top:10px">Auch per Tastatur: ← Kontext · → relevant · Rücktaste = zurück</p>';
+  drawDeck();
+  $('#a-r').onclick = function () { swipe(true); };
+  $('#a-l').onclick = function () { swipe(false); };
+  $('#a-u').onclick = undoSwipe;
+  updateCueBar();
+}
+function updateCueBar() {
+  var all = S.cue.idx >= S.cue.order.length;
+  setBar(exam() ? 'Weiter' : 'Auswertung', { disabled: !all });
+  var u = $('#a-u'); if (u) u.disabled = !S.cue.hist.length;
+}
+function drawDeck() {
+  var d = $('#deck'); if (!d) return; d.innerHTML = '';
+  var n = S.cue.order.length, idx = S.cue.idx;
+  if (idx >= n) {
+    d.innerHTML = '<div class="cardx" style="justify-content:center;text-align:center"><div><div class="t">Alle ' + n + ' Hinweise sortiert ✓</div><div class="src" style="margin-top:8px">' + (exam() ? 'Weiter zum nächsten Schritt' : 'Tippe unten auf „Auswertung“') + '</div></div></div>';
+  } else {
+    for (var k = Math.min(idx + 2, n - 1); k >= idx; k--) {
+      var c = cueById(S.cue.order[k]), el = document.createElement('div');
+      el.className = 'cardx ' + (k === idx ? '' : k === idx + 1 ? 'n1' : 'n2');
+      el.innerHTML = '<span class="stamp r">RELEVANT</span><span class="stamp l">KONTEXT</span><div class="k">Hinweis ' + (k + 1) + ' von ' + n + '</div><div class="t">' + esc(c.text) + '</div><div class="src">aus dem Fallbeispiel</div>';
+      d.appendChild(el);
+      if (k === idx) attachDrag(el);
+    }
+  }
+  $('#cnt').innerHTML = S.cue.order.map(function (_, i) { return '<i class="' + (i < idx ? 'd' : '') + '"></i>'; }).join('');
+  updateCueBar();
+}
+function attachDrag(el) {
+  var x0 = 0, dx = 0, on = false, sr = el.querySelector('.stamp.r'), sl = el.querySelector('.stamp.l');
+  el.addEventListener('pointerdown', function (e) { on = true; x0 = e.clientX; dx = 0; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (err) {} });
+  el.addEventListener('pointermove', function (e) {
+    if (!on) return; dx = e.clientX - x0;
+    el.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 18) + 'deg)';
+    sr.style.opacity = Math.min(1, Math.max(0, dx / 70)); sl.style.opacity = Math.min(1, Math.max(0, -dx / 70));
+  });
+  var end = function () {
+    if (!on) return; on = false; el.classList.remove('drag');
+    if (dx > 90) swipe(true); else if (dx < -90) swipe(false);
+    else { el.style.transform = ''; sr.style.opacity = 0; sl.style.opacity = 0; }
+    dx = 0;
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+var swipeLock = false;
+function swipe(rel) {
+  if (S.cue.idx >= S.cue.order.length || swipeLock) return;
+  swipeLock = true;
+  var top = $('#deck .cardx'); if (top) top.classList.add(rel ? 'out-r' : 'out-l');
+  var id = S.cue.order[S.cue.idx];
+  S.cue.ans[id] = rel; S.cue.hist.push(id); S.cue.idx++;
+  setTimeout(function () { swipeLock = false; drawDeck(); }, 220);
+}
+function undoSwipe() {
+  if (!S.cue.hist.length) return;
+  var id = S.cue.hist.pop(); delete S.cue.ans[id]; S.cue.idx--; drawDeck();
+}
+document.addEventListener('keydown', function (e) {
+  if (view !== 'case' || S.step !== 1 || S.cue.done) return;
+  var t = (e.target.tagName || '').toLowerCase(); if (t === 'input' || t === 'textarea') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); swipe(true); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); swipe(false); }
+  else if (e.key === 'Backspace') { e.preventDefault(); undoSwipe(); }
+});
+function scoreCues() {
+  var cues = S.fall.cues, right = 0;
+  cues.forEach(function (c) { if (!!S.cue.ans[c.id] === !!c.relevant) right++; });
+  // Trefferquote über ALLE Entscheidungen – Fehlklicks zählen
+  S.stepScores[0] = pct(right, cues.length);
+  S.cue.done = true;
+  award(0, S.stepScores[0], 1);
+}
+function renderCueFeedback() {
+  var cues = S.fall.cues;
+  var rows = cues.map(function (c) { var sel = !!S.cue.ans[c.id]; return { c: c, sel: sel, ok: sel === !!c.relevant }; });
+  var right = rows.filter(function (r) { return r.ok; }).length;
+  var bad = rows.filter(function (r) { return !r.ok; }), good = rows.filter(function (r) { return r.ok; });
+  content.innerHTML =
+    '<h2 class="step-title">Auswertung: Hinweise</h2>' +
+    '<div class="ring">' + ringSvg(pct(right, cues.length)) + '<div class="v"><div><b>' + right + '/' + cues.length + '</b><small>richtig eingeordnet</small></div></div></div>' +
+    (bad.length ? '<div class="section-h">Nochmal anschauen (' + bad.length + ')</div>' + bad.map(fbRow).join('') : '<div class="box ok"><strong>Alles richtig eingeordnet.</strong> Du trennst sauber zwischen Problemhinweisen und Kontext.</div>') +
+    '<div class="section-h">Richtig eingeordnet (' + good.length + ')</div>' + good.map(fbRow).join('') +
+    (exam() ? '' : '<p class="small" style="margin-top:10px">Tipp: Lies besonders die Begründungen der Fehler – sie schärfen dein Clinical Reasoning mehr als die Treffer.</p>');
+  animateRings();
+  setBar('Weiter zum Clustern');
+}
+function fbRow(r) {
+  var c = r.c, cls = r.ok ? 'ok' : (c.relevant ? 'miss' : 'bad');
+  var lab = r.ok ? (c.relevant ? 'Richtig: relevant' : 'Richtig: Kontext') : (c.relevant ? 'Übersehen – war relevant' : 'Fälschlich markiert – ist Kontext');
+  return '<details class="fb ' + cls + '"><summary><span class="m">' + (r.ok ? '✓' : '!') + '</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></summary><div class="why"><b>' + lab + '.</b> ' + c.grund + '</div></details>';
+}
+
+/* ============================================================
+   SCHRITT 3 – Clustern (Tabs + Bottom-Sheet)
+   ============================================================ */
+function clusterDefs() {
+  var defs = S.fall.clusters.map(function (c) { var lab = window.clusterLabel(c.name, modell()); return { id: c.id, name: lab.text, icon: window.clusterIcon(c.name, modell()), real: true, correctCues: c.correctCues }; });
+  S.cluster.distraktor.forEach(function (name, i) { defs.push({ id: '__dx' + i, name: name, icon: (MODELLE[modell()].icons[name] || 'dot'), real: false, correctCues: [] }); });
+  return defs;
+}
+function renderCluster() {
+  var defs = clusterDefs(), open = S.cluster.order.filter(function (id) { return !S.cluster.assign[id]; });
+  var tab = S.cluster.tab, done = S.cluster.done;
+  if (done && !exam()) { renderClusterFeedback(defs); return; }
+  var shown = tab === 'open' ? open : S.cluster.order.filter(function (id) { return S.cluster.assign[id] === tab; });
+  content.innerHTML =
+    '<h2 class="step-title">Informationen clustern <span style="font-size:13px;color:var(--muted);font-weight:600">(' + fach(modellKurz()) + ')</span></h2>' +
+    ori(3, 'Einzelne Hinweise ergeben noch kein Bild. Erst wenn du sie nach Lebensbereichen (' + fach(modellKurz()) + ' nach ' + MODELLE[modell()].autor + ') gruppierst, erkennst du Muster und Pflegeschwerpunkte. Nicht jeder angebotene Bereich muss belegt werden.', 'Aus den Mustern eine Pflegediagnose formulieren') +
+    '<div class="tabs" id="tabs">' +
+      '<button class="tab ' + (tab === 'open' ? 'on' : '') + '" data-k="open">' + icon('shuffle', 22) + '<div class="n">Offen</div><div class="c">' + open.length + '</div></button>' +
+      defs.map(function (d) { var n = S.cluster.order.filter(function (id) { return S.cluster.assign[id] === d.id; }).length; return '<button class="tab ' + (n ? 'has ' : '') + (tab === d.id ? 'on' : '') + '" data-k="' + d.id + '">' + icon(d.icon, 22) + '<div class="n">' + esc(d.name) + '</div><div class="c">' + n + '</div></button>'; }).join('') +
+    '</div>' +
+    '<p class="hint" style="margin-top:8px">' + (tab === 'open' ? (open.length ? 'Tippe einen Hinweis an und wähle den <b>Lebensbereich</b>.' : 'Alle Hinweise zugeordnet – unten auf <b>Auswertung</b>.') : 'Zugeordnet zu <b>' + esc(defs.filter(function (d) { return d.id === tab; })[0].name) + '</b>. Antippen entfernt.') + '</p>' +
+    '<div class="chips" id="chips">' + (shown.length ? shown.map(function (id) { return '<button class="chip" data-id="' + id + '">' + esc(cueById(id).text) + (tab !== 'open' ? '<span class="x">✕</span>' : '') + '</button>'; }).join('') : '<div class="empty" style="width:100%">' + (tab === 'open' ? 'Keine offenen Hinweise mehr' : 'Noch nichts zugeordnet') + '</div>') + '</div>';
+  $$('#tabs .tab').forEach(function (b) { b.onclick = function () { S.cluster.tab = b.dataset.k; renderCluster(); }; });
+  if (!done) $$('#chips .chip').forEach(function (ch) {
+    ch.onclick = function () {
+      var id = ch.dataset.id;
+      if (tab !== 'open') { delete S.cluster.assign[id]; renderCluster(); return; }
+      openSheet('<div class="q">Wohin gehört …</div><div class="cue">' + esc(cueById(id).text) + '</div>' +
+        defs.map(function (d) { return '<button class="opt" data-k="' + d.id + '">' + icon(d.icon) + '<span>' + esc(d.name) + '</span><span class="arr">›</span></button>'; }).join(''),
+        function (sheet) {
+          $$('.opt', sheet).forEach(function (o) { o.onclick = function () {
+            S.cluster.assign[id] = o.dataset.k; closeSheet(); ch.classList.add('gone');
+            setTimeout(function () { if (view !== 'case' || S.step !== 2 || S.cluster.done) return; renderCluster(); var t = $('#tabs .tab[data-k="' + o.dataset.k + '"]'); if (t) { t.classList.add('bump'); setTimeout(function () { t.classList.remove('bump'); }, 250); } }, 180);
+          }; });
+        });
+    };
+  });
+  var assigned = Object.keys(S.cluster.assign).length;
+  setBar(done ? 'Weiter zur Pflegediagnose' : (exam() ? 'Weiter' : 'Auswertung: Cluster'), { disabled: !done && assigned === 0 });
+}
+function scoreCluster() {
+  var rel = S.cluster.order, right = 0;
+  rel.forEach(function (id) { if (S.cluster.assign[id] === cueById(id).cluster) right++; });
+  S.stepScores[1] = pct(right, rel.length); S.cluster.done = true;
+  award(1, S.stepScores[1], 1);
+}
+function renderClusterFeedback(defs) {
+  var rel = S.cluster.order, right = rel.filter(function (id) { return S.cluster.assign[id] === cueById(id).cluster; }).length;
+  var html = '<h2 class="step-title">Auswertung: Cluster</h2>' +
+    '<div class="ring">' + ringSvg(pct(right, rel.length)) + '<div class="v"><div><b>' + right + '/' + rel.length + '</b><small>korrekt zugeordnet</small></div></div></div>';
+  defs.forEach(function (d) {
+    var inZone = rel.filter(function (id) { return S.cluster.assign[id] === d.id; });
+    var missing = d.correctCues.filter(function (id) { return S.cluster.assign[id] !== d.id; });
+    if (!inZone.length && !missing.length && !d.real) return;
+    html += '<div class="section-h">' + esc(d.name) + (d.real ? '' : ' · Ablenker') + '</div>';
+    inZone.forEach(function (id) {
+      var c = cueById(id), ok = c.cluster === d.id;
+      var corr = ok ? null : defs.filter(function (x) { return x.id === c.cluster; })[0];
+      html += '<details class="fb ' + (ok ? 'ok' : 'bad') + '"><summary><span class="m">' + (ok ? '✓' : '✗') + '</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></summary><div class="why">' + (ok ? '' : '<b>Gehört zu: ' + esc(corr ? corr.name : '?') + '.</b> ') + c.clusterGrund + '</div></details>';
+    });
+    missing.forEach(function (id) {
+      var c = cueById(id); if (!S.cluster.assign[id]) html += '<details class="fb miss"><summary><span class="m">!</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></summary><div class="why"><b>Fehlt hier – wurde nicht zugeordnet.</b> ' + c.clusterGrund + '</div></details>';
+    });
+  });
+  html += '<div class="box info"><strong>Bevor du weitergehst:</strong> Welcher Bereich ist jetzt zuerst wichtig? Hilfreiche Reihenfolge: akut → potenzielle Risiken → chronische und psychosoziale Probleme.</div>';
+  content.innerHTML = html; animateRings();
+  setBar('Weiter zur Pflegediagnose');
+}
+
+/* ============================================================
+   SCHRITT 4 – PESR
+   ============================================================ */
+var PES_LABELS = { P: 'Problem', E: 'Etiologie / Ursache', S: 'Symptome / Zeichen', R: 'Ressourcen' };
+function renderPES() {
+  var i = S.pes.i, pes = S.fall.pes[i], assign = S.pes.assign[i], done = S.pes.done[i], shuffled = S.pes.shuffles[i];
+  var pool = shuffled.filter(function (b) { return !assign[b.id]; });
+  var byType = function (t) { return shuffled.filter(function (b) { return assign[b.id] === t; }); };
+  var html = '<h2 class="step-title">Pflegediagnose formulieren <span style="font-size:13px;color:var(--muted);font-weight:600">(' + fach('PESR') + ')</span></h2>' +
+    ori(4, 'Jetzt wird aus dem Muster eine strukturierte Pflegediagnose: Was ist das <strong>Problem</strong>? Wodurch ist es <strong>verursacht</strong>? Woran ist es <strong>erkennbar</strong>? Welche <strong>Ressourcen</strong> bringt die Person mit? Ein Baustein passt nirgends – lass ihn im Vorrat.', 'Ziele formulieren (SMART)') +
+    '<div class="pes-nav">' + S.fall.pes.map(function (p, k) { return '<span class="pill ' + (k === i ? 'on' : '') + '">' + (k + 1) + '/' + S.fall.pes.length + ' ' + esc(p.clusterName) + (S.pes.done[k] ? ' ✓' : '') + '</span>'; }).join('') + '</div>' +
+    '<p class="hint" style="text-align:left"><b>Cluster:</b> ' + esc(pes.clusterName) + (done ? '' : ' · Tippe einen Baustein an und wähle P, E, S oder R.') + '</p>';
+  ['P', 'E', 'S', 'R'].forEach(function (t) {
+    var items = byType(t);
+    html += '<div class="slot ' + (items.length ? 'filled' : '') + '"><div class="letter L-' + t + '">' + t + '</div><div class="items"><div class="lbl">' + PES_LABELS[t] + '</div>' +
+      (items.length ? items.map(function (b) { var cls = done ? (b.type === t ? 'ok' : 'bad') : ''; return '<div class="item ' + cls + '"><span>' + esc(b.text) + '</span>' + (done ? '' : '<button class="x" data-id="' + b.id + '" aria-label="Entfernen">✕</button>') + '</div>'; }).join('') : (done ? '' : '<div class="ph">noch leer</div>')) +
+      (done ? pes.bausteine.filter(function (b) { return b.type === t && assign[b.id] !== t; }).map(function (b) { return '<div class="item miss"><span>→ ' + esc(b.text) + '</span></div>'; }).join('') : '') +
+      '</div></div>';
+  });
+  html += '<div class="section-h">Vorrat' + (done ? '' : ' (' + pool.length + ')') + '</div><div class="chips">' +
+    (pool.length ? pool.map(function (b) { var cls = done ? (b.type === 'X' ? 'ok' : 'bad') : ''; return '<button class="chip ' + cls + '" data-id="' + b.id + '">' + esc(b.text) + '</button>'; }).join('') : '<div class="empty" style="width:100%">Vorrat leer – prüfe, ob wirklich jeder Baustein zur Diagnose gehört.</div>') + '</div>';
+  // Satzvorschau
+  var P = byType('P'), E = byType('E'), Sy = byType('S'), R = byType('R');
+  if (P.length || E.length || Sy.length) {
+    html += '<div class="card" style="margin-top:12px"><h3>Deine Diagnose als Satz</h3><p class="satz">' +
+      (P.length ? '<mark class="P">' + esc(P.map(function (b) { return b.text; }).join('; ')) + '</mark>' : '<span class="k">[Problem]</span>') +
+      ' <span class="k">bedingt durch</span> ' + (E.length ? '<mark class="E">' + esc(E.map(function (b) { return b.text; }).join('; ')) + '</mark>' : '<span class="k">[Ursache]</span>') +
+      ', <span class="k">angezeigt durch</span> ' + (Sy.length ? '<mark class="S">' + esc(Sy.map(function (b) { return b.text; }).join('; ')) + '</mark>' : '<span class="k">[Symptome]</span>') + '.' +
+      (R.length ? ' <span class="k">Ressource:</span> <mark class="R">' + esc(R.map(function (b) { return b.text; }).join('; ')) + '</mark>.' : '') + '</p></div>';
+  }
+  if (!exam()) {
+    html += '<details class="card freitext" style="margin-top:12px" ' + ((done || S.pes.frei[i].trim()) ? 'open' : '') + '><summary style="font-weight:700;font-size:14px;cursor:pointer">Formuliere die Diagnose vorher selbst (optional)</summary><textarea id="pesFrei" placeholder="Bei … besteht …, erkennbar an … Als Ressource steht … zur Verfügung." ' + (done ? 'readonly' : '') + '>' + esc(S.pes.frei[i]) + '</textarea></details>';
+  }
+  if (done && !exam()) {
+    var correct = pes.bausteine.filter(function (b) { return b.type === 'X' ? !assign[b.id] : assign[b.id] === b.type; }).length;
+    var rB = pes.bausteine.filter(function (b) { return b.type === 'R'; })[0];
+    html += '<div class="box ' + (correct === pes.bausteine.length ? 'ok' : 'info') + '"><strong>' + correct + ' von ' + pes.bausteine.length + '</strong> Bausteinen korrekt zugeordnet.</div>' +
+      '<div class="box info"><strong>' + (S.pes.frei[i].trim() ? 'Musterformulierung zum Vergleich' : 'Erklärung') + ':</strong> ' + pes.explanation + '</div>' +
+      (rB && i === S.fall.pes.length - 1 ? '<div class="box res"><strong>Ressourcen-Fokus:</strong> Pflege nutzt vorhandene Stärken. Hier: ' + esc(rB.text) + '</div>' : '');
+  }
+  content.innerHTML = html;
+  var ta = $('#pesFrei'); if (ta) ta.addEventListener('input', function () { S.pes.frei[i] = ta.value; });
+  if (!done) {
+    $$('.slot .x').forEach(function (x) { x.onclick = function () { delete assign[x.dataset.id]; renderPES(); }; });
+    $$('.chips .chip').forEach(function (ch) {
+      ch.onclick = function () {
+        var b = shuffled.filter(function (q) { return q.id === ch.dataset.id; })[0];
+        openSheet('<div class="q">Welcher Teil der Diagnose ist …</div><div class="cue">' + esc(b.text) + '</div>' +
+          ['P', 'E', 'S', 'R'].map(function (t) { return '<button class="opt" data-t="' + t + '"><span class="letter L-' + t + '">' + t + '</span><span>' + PES_LABELS[t] + '</span><span class="arr">›</span></button>'; }).join('') +
+          '<button class="opt quiet" data-t="">' + icon('x') + '<span>Passt nirgends – im Vorrat lassen</span></button>',
+          function (sheet) { $$('.opt', sheet).forEach(function (o) { o.onclick = function () { if (o.dataset.t) assign[b.id] = o.dataset.t; closeSheet(); renderPES(); }; }); });
+      };
+    });
+  }
+  var nextLabel;
+  if (!done) nextLabel = exam() ? 'Weiter' : 'Auswertung: PESR';
+  else if (i < S.fall.pes.length - 1) nextLabel = 'Nächstes Cluster: ' + S.fall.pes[i + 1].clusterName;
+  else nextLabel = exam() ? 'Weiter zu SMART-Zielen' : 'Weiter: Priorität einschätzen';
+  setBar(nextLabel, { disabled: !done && Object.keys(assign).length === 0 });
+}
+function scorePES() {
+  var i = S.pes.i, pes = S.fall.pes[i], assign = S.pes.assign[i], correct = 0;
+  pes.bausteine.forEach(function (b) { if (b.type === 'X' ? !assign[b.id] : assign[b.id] === b.type) correct++; });
+  S.pes.scores[i] = pct(correct, pes.bausteine.length); S.pes.done[i] = true;
+  recomputeStep(2, S.pes.scores, S.pes.done);
+  award(2, S.pes.scores[i], S.fall.pes.length);
+}
+function recomputeStep(step, scores, done) {
+  var n = 0, sum = 0; scores.forEach(function (s, k) { if (done[k]) { n++; sum += s; } });
+  if (n) S.stepScores[step] = Math.round(sum / n);
+}
+
+/* ---------- Zwischenschritt: Priorität + Fehler-Spotting (Lernmodus) ---------- */
+function renderPrio() {
+  var pr = S.pes.prio, pesList = S.fall.pes;
+  var demo = pesList[0], pB = demo.bausteine.filter(function (b) { return b.type === 'P'; })[0], eB = demo.bausteine.filter(function (b) { return b.type === 'E'; })[0];
+  var fehlerOpts = { pe: 'Problem und Ursache (P und E) sind vertauscht', none: 'Die Zuordnung ist korrekt', sr: 'Symptom und Ressource (S und R) sind vertauscht' };
+  var html = '<h2 class="step-title">Zwischenschritt: Priorität einschätzen</h2>' +
+    '<div class="instr">Du hast alle Pflegediagnosen formuliert. Ordne jeder ihre Dringlichkeit zu. Merksatz: <strong>akut vor potenziell vor chronisch</strong>.</div>';
+  pr.order.forEach(function (k) {
+    var p = pesList[k], sel = pr.sel[k];
+    html += '<div class="q"><div class="qt">' + esc(p.clusterName) + (pr.checked ? (sel === p.prioritaet ? ' <span style="color:var(--ok)">✓</span>' : ' <span style="color:var(--bad)">✗</span>') : '') + '</div><div class="seg3">' +
+      PRIO_OPTIONS.map(function (o) { var cls = sel === o ? 'on' : ''; if (pr.checked) { if (o === p.prioritaet) cls = 'ok'; else if (sel === o) cls = 'bad'; } return '<button data-k="' + k + '" data-o="' + esc(o) + '" class="' + cls + '" ' + (pr.checked ? 'disabled' : '') + '>' + ({ 'Akutes Problem': 'Akut', 'Potenzielles Problem': 'Potenziell', 'Chronisches Problem': 'Chronisch' }[o] || o) + '</button>'; }).join('') + '</div></div>';
+  });
+  if (pr.checked) {
+    var sorted = pesList.slice().sort(function (a, b) { return PRIO_ORDER[a.prioritaet] - PRIO_ORDER[b.prioritaet]; });
+    html += '<div class="box info" style="margin-top:14px"><strong>Empfohlene Reihenfolge:</strong> ' + sorted.map(function (p) { return esc(p.clusterName) + ' (' + p.prioritaet + ')'; }).join(' → ') + '<br><span class="small">Bei gleicher Dringlichkeit entscheidest du situativ.</span></div>';
+  }
+  html += '<div class="instr" style="margin-top:20px"><strong>Blick über die Schulter:</strong> Eine Mitschülerin hat die erste Diagnose so zugeordnet: „' + esc(eB.text) + '“ als <strong>Problem</strong>, „' + esc(pB.text) + '“ als <strong>Ursache</strong>. Was wurde hier vertauscht?</div>';
+  pr.fehlerOrder.forEach(function (id) {
+    var cls = pr.fehlerSel === id ? 'on' : '';
+    if (pr.checked) { if (id === 'pe') cls = 'ok'; else if (pr.fehlerSel === id) cls = 'bad'; }
+    html += '<button class="optcard ' + cls + '" data-id="' + id + '" ' + (pr.checked ? 'disabled' : '') + '>' + (pr.checked && (id === 'pe' || pr.fehlerSel === id) ? '<span class="mark">' + (id === 'pe' ? '✓' : '✗') + '</span>' : '') + fehlerOpts[id] + '</button>';
+  });
+  if (pr.checked) {
+    html += '<div class="box ' + (pr.fehlerSel === 'pe' ? 'ok' : 'info') + '">' + (pr.fehlerSel === 'pe'
+      ? '<strong>Genau!</strong> „' + esc(pB.text) + '“ ist das Problem (P), „' + esc(eB.text) + '“ die Ursache (E) – nicht umgekehrt.'
+      : '<strong>Nicht ganz.</strong> „' + esc(pB.text) + '“ wurde fälschlich als Ursache (E) beschriftet, „' + esc(eB.text) + '“ als Problem (P). Richtig ist es umgekehrt.') + '</div>';
+  }
+  content.innerHTML = html;
+  if (!pr.checked) {
+    $$('.seg3 button').forEach(function (b) { b.onclick = function () { pr.sel[b.dataset.k] = b.dataset.o; renderPrio(); }; });
+    $$('.optcard').forEach(function (b) { b.onclick = function () { pr.fehlerSel = b.dataset.id; renderPrio(); }; });
+  }
+  var complete = pesList.every(function (_, k) { return !!pr.sel[k]; }) && !!pr.fehlerSel;
+  setBar(pr.checked ? 'Weiter zu SMART-Zielen' : 'Einschätzung prüfen', { disabled: !pr.checked && !complete });
+}
+
+/* ============================================================
+   SCHRITT 5 – SMART
+   ============================================================ */
+var SMART_KEYS = [['spezifisch'], ['messbar'], ['attraktiv', 'akzeptiert', 'akzeptabel'], ['realistisch'], ['terminiert']];
+function smartAmpel(opt) {
+  if (opt.correct) return [1, 1, 1, 1, 1];
+  var ems = (opt.feedback.match(/<em>(.*?)<\/em>/gi) || []).join(' ').toLowerCase();
+  return SMART_KEYS.map(function (ks) { return ks.some(function (k) { return ems.indexOf(k) !== -1; }) ? -1 : 0; });
+}
+function renderSMART() {
+  var i = S.smart.i, sz = S.fall.smartZiele[i], done = S.smart.done[i], sel = S.smart.sel[i], opts = S.smart.shuffles[i];
+  var html = '<h2 class="step-title">Pflegeziel formulieren <span style="font-size:13px;color:var(--muted);font-weight:600">(' + fach('SMART') + ')</span></h2>' +
+    ori(5, 'Nach der Diagnose brauchst du ein Ziel: Wohin soll die Pflege führen? Gute Ziele sind <strong>S</strong>pezifisch, <strong>M</strong>essbar, <strong>A</strong>ttraktiv/akzeptiert, <strong>R</strong>ealistisch und <strong>T</strong>erminiert – nur so kannst du später prüfen, ob die Maßnahmen wirken.', 'Konkrete Maßnahmen planen (6 W)') +
+    '<div class="pes-nav">' + S.fall.smartZiele.map(function (s, k) { return '<span class="pill ' + (k === i ? 'on' : '') + '">' + (k + 1) + '/' + S.fall.smartZiele.length + ' ' + esc(s.clusterName) + (S.smart.done[k] ? ' ✓' : '') + '</span>'; }).join('') + '</div>' +
+    '<div class="instr"><strong>Pflegediagnose:</strong> ' + esc(sz.diagnose) + '<br><span class="lern">Welches Ziel ist SMART formuliert? ' + (done ? '' : 'Wähle aus.') + '</span></div>';
+  opts.forEach(function (o) {
+    var cls = sel === o.id ? 'on' : '';
+    if (done) { if (o.correct) cls = 'ok'; else if (sel === o.id) cls = 'bad'; else cls = ''; }
+    html += '<button class="optcard ' + cls + '" data-id="' + o.id + '" ' + (done ? 'disabled' : '') + '>' + (done && (o.correct || sel === o.id) ? '<span class="mark">' + (o.correct ? '✓' : '✗') + '</span>' : '') + esc(o.text) +
+      (done && !exam() ? '<span class="smart-amp" aria-hidden="true">' + smartAmpel(o).map(function (v, k) { return '<i class="' + (v > 0 ? 'g' : v < 0 ? 'r' : '') + '">' + 'SMART'[k] + '</i>'; }).join('') + '</span><span class="fbt">' + o.feedback + '</span>' : '') + '</button>';
+  });
+  if (done && !exam()) {
+    var ok = opts.filter(function (o) { return o.correct; })[0].id === sel;
+    html += '<div class="box ' + (ok ? 'ok' : 'info') + '">' + (ok ? '<strong>Richtig!</strong> Du hast das SMART-Ziel erkannt.' : '<strong>Nicht ganz.</strong> Die Ampeln zeigen, welches Kriterium bei den anderen Zielen fehlt.') + '</div>';
+  }
+  content.innerHTML = html;
+  if (!done) $$('.optcard').forEach(function (b) { b.onclick = function () { S.smart.sel[i] = b.dataset.id; renderSMART(); }; });
+  var nextLabel = !done ? (exam() ? 'Weiter' : 'Auswertung: Ziel') : (i < S.fall.smartZiele.length - 1 ? 'Nächstes Cluster: ' + S.fall.smartZiele[i + 1].clusterName : 'Weiter zu den Maßnahmen (6 W)');
+  setBar(nextLabel, { disabled: !done && sel === null });
+}
+function scoreSMART() {
+  var i = S.smart.i, sz = S.fall.smartZiele[i], corr = sz.optionen.filter(function (o) { return o.correct; })[0];
+  S.smart.scores[i] = S.smart.sel[i] === corr.id ? 100 : 0; S.smart.done[i] = true;
+  recomputeStep(3, S.smart.scores, S.smart.done);
+  award(3, S.smart.scores[i], S.fall.smartZiele.length);
+}
+
+/* ============================================================
+   SCHRITT 6 – 6 W (Satzbauer)
+   ============================================================ */
+function renderSechsW() {
+  var i = S.w.i, sw = S.fall.sechsW[i], done = S.w.done[i], sel = S.w.sel[i], luecken = sw.teile.filter(function (t) { return t.luecke; });
+  var wi = 0;
+  var html = '<h2 class="step-title">Pflegemaßnahme planen <span style="font-size:13px;color:var(--muted);font-weight:600">(' + fach('6 W') + ')</span></h2>' +
+    ori(6, 'Eine Maßnahme ist erst umsetzbar, wenn sie alle 6 W beantwortet: <strong>Wer</strong> führt sie durch? <strong>Was</strong> genau? <strong>Wann</strong>? <strong>Wie oft</strong>? <strong>Womit</strong>? <strong>Wie</strong>? Baue den Satz, indem du jede Lücke antippst.', 'Ergebnis bewerten (Evaluation)') +
+    '<div class="pes-nav">' + S.fall.sechsW.map(function (s, k) { return '<span class="pill ' + (k === i ? 'on' : '') + '">' + (k + 1) + '/' + S.fall.sechsW.length + ' ' + esc(s.clusterName) + (S.w.done[k] ? ' ✓' : '') + '</span>'; }).join('') + '</div>' +
+    '<div class="instr"><strong>Ziel:</strong> ' + esc(sw.ziel) + '</div>' +
+    '<div class="card"><p class="wsatz">' +
+    sw.teile.map(function (t) {
+      if (!t.luecke) return esc(t.text);
+      var v = sel[t.id], k = wi++;
+      var cls = 'wpill w' + k + (v ? ' set' : '');
+      if (done) cls += (v === t.correct ? ' ok' : ' bad');
+      return '<button class="' + cls + '" data-id="' + t.id + '" ' + (done ? 'disabled' : '') + '><span class="w">' + esc(t.wFrage) + '</span>' + (v ? esc(v) : '…') + '</button>' + (done && v !== t.correct ? ' <span class="wpill ok set" style="text-decoration:none">' + esc(t.correct) + '</span>' : '');
+    }).join('') + '</p></div>';
+  if (done) {
+    var correct = luecken.filter(function (t) { return sel[t.id] === t.correct; }).length;
+    html += '<div class="card" style="margin-top:12px"><h3>So steht es in der Pflegeplanung</h3><dl class="plan-row">' +
+      luecken.map(function (t) { return '<dt>' + esc(t.wFrage) + '</dt><dd>' + esc(t.correct) + '</dd>'; }).join('') + '</dl></div>';
+    if (!exam()) html += '<div class="box ' + (correct === luecken.length ? 'ok' : 'info') + '"><strong>' + correct + ' von ' + luecken.length + '</strong> Lücken richtig.</div><div class="box info">' + sw.feedbackDetail + '</div>';
+  }
+  content.innerHTML = html;
+  if (!done) {
+    $$('.wpill').forEach(function (b) {
+      b.onclick = function () {
+        var t = luecken.filter(function (x) { return x.id === b.dataset.id; })[0];
+        openSheet('<div class="q">' + esc(t.wFrage) + '</div><div class="cue">Wähle den passenden Baustein</div>' +
+          S.w.shuffles[i][t.id].map(function (o) { return '<button class="opt ' + (sel[t.id] === o ? 'on' : '') + '" data-v="' + esc(o) + '"><span>' + esc(o) + '</span><span class="arr">›</span></button>'; }).join(''),
+          function (sheet) { $$('.opt', sheet).forEach(function (o) { o.onclick = function () { sel[t.id] = o.dataset.v; closeSheet(); renderSechsW(); }; }); });
+      };
+    });
+  }
+  var filled = luecken.every(function (t) { return !!sel[t.id]; });
+  var nextLabel = !done ? (exam() ? 'Weiter' : 'Auswertung: Maßnahme') : (i < S.fall.sechsW.length - 1 ? 'Nächste Maßnahme: ' + S.fall.sechsW[i + 1].clusterName : 'Weiter zur Evaluation');
+  setBar(nextLabel, { disabled: !done && !filled });
+}
+function scoreSechsW() {
+  var i = S.w.i, sw = S.fall.sechsW[i], sel = S.w.sel[i], luecken = sw.teile.filter(function (t) { return t.luecke; });
+  var correct = luecken.filter(function (t) { return sel[t.id] === t.correct; }).length;
+  S.w.scores[i] = pct(correct, luecken.length); S.w.done[i] = true;
+  recomputeStep(4, S.w.scores, S.w.done);
+  award(4, S.w.scores[i], S.fall.sechsW.length);
+}
+
+/* ============================================================
+   SCHRITT 7 – Evaluation
+   ============================================================ */
+function renderEval() {
+  var i = S.ev.i, ev = S.fall.evaluation[i], done = S.ev.done[i], sel = S.ev.sel[i], fr = ev.fragen;
+  var segQ = function (key, title, nr) {
+    var q = fr[key];
+    return '<div class="q"><div class="qt">' + nr + '. ' + title + '</div><div class="seg3">' + q.optionen.map(function (o) {
+      var cls = sel[key] === o ? 'on' : ''; if (done) { if (o === q.correct) cls = 'ok'; else if (sel[key] === o) cls = 'bad'; }
+      return '<button data-k="' + key + '" data-v="' + esc(o) + '" class="' + cls + '" ' + (done ? 'disabled' : '') + '>' + esc(o) + '</button>';
+    }).join('') + '</div>' + (done && !exam() && sel[key] ? '<div class="qfb">' + q.feedback[sel[key]] + '</div>' : '') + '</div>';
+  };
+  var html = '<h2 class="step-title">Ergebnis bewerten <span style="font-size:13px;color:var(--muted);font-weight:600">(' + fach('Evaluation') + ')</span></h2>' +
+    ori(7, 'Es sind einige Tage vergangen. Hat die Maßnahme gewirkt? Wurde das Ziel erreicht? Muss etwas angepasst werden? Die Evaluation schließt den Pflegeprozess – und beginnt ihn zugleich neu.', 'Gesamtergebnis und Reflexion') +
+    '<div class="pes-nav">' + S.fall.evaluation.map(function (e, k) { return '<span class="pill ' + (k === i ? 'on' : '') + '">' + (k + 1) + '/' + S.fall.evaluation.length + ' ' + esc(e.clusterName) + (S.ev.done[k] ? ' ✓' : '') + '</span>'; }).join('') + '</div>' +
+    '<div class="vs"><div class="c"><div class="l">Ziel war</div>' + esc(ev.ziel) + '</div><div class="c now"><div class="l">Verlauf</div>' + esc(ev.verlauf) + '</div></div>' +
+    segQ('zielErreicht', 'Wurde das Ziel erreicht?', 1) +
+    segQ('massnahme', 'Wie gehst du mit der Maßnahme um?', 2) +
+    '<div class="q"><div class="qt">3. Welche Begründung passt am besten?</div>' + fr.begruendung.optionen.map(function (o) {
+      var cls = sel.begruendung === o.id ? 'on' : ''; if (done) { if (o.id === fr.begruendung.correct) cls = 'ok'; else if (sel.begruendung === o.id) cls = 'bad'; else cls = ''; }
+      return '<button class="optcard ' + cls + '" data-id="' + o.id + '" ' + (done ? 'disabled' : '') + '>' + (done && (o.id === fr.begruendung.correct || sel.begruendung === o.id) ? '<span class="mark">' + (o.id === fr.begruendung.correct ? '✓' : '✗') + '</span>' : '') + esc(o.text) + '</button>';
+    }).join('') + (done && !exam() && sel.begruendung ? '<div class="qfb">' + fr.begruendung.feedback[sel.begruendung] + '</div>' : '') + '</div>';
+  if (done && !exam()) {
+    var c = (sel.zielErreicht === fr.zielErreicht.correct) + (sel.massnahme === fr.massnahme.correct) + (sel.begruendung === fr.begruendung.correct);
+    html += '<div class="box ' + (c === 3 ? 'ok' : 'info') + '"><strong>' + c + ' von 3</strong> Einschätzungen korrekt.</div>';
+  }
+  content.innerHTML = html;
+  if (!done) {
+    $$('.seg3 button').forEach(function (b) { b.onclick = function () { sel[b.dataset.k] = b.dataset.v; renderEval(); }; });
+    $$('.optcard').forEach(function (b) { b.onclick = function () { sel.begruendung = b.dataset.id; renderEval(); }; });
+  }
+  var complete = sel.zielErreicht && sel.massnahme && sel.begruendung;
+  var nextLabel = !done ? (exam() ? 'Weiter' : 'Auswertung: Evaluation') : (i < S.fall.evaluation.length - 1 ? 'Nächste Evaluation: ' + S.fall.evaluation[i + 1].clusterName : 'Ergebnis anzeigen');
+  setBar(nextLabel, { disabled: !done && !complete });
+}
+function scoreEval() {
+  var i = S.ev.i, fr = S.fall.evaluation[i].fragen, sel = S.ev.sel[i];
+  var c = (sel.zielErreicht === fr.zielErreicht.correct) + (sel.massnahme === fr.massnahme.correct) + (sel.begruendung === fr.begruendung.correct);
+  S.ev.scores[i] = pct(c, 3); S.ev.done[i] = true;
+  recomputeStep(5, S.ev.scores, S.ev.done);
+  award(5, S.ev.scores[i], S.fall.evaluation.length);
+}
+
+/* ============================================================
+   ERGEBNIS
+   ============================================================ */
+var STEP_TIPS = [
+  'Übe, zwischen pflegerisch relevanten und irrelevanten Details zu unterscheiden. Frage dich: Zeigt diese Information ein Problem, eine Ursache, ein Symptom oder eine Ressource?',
+  'Arbeite die Lebensbereiche (%M%) noch einmal durch. Welche Beobachtungen gehören zu Mobilität, welche zu Ernährung, welche zu Kommunikation? Ordnen ist die Grundlage jeder Pflegediagnose.',
+  'Beim PESR-Schema immer in dieser Reihenfolge: erst das <strong>Problem</strong>, dann die <strong>Ursache</strong>, dann die erkennbaren <strong>Zeichen</strong>, dann die <strong>Ressourcen</strong>.',
+  'Prüfe Ziele auf alle 5 SMART-Kriterien – besonders <em>messbar</em> (wie viel, wie oft?) und <em>terminiert</em> (bis wann?) bleiben oft vage.',
+  'Eine vollständige Maßnahme beantwortet alle 6 W. Besonders <em>Was</em> (konkret, nicht nur „unterstützen“) und <em>Wie</em> (Art der Durchführung) sind entscheidend.',
+  'Bei der Evaluation erst prüfen, ob das Ziel erreicht wurde – dann begründen, warum die Maßnahme beibehalten, angepasst oder beendet wird.'
+];
+function renderResult() {
+  var f = S.fall, sc = S.stepScores;
+  var earned = sc.map(function (s, i) { return Math.round(s / 100 * XP_MAX[i]); });
+  var total = earned.reduce(function (a, b) { return a + b; }, 0);
+  if (!S.recorded) { var prev = getHighscore(f); S.prevSteps = prev && prev.last ? prev.last.slice() : null; S.newRecord = saveResult(f, total, sc); S.recorded = true; }
+  var prevSteps = S.prevSteps;
+  var lvl = LEVELS[0], next = LEVELS[1];
+  for (var i = LEVELS.length - 1; i >= 0; i--) if (total >= LEVELS[i].min) { lvl = LEVELS[i]; next = LEVELS[i + 1] || null; break; }
+  var lvlNr = LEVELS.indexOf(lvl) + 1;
+  // Radar
+  var cx = 150, cy = 140, R = 100, lab = ['Cues', modellKurz(), 'PESR', 'SMART', '6-W', 'Eval.'];
+  var pt = function (v, i) { var a = -Math.PI / 2 + i * Math.PI / 3, r = R * v / 100; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  var poly = function (arr) { return arr.map(function (v, i) { return pt(v, i).join(','); }).join(' '); };
+  var radar = '<svg class="radar" viewBox="0 0 300 280" role="img" aria-label="Profil über die sechs Schritte">' +
+    [25, 50, 75, 100].map(function (g) { return '<polygon points="' + poly([g, g, g, g, g, g]) + '" fill="none" stroke="var(--line-strong)" stroke-width="1"/>'; }).join('') +
+    lab.map(function (l, i) { var p = pt(118, i), q = pt(100, i); return '<line x1="' + cx + '" y1="' + cy + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="var(--line-strong)"/><text x="' + p[0] + '" y="' + p[1] + '" font-size="11" font-weight="600" fill="var(--muted)" text-anchor="middle" dominant-baseline="middle">' + esc(l) + '</text>'; }).join('') +
+    (prevSteps ? '<polygon points="' + poly(prevSteps) + '" fill="rgba(100,116,139,.12)" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>' : '') +
+    '<polygon id="rp" points="' + poly(sc) + '" fill="rgba(18,120,120,.22)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" style="transform-origin:' + cx + 'px ' + cy + 'px;transform:scale(.3);opacity:0;transition:all .9s cubic-bezier(.2,.8,.2,1)"/>' +
+    sc.map(function (v, i) { var p = pt(v, i); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="var(--accent)"/>'; }).join('') + '</svg>';
+  var avg = Math.round(sc.reduce(function (a, b) { return a + b; }, 0) / 6);
+  var prevAvg = prevSteps ? Math.round(prevSteps.reduce(function (a, b) { return a + b; }, 0) / 6) : null;
+  // Stärken / Schwächen
+  var weak = [], strong = [];
+  sc.forEach(function (s, k) { if (s < 50) weak.push(k); else if (s >= 80) strong.push(k); });
+  weak.sort(function (a, b) { return sc[a] - sc[b]; });
+  var reflKey = 'cr-reflexion', refl = store.get(reflKey, {}) || {};
+  var html =
+    '<div class="lvl anim-in"><div class="r">' + ringSvg(total / XP_TOTAL * 100, 74, 7, '#fff').replace('var(--line-strong)', 'rgba(255,255,255,.25)') + '<b>' + total + '</b></div>' +
+      '<div><div class="t">Level ' + lvlNr + '</div><div class="n">' + lvl.label + '</div><div class="s">' + total + ' / ' + XP_TOTAL + ' XP' + (next ? ' · noch ' + (next.min - total) + ' bis „' + next.label + '“' : ' · höchstes Level') + '</div>' + (S.newRecord ? '<span class="rec">NEUER REKORD</span>' : '') + '</div></div>' +
+    '<div class="card"><h3>Dein Profil <span class="sub">' + (prevSteps ? '▬ heute · ┄ letzter Versuch' : 'erster Durchgang') + '</span></h3>' + radar +
+      '<div class="lg"><span><i style="background:var(--accent)"></i>Heute ' + avg + ' %</span>' + (prevAvg !== null ? '<span><i style="background:var(--muted)"></i>Zuletzt ' + prevAvg + ' %</span>' : '') + '</div></div>' +
+    '<div class="card"><h3>Auswertung</h3><div class="rows">' + sc.map(function (s, k) { return '<div class="row"><span>' + XP_LABELS[k] + '</span><span><span class="pct ' + (s >= 80 ? 'g' : s >= 60 ? 'm' : 'l') + '">' + s + ' %</span><b>' + earned[k] + ' / ' + XP_MAX[k] + ' XP</b></span></div>'; }).join('') + '</div></div>' +
+    '<div class="card"><h3>Reflexion</h3>' +
+      (strong.length ? '<p class="small">Besonders stark: <strong>' + strong.map(function (k) { return XP_LABELS[k]; }).join(', ') + '</strong>.</p>' : '') +
+      (weak.length ? weak.slice(0, 2).map(function (k) { return '<div class="tip"><b>' + XP_LABELS[k] + ' <span style="font-weight:400;color:var(--muted)">(' + sc[k] + ' %)</span></b>' + STEP_TIPS[k].replace('%M%', modellKurz()) + '</div>'; }).join('')
+        : '<p class="small" style="margin-top:6px">' + (total >= 630 ? 'Hervorragend – du beherrschst den Prozess vom Assessment bis zur Evaluation.' : 'Alle Schritte über 50 % – eine solide Grundlage. Wiederhole gezielt die schwächeren Bereiche.') + '</p>') +
+      '<div class="refl" style="margin-top:14px"><span class="qm">?</span><span>Welcher Hinweis hat dich auf eine falsche Fährte geführt – und woran würdest du ihn beim nächsten Mal erkennen?</span></div>' +
+      '<textarea class="refl-ta" id="refl" placeholder="Zwei Sätze reichen … (bleibt nur auf diesem Gerät)">' + esc(refl[f.id] || '') + '</textarea>' +
+    '</div>' +
+    '<div class="card"><h3>Teilen</h3><div class="story"><div class="sc"><div><div class="a">CR-Trainer</div><div class="b" style="margin-top:4px">' + lvl.label + '</div></div><div><div class="c">' + esc(f.titel.split(',')[0]) + '</div><div class="c" style="font-size:16px;font-weight:800">' + total + ' XP</div></div><div class="d"><span>' + new Date().toLocaleDateString('de-DE') + '</span><span>florianloyns.com</span></div></div>' +
+      '<div><p>Ergebnis als Bild im Story-Format – ohne Patientendaten, nur Fall, Level und Datum.</p><div class="share"><button class="btn btn-p" id="sh">' + icon('share', 18) + ' Teilen</button><button class="btn btn-s wide" id="cp">' + icon('copy', 18) + '</button></div></div></div></div>' +
+    '<p class="small" style="margin-top:14px;text-align:center"><strong>Hinweis:</strong> Dieser Trainer ist eine Lernhilfe, kein Prüfungsinstrument. Im Pflegealltag gibt es oft mehrere vertretbare Wege.</p>';
+  content.innerHTML = html;
+  animateRings();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { var p = $('#rp'); if (p) { p.style.transform = 'scale(1)'; p.style.opacity = 1; } }); });
+  var ta = $('#refl'); ta.addEventListener('input', function () { var r = store.get(reflKey, {}) || {}; r[f.id] = ta.value; store.set(reflKey, r); });
+  $('#sh').onclick = function () { shareCard(f, total, lvl.label, lvlNr); };
+  $('#cp').onclick = function () {
+    var txt = 'Clinical-Reasoning-Trainer · ' + f.titel.split(',')[0] + ' · ' + total + '/700 XP · Level ' + lvlNr + ' ' + lvl.label + ' · florianloyns.com/clinical-reasoning-trainer/';
+    try { navigator.clipboard.writeText(txt).then(function () { toast('Kopiert ✓'); }, function () { toast('Kopieren nicht möglich'); }); } catch (e) { toast('Kopieren nicht möglich'); }
+  };
+  setBar('Nächster Fall', { backIcon: 'home' });
+}
+/* Story-Karte (1080×1920) als PNG – Web Share API, sonst Bildansicht zum Sichern */
+function shareCard(f, total, label, lvlNr) {
+  var c = document.createElement('canvas'); c.width = 1080; c.height = 1920; var x = c.getContext('2d');
+  var g = x.createLinearGradient(0, 0, 1080, 1920); g.addColorStop(0, '#127878'); g.addColorStop(1, '#0a4a4a'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  x.fillStyle = 'rgba(255,255,255,.08)'; x.beginPath(); x.arc(900, 300, 420, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center';
+  x.font = '700 40px Inter, sans-serif'; x.globalAlpha = .8; x.fillText('CLINICAL-REASONING-TRAINER', 540, 300); x.globalAlpha = 1;
+  // Ring
+  x.lineWidth = 34; x.strokeStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.arc(540, 760, 260, 0, Math.PI * 2); x.stroke();
+  x.strokeStyle = '#fff'; x.lineCap = 'round'; x.beginPath(); x.arc(540, 760, 260, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * total / XP_TOTAL); x.stroke();
+  x.font = '800 150px Inter, sans-serif'; x.fillText(String(total), 540, 800);
+  x.font = '600 44px Inter, sans-serif'; x.globalAlpha = .85; x.fillText('von 700 XP', 540, 870); x.globalAlpha = 1;
+  x.font = '700 40px Inter, sans-serif'; x.globalAlpha = .85; x.fillText('LEVEL ' + lvlNr, 540, 1180); x.globalAlpha = 1;
+  x.font = '800 86px Inter, sans-serif'; x.fillText(label, 540, 1280);
+  x.font = '500 46px Inter, sans-serif'; x.globalAlpha = .9; x.fillText(f.titel.split(',')[0] + ' · ' + (f.setting || '').split('/')[0].trim(), 540, 1400); x.globalAlpha = 1;
+  x.font = '500 36px Inter, sans-serif'; x.globalAlpha = .7; x.fillText(new Date().toLocaleDateString('de-DE') + '  ·  florianloyns.com', 540, 1780); x.globalAlpha = 1;
+  c.toBlob(function (blob) {
+    if (!blob) { toast('Bild konnte nicht erzeugt werden'); return; }
+    var file; try { file = new File([blob], 'cr-trainer-ergebnis.png', { type: 'image/png' }); } catch (e) {}
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Clinical-Reasoning-Trainer', text: total + ' XP · ' + label }).catch(function () {});
+      return;
+    }
+    var url = URL.createObjectURL(blob);
+    openSheet('<div class="q">Teilen</div><div class="cue">Bild gedrückt halten, um es zu sichern</div><img src="' + url + '" alt="Ergebniskarte" style="width:100%;max-width:260px;display:block;margin:0 auto 12px;border-radius:14px;box-shadow:var(--shadow)"><a class="btn btn-ghost" style="text-decoration:none" href="' + url + '" download="cr-trainer-ergebnis.png">Herunterladen</a>');
+  }, 'image/png');
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function go(step) { S.step = step; render(); }
+btnNext.addEventListener('click', function () {
+  if (view === 'library') { startCase(randomCase()); return; }
+  var f = S.fall;
+  switch (S.step) {
+    case 0: go(1); break;
+    case 1:
+      if (!S.cue.done) { if (S.cue.idx < S.cue.order.length) { toast('Bitte erst alle Hinweise sortieren.'); return; } scoreCues(); if (exam()) go(2); else render(); }
+      else go(2);
+      break;
+    case 2:
+      if (!S.cluster.done) { if (!Object.keys(S.cluster.assign).length) { toast('Bitte ordne mindestens einen Hinweis zu.'); return; } scoreCluster(); if (exam()) { S.pes.i = 0; go(3); } else render(); }
+      else { S.pes.i = 0; go(3); }
+      break;
+    case 3:
+      if (S.pes.prio.stage) {
+        if (!S.pes.prio.checked) { S.pes.prio.checked = true; render(); }
+        else { S.pes.prio.stage = false; S.smart.i = 0; go(4); }
+        break;
+      }
+      if (!S.pes.done[S.pes.i]) {
+        if (!Object.keys(S.pes.assign[S.pes.i]).length) { toast('Bitte ordne mindestens einen Baustein zu.'); return; }
+        scorePES();
+        if (exam()) { if (S.pes.i < f.pes.length - 1) { S.pes.i++; render(); } else { S.smart.i = 0; go(4); } }
+        else render();
+      } else if (S.pes.i < f.pes.length - 1) { S.pes.i++; render(); }
+      else if (exam()) { S.smart.i = 0; go(4); }
+      else { S.pes.prio.stage = true; render(); }
+      break;
+    case 4:
+      if (!S.smart.done[S.smart.i]) { if (S.smart.sel[S.smart.i] === null) { toast('Bitte wähle ein Ziel.'); return; } scoreSMART(); if (exam()) { if (S.smart.i < f.smartZiele.length - 1) { S.smart.i++; render(); } else { S.w.i = 0; go(5); } } else render(); }
+      else if (S.smart.i < f.smartZiele.length - 1) { S.smart.i++; render(); }
+      else { S.w.i = 0; go(5); }
+      break;
+    case 5:
+      if (!S.w.done[S.w.i]) { scoreSechsW(); if (exam()) { if (S.w.i < f.sechsW.length - 1) { S.w.i++; render(); } else { S.ev.i = 0; go(6); } } else render(); }
+      else if (S.w.i < f.sechsW.length - 1) { S.w.i++; render(); }
+      else { S.ev.i = 0; go(6); }
+      break;
+    case 6:
+      if (!S.ev.done[S.ev.i]) { scoreEval(); if (exam()) { if (S.ev.i < f.evaluation.length - 1) { S.ev.i++; render(); } else go(7); } else render(); }
+      else if (S.ev.i < f.evaluation.length - 1) { S.ev.i++; render(); }
+      else go(7);
+      break;
+    case 7: startCase(randomCase(S.fall)); break;
+  }
+});
+btnBack.addEventListener('click', function () {
+  if (view === 'library') return;
+  if (S.step === 0 || S.step === 7) {
+    if (S.step === 0 || S.recorded) { renderLibrary(); return; }
+  }
+  if (S.step === 3 && S.pes.prio.stage) { S.pes.prio.stage = false; render(); return; }
+  if (S.step === 3 && S.pes.i > 0) { S.pes.i--; render(); return; }
+  if (S.step === 4 && S.smart.i > 0) { S.smart.i--; render(); return; }
+  if (S.step === 5 && S.w.i > 0) { S.w.i--; render(); return; }
+  if (S.step === 6 && S.ev.i > 0) { S.ev.i--; render(); return; }
+  if (S.step > 0) { S.step--; render(); }
+});
+$('#hd-home').addEventListener('click', function () {
+  if (view === 'library') return;
+  if (S && S.step > 0 && S.step < 7) confirmDlg('Fall verlassen?', 'Dein Fortschritt in diesem Fall geht verloren.', 'Verlassen', renderLibrary);
+  else renderLibrary();
+});
+
+/* ============================================================
+   EINSTELLUNGEN
+   ============================================================ */
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  store.rawSet('cr-theme', dark ? 'dark' : 'light');
+}
+$('#btn-settings').addEventListener('click', function () {
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  openSheet(
+    '<div class="set-h">Modus</div><div class="seg" id="s-modus"><button data-v="lernen" class="' + (!exam() ? 'on' : '') + '">Lernmodus</button><button data-v="pruefung" class="' + (exam() ? 'on' : '') + '">Prüfungsmodus</button></div>' +
+    '<p class="small" style="margin-top:6px">' + (exam() ? 'Keine Erklärungen, keine Zwischenauswertung – Ergebnis erst am Ende.' : 'Mit Erklärungen, Hilfen und Auswertung nach jedem Schritt.') + '</p>' +
+    '<div class="set-h">Pflegemodell (Clustern)</div><div class="seg" id="s-modell"><button data-v="abedl" class="' + (modell() === 'abedl' ? 'on' : '') + '">ABEDL · Krohwinkel</button><button data-v="atl" class="' + (modell() === 'atl' ? 'on' : '') + '">ATL · Juchli</button></div>' +
+    '<p class="small" style="margin-top:6px">Gilt ab dem nächsten Fall. Die Fallinhalte sind identisch, nur die Bereichsnamen wechseln.</p>' +
+    '<div class="set-h">Schwierigkeit</div><div class="seg sm" id="s-filter">' + ['alle', 'leicht', 'mittel', 'schwer'].map(function (f) { return '<button data-v="' + f + '" class="' + (settings.filter === f ? 'on' : '') + '">' + (f === 'alle' ? 'Alle' : f[0].toUpperCase() + f.slice(1)) + '</button>'; }).join('') + '</div>' +
+    '<div class="set-h">Darstellung</div><div class="set-row"><div class="l">Dark Mode<small>Dunkles Farbschema</small></div><button class="toggle ' + (dark ? 'on' : '') + '" id="s-theme" role="switch" aria-checked="' + dark + '" aria-label="Dark Mode"></button></div>' +
+    '<div class="set-h">Daten</div><button class="link-btn" id="s-reset">Lernstand auf diesem Gerät löschen …</button>' +
+    '<p class="small" style="margin-top:10px">Alles bleibt lokal im Browser – kein Konto, kein Tracking. <a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum &amp; Datenschutz</a></p>',
+    function (sheet) {
+      $$('#s-modus button', sheet).forEach(function (b) { b.onclick = function () { settings.modus = b.dataset.v; saveSettings(); closeSheet(); render(); }; });
+      $$('#s-modell button', sheet).forEach(function (b) { b.onclick = function () { settings.modell = b.dataset.v; saveSettings(); if (S && S.step <= 2) { S.cluster.distraktor = window.distraktorBereiche(S.fall, modell(), 1); } closeSheet(); render(); }; });
+      $$('#s-filter button', sheet).forEach(function (b) { b.onclick = function () { settings.filter = b.dataset.v; saveSettings(); closeSheet(); if (view === 'library') renderLibrary(); }; });
+      $('#s-theme', sheet).onclick = function () { var d = document.documentElement.getAttribute('data-theme') !== 'dark'; applyTheme(d); this.classList.toggle('on', d); this.setAttribute('aria-checked', d); };
+      $('#s-reset', sheet).onclick = function () {
+        closeSheet();
+        confirmDlg('Lernstand löschen?', 'Rekorde, Reflexionen und Einstellungen werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.', 'Löschen', function () {
+          ['cr-trainer-highscores', 'cr-reflexion', 'cr-settings', 'fallFilter'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+          settings = { modus: 'lernen', modell: 'abedl', filter: 'alle' }; toast('Lernstand gelöscht'); renderLibrary();
+        });
+      };
+    });
+});
+
+/* ============================================================
+   DATEN-KONSISTENZ (macht stille Fehler laut)
+   ============================================================ */
+(function validate() {
+  FAELLE.forEach(function (f) {
+    (f.evaluation || []).forEach(function (ev, k) {
+      ['zielErreicht', 'massnahme', 'begruendung'].forEach(function (key) {
+        var q = ev.fragen && ev.fragen[key]; if (!q) return;
+        var ids = q.optionen.map(function (o) { return typeof o === 'string' ? o : o.id; });
+        if (ids.indexOf(q.correct) === -1) console.error('[Falldaten] ' + f.id + ' evaluation[' + k + '].' + key + ': correct nicht in optionen');
+        ids.forEach(function (id) { if (!(id in q.feedback)) console.error('[Falldaten] ' + f.id + ' evaluation[' + k + '].' + key + ': feedback fehlt für ' + id); });
+      });
+    });
+  });
+})();
+
+/* ============================================================
+   START
+   ============================================================ */
+(function init() {
+  var m = (location.hash || '').match(/^#fall-([a-z0-9-]+)$/);
+  var f = m ? FAELLE.filter(function (x) { return x.id === m[1]; })[0] : null;
+  if (f) startCase(f); else renderLibrary();
+  window.addEventListener('hashchange', function () {
+    var m2 = (location.hash || '').match(/^#fall-([a-z0-9-]+)$/);
+    if (!m2 && view === 'case') return;
+    var f2 = m2 ? FAELLE.filter(function (x) { return x.id === m2[1]; })[0] : null;
+    if (f2 && (!S || S.fall !== f2)) startCase(f2);
+  });
+})();
+})();

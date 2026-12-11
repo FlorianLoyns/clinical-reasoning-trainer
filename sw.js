@@ -4,8 +4,8 @@
  * Cache-Strategie:
  *   - HTML (index.html / Navigation):  network-first
  *     → so bekommen Lernende Updates sofort, wenn online.
- *   - Assets (Icons, Manifest):        cache-first
- *     → schnell und offline-fähig.
+ *   - Assets (CSS, JS, Daten, Icons):  stale-while-revalidate
+ *     → sofort aus dem Cache, Update im Hintergrund.
  *
  * Bei einer neuen CACHE_VERSION verwirft die PWA die alten Caches
  * automatisch beim nächsten Aktivieren. Version bei jedem Release
@@ -15,12 +15,18 @@
  * und ist kein Teil der PWA-Oberfläche.
  */
 
-const CACHE_VERSION = 'crt-v6';
+const CACHE_VERSION = 'crt-v7';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './css/app.css',
+  './js/app.js',
+  './js/data/faelle.js',
+  './js/data/modelle.js',
+  './js/data/fachbegriffe.js',
+  './fonts/inter-var.woff2',
   './icons/favicon-16.png',
   './icons/favicon-32.png',
   './icons/icon-72.png',
@@ -89,19 +95,17 @@ self.addEventListener('fetch', function(event) {
     return;
   }
 
-  // Assets: erst Cache, dann Netzwerk
+  // Assets: Cache sofort, im Hintergrund aktualisieren (stale-while-revalidate)
   event.respondWith(
     caches.match(event.request).then(function(cached) {
-      if (cached) return cached;
-      return fetch(event.request).then(function(res) {
-        if (res.ok) {
+      var network = fetch(event.request).then(function(res) {
+        if (res && res.ok) {
           var clone = res.clone();
-          caches.open(CACHE_VERSION).then(function(c) {
-            c.put(event.request, clone);
-          });
+          caches.open(CACHE_VERSION).then(function(c) { c.put(event.request, clone); });
         }
         return res;
-      });
+      }).catch(function() { return cached; });
+      return cached || network;
     })
   );
 });
