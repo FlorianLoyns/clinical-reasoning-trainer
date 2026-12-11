@@ -3485,10 +3485,10 @@ Im Erstgespräch der Tagesklinik wirkt Ben niedergeschlagen, aber kooperativ. Er
 
 const fall12 = {
   id: "hoffmann-palliativ",
-  titel: "Frau Renate Hoffmann, 71 Jahre",
+  titel: "Frau Ingrid Hoffmann, 71 Jahre",
   setting: "Palliativpflege / Palliativstation",
   schwierigkeit: "schwer",
-  text: `Frau Renate Hoffmann (71 Jahre) liegt seit fünf Tagen auf der Palliativstation. Diagnose: Pankreaskarzinom mit Lebermetastasen, Erstdiagnose vor acht Monaten. Die Chemotherapie hat sie vor sechs Wochen auf eigenen Wunsch beendet. Eine Patientenverfügung liegt vor: keine Wiederbelebung, keine künstliche Ernährung. Frau Hoffmann war Grundschullehrerin und hat bis vor einem Jahr im Kirchenchor gesungen. Ihr Mann Walter (74) ist jeden Tag von morgens bis abends bei ihr; der Sohn lebt in Hamburg und kommt am Wochenende.
+  text: `Frau Ingrid Hoffmann (71 Jahre) liegt seit fünf Tagen auf der Palliativstation. Diagnose: Pankreaskarzinom mit Lebermetastasen, Erstdiagnose vor acht Monaten. Die Chemotherapie hat sie vor sechs Wochen auf eigenen Wunsch beendet. Eine Patientenverfügung liegt vor: keine Wiederbelebung, keine künstliche Ernährung. Frau Hoffmann war Grundschullehrerin und hat bis vor einem Jahr im Kirchenchor gesungen. Ihr Mann Walter (74) ist jeden Tag von morgens bis abends bei ihr; der Sohn lebt in Hamburg und kommt am Wochenende.
 
 Übergabe aus dem Nachtdienst: Gegen 3 Uhr hatte Frau Hoffmann eine Atemnot-Attacke – sie saß aufrecht im Bett, Atemfrequenz 28/min, SpO2 89 %, und sagte: 'Ich ersticke.' Nach der ärztlich angeordneten Bedarfsmedikation (Morphin s.c.) und dem Öffnen des Fensters war sie nach etwa 20 Minuten ruhiger. Heute Morgen atmet sie in Ruhe mit 20/min; beim Umlagern wird sie wieder kurzatmig. Schmerz gibt sie unter der Dauermedikation (Opioid-Pflaster, Bedarfsmedikation) mit NRS 3 an. Letzter Stuhlgang vor fünf Tagen, der Bauch ist gebläht. Sie trinkt schluckweise, etwa 300 ml am Tag. Die Mundschleimhaut ist trocken, die Zunge belegt, die Lippen rissig. Zum Essen sagt sie: 'Mir ist nicht danach. Aber Walter macht sich solche Sorgen.'
 

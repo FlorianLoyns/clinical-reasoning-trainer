@@ -270,7 +270,7 @@ function renderLibrary() {
   var list = filtered();
   content.innerHTML =
     '<div class="lib-hero anim-in"><h2>Wähle einen Fall</h2>' + (exam()
-      ? '<p>Prüfungsmodus: keine Hilfen, Auswertung erst am Ende.</p>'
+      ? (done === 0 ? '<p>Prüfungsmodus: keine Hilfen, Auswertung erst am Ende.</p>' : '')
       : (done === 0 ? '<p>Pflegeplanung Schritt für Schritt durchdenken – vom Fallbeispiel über ' + fach('Cues') + ' und Cluster (' + fach(modellKurz()) + ') zur ' + fach('PESR') + '-Diagnose, zum ' + fach('SMART') + '-Ziel, zur Maßnahme und zur Evaluation.</p>' : '')) + '</div>' +
     '<div class="lib-tools">' +
       '<div class="seg" id="seg-modus"><button data-v="lernen" class="' + (!exam() ? 'on' : '') + '">Lernmodus</button><button data-v="pruefung" class="' + (exam() ? 'on' : '') + '">Prüfungsmodus</button></div>' +
@@ -509,7 +509,7 @@ function renderCueFeedback() {
 function fbRow(r) {
   var c = r.c, cls = r.ok ? 'ok' : (c.relevant ? 'miss' : 'bad');
   var lab = r.ok ? (c.relevant ? 'Richtig: relevant' : 'Richtig: Kontext') : (c.relevant ? 'Übersehen – war relevant' : 'Fälschlich markiert – ist Kontext');
-  return '<details class="fb ' + cls + '"><summary><span class="row"><span class="m">' + (r.ok ? '✓' : '!') + '</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></span></summary><div class="why"><b>' + lab + '.</b> ' + c.grund + '</div></details>';
+  return '<details class="fb ' + cls + '"><summary><span class="row"><span class="m">' + icon(r.ok ? 'check' : 'x', 13) + '</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></span></summary><div class="why"><b>' + lab + '.</b> ' + c.grund + '</div></details>';
 }
 
 /* ============================================================
@@ -570,7 +570,7 @@ function renderClusterFeedback(defs) {
     inZone.forEach(function (id) {
       var c = cueById(id), ok = c.cluster === d.id;
       var corr = ok ? null : defs.filter(function (x) { return x.id === c.cluster; })[0];
-      html += '<details class="fb ' + (ok ? 'ok' : 'bad') + '"><summary><span class="row"><span class="m">' + (ok ? '✓' : '✗') + '</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></span></summary><div class="why">' + (ok ? '' : '<b>Gehört zu: ' + esc(corr ? corr.name : '?') + '.</b> ') + c.clusterGrund + '</div></details>';
+      html += '<details class="fb ' + (ok ? 'ok' : 'bad') + '"><summary><span class="row"><span class="m">' + icon(ok ? 'check' : 'x', 13) + '</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></span></summary><div class="why">' + (ok ? '' : '<b>Gehört zu: ' + esc(corr ? corr.name : '?') + '.</b> ') + c.clusterGrund + '</div></details>';
     });
     missing.forEach(function (id) {
       var c = cueById(id); if (!S.cluster.assign[id]) html += '<details class="fb miss"><summary><span class="row"><span class="m">!</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></span></summary><div class="why"><b>Fehlt hier – wurde nicht zugeordnet.</b> ' + c.clusterGrund + '</div></details>';
@@ -673,7 +673,7 @@ function renderPrio() {
   pr.fehlerOrder.forEach(function (id) {
     var cls = pr.fehlerSel === id ? 'on' : '';
     if (pr.checked) { if (id === 'pe') cls = 'ok'; else if (pr.fehlerSel === id) cls = 'bad'; }
-    html += '<button class="optcard ' + cls + '" data-id="' + id + '" ' + (pr.checked ? 'disabled' : '') + '>' + (pr.checked && (id === 'pe' || pr.fehlerSel === id) ? '<span class="mark">' + (id === 'pe' ? '✓' : '✗') + '</span>' : '') + fehlerOpts[id] + '</button>';
+    html += '<button class="optcard ' + cls + '" data-id="' + id + '" ' + (pr.checked ? 'disabled' : '') + '>' + (pr.checked && (id === 'pe' || pr.fehlerSel === id) ? '<span class="mark">' + icon(id === 'pe' ? 'check' : 'x', 12) + '</span>' : '') + fehlerOpts[id] + '</button>';
   });
   if (pr.checked) {
     html += '<div class="box ' + (pr.fehlerSel === 'pe' ? 'ok' : 'info') + '">' + (pr.fehlerSel === 'pe'
@@ -707,7 +707,7 @@ function renderSMART() {
   opts.forEach(function (o) {
     var cls = sel === o.id ? 'on' : '';
     if (done) { if (o.correct) cls = 'ok'; else if (sel === o.id) cls = 'bad'; else cls = ''; }
-    html += '<button class="optcard ' + cls + '" data-id="' + o.id + '" ' + (done ? 'disabled' : '') + '>' + (done && (o.correct || sel === o.id) ? '<span class="mark">' + (o.correct ? '✓' : '✗') + '</span>' : '') + esc(o.text) +
+    html += '<button class="optcard ' + cls + '" data-id="' + o.id + '" ' + (done ? 'disabled' : '') + '>' + (done && (o.correct || sel === o.id) ? '<span class="mark">' + icon(o.correct ? 'check' : 'x', 12) + '</span>' : '') + esc(o.text) +
       (done && !exam() ? '<span class="smart-amp" aria-hidden="true">' + smartAmpel(o).map(function (v, k) { return '<i class="' + (v > 0 ? 'g' : v < 0 ? 'r' : '') + '">' + 'SMART'[k] + '</i>'; }).join('') + '</span><span class="fbt">' + o.feedback + '</span>' : '') + '</button>';
   });
   if (done && !exam()) {
@@ -793,7 +793,7 @@ function renderEval() {
     segQ('massnahme', 'Wie gehst du mit der Maßnahme um?', 2) +
     '<div class="q"><div class="qt">3. Welche Begründung passt am besten?</div>' + fr.begruendung.optionen.map(function (o) {
       var cls = sel.begruendung === o.id ? 'on' : ''; if (done) { if (o.id === fr.begruendung.correct) cls = 'ok'; else if (sel.begruendung === o.id) cls = 'bad'; else cls = ''; }
-      return '<button class="optcard ' + cls + '" data-id="' + o.id + '" ' + (done ? 'disabled' : '') + '>' + (done && (o.id === fr.begruendung.correct || sel.begruendung === o.id) ? '<span class="mark">' + (o.id === fr.begruendung.correct ? '✓' : '✗') + '</span>' : '') + esc(o.text) + '</button>';
+      return '<button class="optcard ' + cls + '" data-id="' + o.id + '" ' + (done ? 'disabled' : '') + '>' + (done && (o.id === fr.begruendung.correct || sel.begruendung === o.id) ? '<span class="mark">' + icon(o.id === fr.begruendung.correct ? 'check' : 'x', 12) + '</span>' : '') + esc(o.text) + '</button>';
     }).join('') + (done && !exam() && sel.begruendung ? '<div class="qfb">' + fr.begruendung.feedback[sel.begruendung] + '</div>' : '') + '</div>';
   if (done && !exam()) {
     var c = (sel.zielErreicht === fr.zielErreicht.correct) + (sel.massnahme === fr.massnahme.correct) + (sel.begruendung === fr.begruendung.correct);
@@ -857,7 +857,7 @@ function renderResult() {
   var html =
     '<div class="lvl anim-in"><div class="r">' + ringSvg(total / XP_TOTAL * 100, 74, 7, '#fff').replace('var(--line-strong)', 'rgba(255,255,255,.25)') + '<b>' + total + '</b></div>' +
       '<div><div class="t">Level ' + lvlNr + '</div><div class="n">' + lvl.label + '</div><div class="s">' + total + ' / ' + XP_TOTAL + ' XP' + (next ? ' · noch ' + (next.min - total) + ' bis „' + next.label + '“' : ' · höchstes Level') + '</div>' + (S.newRecord ? '<span class="rec">NEUER REKORD</span>' : '') + '</div></div>' +
-    '<div class="card"><h3>Dein Profil <span class="sub">' + (prevSteps ? '▬ heute · ┄ letzter Versuch' : 'erster Durchgang') + '</span></h3>' + radar +
+    '<div class="card" style="margin-top:12px"><h3>Dein Profil <span class="sub">' + (prevSteps ? '▬ heute · ┄ letzter Versuch' : 'erster Durchgang') + '</span></h3>' + radar +
       '<div class="lg"><span><i style="background:var(--accent)"></i>Heute ' + avg + ' %</span>' + (prevAvg !== null ? '<span><i style="background:var(--muted)"></i>Zuletzt ' + prevAvg + ' %</span>' : '') + '</div></div>' +
     '<div class="card"><h3>Auswertung</h3><div class="rows">' + sc.map(function (s, k) { return '<div class="row"><span>' + XP_LABELS[k] + '</span><span><span class="pct ' + (s >= 80 ? 'g' : s >= 60 ? 'm' : 'l') + '">' + s + ' %</span><b>' + earned[k] + ' / ' + XP_MAX[k] + ' XP</b></span></div>'; }).join('') + '</div></div>' +
     '<div class="card"><h3>Reflexion</h3>' +

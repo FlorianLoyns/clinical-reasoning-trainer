@@ -86,7 +86,7 @@ Der Trainer umfasst **12 Fälle** aus allen Vertiefungsbereichen der generalisti
 | Amira Haddad, 11 | Pädiatrie | Diabetes Typ 1, Edukation | schwer |
 | Ben Richter, 22 | Psychiatrie | Anpassungsstörung, Tagesstruktur | leicht |
 | Anna Berger, 34 | Psychiatrie | Schwere Depression, Antrieb | mittel |
-| Renate Hoffmann, 71 | Palliativstation | Dyspnoe, Mundpflege am Lebensende, Angst, Angehörige | schwer |
+| Ingrid Hoffmann, 71 | Palliativstation | Dyspnoe, Mundpflege am Lebensende, Angst, Angehörige | schwer |
 | Dariusz Kowalski, 54 | Psychiatrie | Depression, Suizidalität | mittel |
 
 
