@@ -106,7 +106,7 @@ var settings = store.get('cr-settings', null) || { modus: 'lernen', modell: 'abe
 // Rückwärtskompatibel: alter Filter-Schlüssel
 if (!store.get('cr-settings', null)) { var oldF = store.raw('fallFilter'); if (oldF) settings.filter = oldF; }
 function saveSettings() { store.set('cr-settings', settings); }
-function modell() { return settings.modell === 'atl' ? 'atl' : 'abedl'; }
+function modell() { return MODELLE[settings.modell] ? settings.modell : 'abedl'; }
 function modellKurz() { return MODELLE[modell()].kurz; }
 function exam() { return settings.modus === 'pruefung'; }
 
@@ -915,8 +915,8 @@ $('#btn-settings').addEventListener('click', function () {
   openSheet(
     '<div class="set-h">Modus</div><div class="seg" id="s-modus"><button data-v="lernen" class="' + (!exam() ? 'on' : '') + '">Lernmodus</button><button data-v="pruefung" class="' + (exam() ? 'on' : '') + '">Prüfungsmodus</button></div>' +
     '<p class="small" style="margin-top:6px">' + (exam() ? 'Keine Erklärungen, keine Zwischenauswertung – Ergebnis erst am Ende.' : 'Mit Erklärungen, Hilfen und Auswertung nach jedem Schritt.') + '</p>' +
-    '<div class="set-h">Pflegemodell (Clustern)</div><div class="seg" id="s-modell"><button data-v="abedl" class="' + (modell() === 'abedl' ? 'on' : '') + '">ABEDL · Krohwinkel</button><button data-v="atl" class="' + (modell() === 'atl' ? 'on' : '') + '">ATL · Juchli</button></div>' +
-    '<p class="small" style="margin-top:6px">Gilt ab dem nächsten Fall. Die Fallinhalte sind identisch, nur die Bereichsnamen wechseln.</p>' +
+    '<div class="set-h">Pflegemodell (Clustern)</div><div class="seg" id="s-modell">' + ['abedl', 'aedl', 'atl'].map(function (k) { return '<button data-v="' + k + '" class="' + (modell() === k ? 'on' : '') + '">' + MODELLE[k].kurz + '</button>'; }).join('') + '</div>' +
+    '<p class="small" style="margin-top:6px" id="s-modell-txt">' + esc(MODELLE[modell()].lang) + '. Gilt ab dem nächsten Fall – die Fallinhalte sind identisch, nur die Bereichsnamen wechseln.</p>' +
     '<div class="set-h">Schwierigkeit</div><div class="seg sm" id="s-filter">' + ['alle', 'leicht', 'mittel', 'schwer'].map(function (f) { return '<button data-v="' + f + '" class="' + (settings.filter === f ? 'on' : '') + '">' + (f === 'alle' ? 'Alle' : f[0].toUpperCase() + f.slice(1)) + '</button>'; }).join('') + '</div>' +
     '<div class="set-h">Darstellung</div><div class="set-row"><div class="l">Dark Mode<small>Dunkles Farbschema</small></div><button class="toggle ' + (dark ? 'on' : '') + '" id="s-theme" role="switch" aria-checked="' + dark + '" aria-label="Dark Mode"></button></div>' +
     '<div class="set-h">Daten</div><button class="link-btn" id="s-reset">Lernstand auf diesem Gerät löschen …</button>' +

@@ -57,7 +57,7 @@ Der Trainer orientiert sich am Pflegeprozess nach Fiechter und Meier (1981) sowi
 
 1. **Situation erfassen** – Fall lesen und Überblick gewinnen
 2. **Cues erkennen** – pflegerisch relevante Hinweise auswählen
-3. **Informationen clustern** – Hinweise nach ABEDL (Krohwinkel) oder ATL (Juchli) thematisch ordnen
+3. **Informationen clustern** – Hinweise nach ABEDL/AEDL (Krohwinkel) oder ATL (Juchli) thematisch ordnen
 4. **Pflegediagnose (PESR)** – Problem, Etiologie, Symptome/Zeichen und Ressourcen zuordnen; Priorisierungsregel: akute vor potenziellen vor chronischen Problemen
 5. **Ziele prüfen (SMART)** – Ziele fachlich bewerten
 6. **Maßnahmen planen (6 W)** – Wer, Was, Wann, Wie oft, Womit, Wie?
@@ -130,7 +130,7 @@ index.html              Hülle (Header, Fortschritt, Inhalt, Bottom-Bar, Sheet, 
 css/app.css             Gestaltung, Design-Tokens (hell/dunkel), mobile-first
 js/app.js               Zustand, Navigation, Auswertung, alle Bildschirme
 js/data/faelle.js       die 11 Fälle (Inhalte, CC BY-SA 4.0)
-js/data/modelle.js      ATL ↔ ABEDL: Bereichsnamen, Icons, Übersetzung, Ablenker-Cluster
+js/data/modelle.js      ATL / AEDL / ABEDL: Bereichsnamen, Icons, Übersetzung, Ablenker-Cluster
 js/data/fachbegriffe.js Tooltips
 fonts/inter-var.woff2   Schrift (lokal)
 sw.js · manifest.json   PWA
@@ -139,7 +139,7 @@ sw.js · manifest.json   PWA
 - Keine externen Ressourcen (keine CDN-Bibliotheken, keine Google Fonts, keine Tracker)
 - Rekorde, Reflexionsnotizen und Einstellungen liegen im localStorage – keine Daten verlassen das Gerät
 - Mobile-first: Wisch-Karten für die Cues, Bottom-Sheets statt Drag & Drop, Daumen-Zone unten, Safe-Areas für iPhone
-- **Lern- und Prüfungsmodus**, **Pflegemodell wählbar** (ABEDL nach Krohwinkel oder ATL nach Juchli – die Fälle sind identisch, nur die Bereichsnamen wechseln)
+- **Lern- und Prüfungsmodus**, **Pflegemodell wählbar** (ABEDL oder AEDL nach Krohwinkel, ATL nach Juchli – die Fälle sind identisch, nur die Bereichsnamen wechseln)
 - **Fallbibliothek** mit Direktlinks: `index.html#fall-kara-pneumonie` öffnet einen bestimmten Fall (praktisch für Arbeitsaufträge)
 - **Dark Mode** – folgt der Systemeinstellung, in den Einstellungen umschaltbar
 - **PWA** – installierbar, danach offline nutzbar; Assets werden im Hintergrund aktualisiert
