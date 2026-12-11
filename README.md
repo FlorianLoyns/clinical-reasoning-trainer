@@ -106,6 +106,7 @@ Der Trainer umfasst **11 Fälle** aus allen Vertiefungsbereichen der generalisti
 - **6 Level** – von Beobachter/in bis Clinical-Reasoning-Coach
 - **Streak-Anzeige** – zählt aufeinanderfolgende Schritte mit ≥ 70 % Ergebnis
 - **Highscore pro Fall** – speichert den besten Durchlauf lokal im Browser
+- **Fortsetzen** – ein unterbrochener Fall wird nach jedem Schritt lokal gesichert; die Startseite bietet „Weiter, wo du aufgehört hast“ an (verwerfen jederzeit möglich)
 - **Fall des Tages + Tages-Streak** – erscheint, sobald ein Fall einmal komplett durchlaufen wurde: ein einzelner Schritt (ca. 2–4 Minuten) aus einem Fall, täglich neu. Welcher Schritt dran ist, richtet sich am Kompetenzprofil (Spinnennetz) aus – schwächere Schritte kommen häufiger vor, aber jeder Schritt kommt dran. Aufeinanderfolgende Tage bilden einen Streak (Flamme im Kopf); ein **Streak-Freeze** pro Woche fängt einen verpassten Tag ab. Tagesgrenze ist 4 Uhr morgens (Nachtdienst). Die Tagesfälle haben einen eigenen XP-Topf (`cr-daily`) und verändern die Highscores der Fälle nicht
 
 

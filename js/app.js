@@ -40,7 +40,8 @@ var store = {
   get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   raw: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  rawSet: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  rawSet: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 
 /* ---------- Icons (inline SVG, 24×24, Stroke) ---------- */
@@ -266,12 +267,13 @@ function renderLibrary() {
   var sum = 0; Object.keys(hs).forEach(function (k) { sum += hs[k].xp || 0; });
   var list = filtered();
   content.innerHTML =
-    '<div class="lib-hero anim-in"><h2>Wähle einen Fall</h2><p>' + (exam()
-      ? 'Prüfungsmodus: keine Hilfen, Auswertung erst am Ende.'
-      : 'Pflegeplanung Schritt für Schritt durchdenken – vom Fallbeispiel über ' + fach('Cues') + ' und Cluster (' + fach(modellKurz()) + ') zur ' + fach('PESR') + '-Diagnose, zum ' + fach('SMART') + '-Ziel, zur Maßnahme und zur Evaluation.') + '</p></div>' +
+    '<div class="lib-hero anim-in"><h2>Wähle einen Fall</h2>' + (exam()
+      ? '<p>Prüfungsmodus: keine Hilfen, Auswertung erst am Ende.</p>'
+      : (done === 0 ? '<p>Pflegeplanung Schritt für Schritt durchdenken – vom Fallbeispiel über ' + fach('Cues') + ' und Cluster (' + fach(modellKurz()) + ') zur ' + fach('PESR') + '-Diagnose, zum ' + fach('SMART') + '-Ziel, zur Maßnahme und zur Evaluation.</p>' : '')) + '</div>' +
     '<div class="lib-tools">' +
       '<div class="seg" id="seg-modus"><button data-v="lernen" class="' + (!exam() ? 'on' : '') + '">Lernmodus</button><button data-v="pruefung" class="' + (exam() ? 'on' : '') + '">Prüfungsmodus</button></div>' +
     '</div>' +
+    resumeCardHtml() +
     dailyCardHtml() +
     '<div class="lib-stats"><div class="stat"><b>' + done + ' / ' + FAELLE.length + '</b><span>Fälle bearbeitet</span></div><div class="stat"><b>' + sum + '</b><span>XP gesamt</span></div></div>' +
     (settings.filter !== 'alle' ? '<div class="section-h">' + list.length + ' Fälle · nur ' + settings.filter + ' <button id="lib-filter-reset" style="font:inherit;color:var(--accent);text-transform:none;letter-spacing:0">(alle zeigen)</button></div>' : '') +
@@ -290,12 +292,13 @@ function renderLibrary() {
         '<div class="right">' + (h ? '<div class="mini-ring">' + ringSvg(h.xp / XP_TOTAL * 100, 34, 4) + '</div><div class="best">' + h.xp + ' XP</div>' : '<span class="new">Neu</span>') + '</div>' +
       '</button>';
   }
-  content.innerHTML += '<footer class="app-footer"><a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum</a> · Inhalte CC BY-SA 4.0 · Code MIT</footer>';
+  content.innerHTML += '<footer class="app-footer"><p>Lernhilfe, kein Prüfungsinstrument – im Pflegealltag gibt es oft mehrere vertretbare Wege.</p><a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum</a> · Inhalte CC BY-SA 4.0 · Code MIT</footer>';
   animateRings();
   $$('#seg-modus button').forEach(function (b) { b.onclick = function () { settings.modus = b.dataset.v; saveSettings(); renderLibrary(); }; });
   $$('.case').forEach(function (b) { b.onclick = function () { startCase(FAELLE.filter(function (f) { return f.id === b.dataset.id; })[0]); }; });
   var fr = $('#lib-filter-reset'); if (fr) fr.onclick = function () { settings.filter = 'alle'; saveSettings(); renderLibrary(); };
   var dg = $('#daily-go'); if (dg) dg.onclick = startDaily;
+  var rg = $('#resume-go'); if (rg) rg.onclick = function (e) { if (e.target.closest('#resume-drop')) { confirmDlg('Angefangenen Fall verwerfen?', 'Der Zwischenstand wird gelöscht.', 'Verwerfen', function () { store.del(RESUME_KEY); renderLibrary(); }); return; } resumeCase(); };
   var df = $('#daily-flame'); if (df) df.onclick = dailySheet();
   setBar('Zufälliger Fall', { noBack: true });
   window.scrollTo(0, 0);
@@ -312,12 +315,40 @@ function startCase(fall) {
   render();
 }
 
+/* ---------- Unterbrochenen Fall fortsetzen (Zeigarnik / Fehler verzeihen) ---------- */
+var RESUME_KEY = 'cr-resume';
+function saveResume() {
+  if (!S || S.daily) return;
+  if (S.step >= 7) { store.del(RESUME_KEY); return; }
+  if (S.step <= 0) return;
+  var copy = {}; Object.keys(S).forEach(function (k) { if (k !== 'fall') copy[k] = S[k]; });
+  store.set(RESUME_KEY, { fallId: S.fall.id, modus: settings.modus, modell: settings.modell, savedAt: Date.now(), state: copy });
+}
+function getResume() {
+  var r = store.get(RESUME_KEY, null); if (!r || !r.fallId) return null;
+  var f = FAELLE.filter(function (x) { return x.id === r.fallId; })[0]; if (!f) { store.del(RESUME_KEY); return null; }
+  return { fall: f, data: r };
+}
+function resumeCase() {
+  var r = getResume(); if (!r) return;
+  var st = r.data.state; st.fall = r.fall; S = st; view = 'case';
+  if (r.data.modus) { settings.modus = r.data.modus; } if (r.data.modell) { settings.modell = r.data.modell; } saveSettings();
+  try { history.replaceState(null, '', '#fall-' + r.fall.id); } catch (e) {}
+  render();
+}
+function resumeCardHtml() {
+  var r = getResume(); if (!r) return '';
+  var st = r.data.state, f = r.fall;
+  return '<button class="resume anim-in" id="resume-go"><div class="avatar">' + esc(initials(f.titel)) + '</div><div class="body"><div class="k">Weiter, wo du aufgehört hast</div><div class="name">' + esc(shortName(f)) + '</div><div class="meta">Schritt ' + (st.step + 1) + ' von 7 · ' + esc(STEPS[st.step]) + (r.data.modus === 'pruefung' ? ' · Prüfungsmodus' : '') + '</div></div><span class="go">Weiter ›</span><span class="drop" id="resume-drop" role="button" aria-label="Verwerfen">×</span></button>';
+}
+
 /* ============================================================
    RENDER-DISPATCH
    ============================================================ */
 function render() {
   if (view === 'library') { renderLibrary(); return; }
   S.maxStep = Math.max(S.maxStep, S.step);
+  saveResume();
   document.body.classList.toggle('exam', exam());
   setHeader();
   document.documentElement.style.setProperty('--hd-h', hd.offsetHeight + 'px');
@@ -380,8 +411,8 @@ function renderCues() {
   updateCueBar();
 }
 function updateCueBar() {
-  var all = S.cue.idx >= S.cue.order.length;
-  setBar(exam() ? 'Weiter' : 'Auswertung', { disabled: !all });
+  var all = S.cue.idx >= S.cue.order.length, rest = S.cue.order.length - S.cue.idx;
+  setBar(all ? (exam() ? 'Weiter' : 'Auswertung') : 'Noch ' + rest + (rest === 1 ? ' Hinweis' : ' Hinweise') + ' sortieren', { disabled: !all });
   var u = $('#a-u'); if (u) u.disabled = !S.cue.hist.length;
 }
 function drawDeck() {
@@ -503,7 +534,7 @@ function renderCluster() {
     };
   });
   var assigned = Object.keys(S.cluster.assign).length;
-  setBar(done ? 'Weiter zur Pflegediagnose' : (exam() ? 'Weiter' : 'Auswertung: Cluster'), { disabled: !done && assigned === 0 });
+  setBar(done ? 'Weiter zur Pflegediagnose' : (assigned === 0 ? 'Hinweise den Bereichen zuordnen' : (exam() ? 'Weiter' : 'Auswertung: Cluster') + (open.length ? ' · ' + open.length + ' offen' : '')), { disabled: !done && assigned === 0 });
 }
 function scoreCluster() {
   var rel = S.cluster.order, right = 0;
@@ -589,7 +620,7 @@ function renderPES() {
     });
   }
   var nextLabel;
-  if (!done) nextLabel = exam() ? 'Weiter' : 'Auswertung: PESR';
+  if (!done) nextLabel = Object.keys(assign).length === 0 ? 'Bausteine P, E, S, R zuordnen' : (exam() ? 'Weiter' : 'Auswertung: PESR');
   else if (i < S.fall.pes.length - 1) nextLabel = 'Nächstes Cluster: ' + S.fall.pes[i + 1].clusterName;
   else nextLabel = exam() ? 'Weiter zu SMART-Zielen' : 'Weiter: Priorität einschätzen';
   setBar(nextLabel, { disabled: !done && Object.keys(assign).length === 0 });
@@ -669,7 +700,7 @@ function renderSMART() {
   }
   content.innerHTML = html;
   if (!done) $$('.optcard').forEach(function (b) { b.onclick = function () { S.smart.sel[i] = b.dataset.id; renderSMART(); }; });
-  var nextLabel = !done ? (exam() ? 'Weiter' : 'Auswertung: Ziel') : (i < S.fall.smartZiele.length - 1 ? 'Nächstes Cluster: ' + S.fall.smartZiele[i + 1].clusterName : 'Weiter zu den Maßnahmen (6 W)');
+  var nextLabel = !done ? (sel === null ? 'Ein Ziel auswählen' : (exam() ? 'Weiter' : 'Auswertung: Ziel')) : (i < S.fall.smartZiele.length - 1 ? 'Nächstes Cluster: ' + S.fall.smartZiele[i + 1].clusterName : 'Weiter zu den Maßnahmen (6 W)');
   setBar(nextLabel, { disabled: !done && sel === null });
 }
 function scoreSMART() {
@@ -714,8 +745,8 @@ function renderSechsW() {
       };
     });
   }
-  var filled = luecken.every(function (t) { return !!sel[t.id]; });
-  var nextLabel = !done ? (exam() ? 'Weiter' : 'Auswertung: Maßnahme') : (i < S.fall.sechsW.length - 1 ? 'Nächste Maßnahme: ' + S.fall.sechsW[i + 1].clusterName : 'Weiter zur Evaluation');
+  var filled = luecken.every(function (t) { return !!sel[t.id]; }), offen = luecken.filter(function (t) { return !sel[t.id]; }).length;
+  var nextLabel = !done ? (filled ? (exam() ? 'Weiter' : 'Auswertung: Maßnahme') : 'Noch ' + offen + (offen === 1 ? ' Lücke' : ' Lücken') + ' füllen') : (i < S.fall.sechsW.length - 1 ? 'Nächste Maßnahme: ' + S.fall.sechsW[i + 1].clusterName : 'Weiter zur Evaluation');
   setBar(nextLabel, { disabled: !done && !filled });
 }
 function scoreSechsW() {
@@ -757,8 +788,8 @@ function renderEval() {
     $$('.seg3 button').forEach(function (b) { b.onclick = function () { sel[b.dataset.k] = b.dataset.v; renderEval(); }; });
     $$('.optcard').forEach(function (b) { b.onclick = function () { sel.begruendung = b.dataset.id; renderEval(); }; });
   }
-  var complete = sel.zielErreicht && sel.massnahme && sel.begruendung;
-  var nextLabel = !done ? (exam() ? 'Weiter' : 'Auswertung: Evaluation') : (i < S.fall.evaluation.length - 1 ? 'Nächste Evaluation: ' + S.fall.evaluation[i + 1].clusterName : 'Ergebnis anzeigen');
+  var complete = sel.zielErreicht && sel.massnahme && sel.begruendung, offenE = ['zielErreicht', 'massnahme', 'begruendung'].filter(function (k) { return !sel[k]; }).length;
+  var nextLabel = !done ? (complete ? (exam() ? 'Weiter' : 'Auswertung: Evaluation') : 'Noch ' + offenE + (offenE === 1 ? ' Frage' : ' Fragen') + ' beantworten') : (i < S.fall.evaluation.length - 1 ? 'Nächste Evaluation: ' + S.fall.evaluation[i + 1].clusterName : 'Ergebnis anzeigen');
   setBar(nextLabel, { disabled: !done && !complete });
 }
 function scoreEval() {
@@ -784,6 +815,7 @@ function renderResult() {
   var f = S.fall, sc = S.stepScores;
   var earned = sc.map(function (s, i) { return Math.round(s / 100 * XP_MAX[i]); });
   var total = earned.reduce(function (a, b) { return a + b; }, 0);
+  store.del(RESUME_KEY);
   if (!S.recorded) { var prev = getHighscore(f); S.prevSteps = prev && prev.last ? prev.last.slice() : null; S.newRecord = saveResult(f, total, sc); S.recorded = true; }
   var prevSteps = S.prevSteps;
   var lvl = LEVELS[0], next = LEVELS[1];
@@ -821,7 +853,7 @@ function renderResult() {
     '</div>' +
     (SHARE_ENABLED ? '<div class="card"><h3>Teilen</h3><div class="story"><div class="sc"><div><div class="a">CR-Trainer</div><div class="b" style="margin-top:4px">' + lvl.label + '</div></div><div><div class="c">' + esc(f.titel.split(',')[0]) + '</div><div class="c" style="font-size:16px;font-weight:800">' + total + ' XP</div></div><div class="d"><span>' + new Date().toLocaleDateString('de-DE') + '</span><span>florianloyns.com</span></div></div>' +
       '<div><p>Ergebnis als Bild im Story-Format – ohne Patientendaten, nur Fall, Level und Datum.</p><div class="share"><button class="btn btn-p" id="sh">' + icon('share', 18) + ' Teilen</button><button class="btn btn-s wide" id="cp">' + icon('copy', 18) + '</button></div></div></div></div>' : '') +
-    '<p class="small" style="margin-top:14px;text-align:center"><strong>Hinweis:</strong> Dieser Trainer ist eine Lernhilfe, kein Prüfungsinstrument. Im Pflegealltag gibt es oft mehrere vertretbare Wege.</p>';
+    '';
   content.innerHTML = html;
   animateRings();
   requestAnimationFrame(function () { requestAnimationFrame(function () { var p = $('#rp'); if (p) { p.style.transform = 'scale(1)'; p.style.opacity = 1; } }); });
@@ -925,11 +957,12 @@ btnBack.addEventListener('click', function () {
   if (S.step === 6 && S.ev.i > 0) { S.ev.i--; render(); return; }
   if (S.step > 0) { S.step--; render(); }
 });
+$('.hd .logo').addEventListener('click', function () { $('#hd-home').click(); });
 $('#hd-home').addEventListener('click', function () {
   if (view === 'library') return;
   if (S && S.daily) { if (dailyStepDone()) finishDaily(); else confirmDlg('Fall des Tages abbrechen?', 'Du kannst ihn heute jederzeit neu starten.', 'Abbrechen', renderLibrary); return; }
-  if (S && S.step > 0 && S.step < 7) confirmDlg('Fall verlassen?', 'Dein Fortschritt in diesem Fall geht verloren.', 'Verlassen', renderLibrary);
-  else renderLibrary();
+  if (S && S.step > 0 && S.step < 7) { saveResume(); toast('Zwischenstand gespeichert'); }
+  renderLibrary();
 });
 
 
