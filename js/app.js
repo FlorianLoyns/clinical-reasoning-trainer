@@ -425,7 +425,7 @@ function renderCueFeedback() {
   var bad = rows.filter(function (r) { return !r.ok; }), good = rows.filter(function (r) { return r.ok; });
   content.innerHTML =
     '<h2 class="step-title">Auswertung: Hinweise</h2>' +
-    '<div class="ring">' + ringSvg(pct(right, cues.length)) + '<div class="v"><div><b>' + right + '/' + cues.length + '</b><small>richtig eingeordnet</small></div></div></div>' +
+    '<div class="ring">' + ringSvg(pct(right, cues.length)) + '<div class="v"><b>' + right + '/' + cues.length + '</b></div></div><p class="ring-cap">richtig eingeordnet</p>' +
     (bad.length ? '<div class="section-h">Nochmal anschauen (' + bad.length + ')</div>' + bad.map(fbRow).join('') : '<div class="box ok"><strong>Alles richtig eingeordnet.</strong> Du trennst sauber zwischen Problemhinweisen und Kontext.</div>') +
     '<div class="section-h">Richtig eingeordnet (' + good.length + ')</div>' + good.map(fbRow).join('') +
     (exam() ? '' : '<p class="small" style="margin-top:10px">Tipp: Lies besonders die Begründungen der Fehler – sie schärfen dein Clinical Reasoning mehr als die Treffer.</p>');
@@ -487,7 +487,7 @@ function scoreCluster() {
 function renderClusterFeedback(defs) {
   var rel = S.cluster.order, right = rel.filter(function (id) { return S.cluster.assign[id] === cueById(id).cluster; }).length;
   var html = '<h2 class="step-title">Auswertung: Cluster</h2>' +
-    '<div class="ring">' + ringSvg(pct(right, rel.length)) + '<div class="v"><div><b>' + right + '/' + rel.length + '</b><small>korrekt zugeordnet</small></div></div></div>';
+    '<div class="ring">' + ringSvg(pct(right, rel.length)) + '<div class="v"><b>' + right + '/' + rel.length + '</b></div></div><p class="ring-cap">korrekt zugeordnet</p>';
   defs.forEach(function (d) {
     var inZone = rel.filter(function (id) { return S.cluster.assign[id] === d.id; });
     var missing = d.correctCues.filter(function (id) { return S.cluster.assign[id] !== d.id; });
