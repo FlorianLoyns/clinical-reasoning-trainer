@@ -426,7 +426,7 @@ function drawDeck() {
     for (var k = Math.min(idx + 2, n - 1); k >= idx; k--) {
       var c = cueById(S.cue.order[k]), el = document.createElement('div');
       el.className = 'cardx ' + (k === idx ? '' : k === idx + 1 ? 'n1' : 'n2');
-      el.innerHTML = '<span class="stamp r">RELEVANT</span><span class="stamp l">KONTEXT</span><div class="k">Hinweis ' + (k + 1) + ' von ' + n + '</div><div class="t">' + esc(c.text) + '</div><div class="src">aus dem Fallbeispiel</div>';
+      el.innerHTML = '<span class="stamp r">Relevant</span><span class="stamp l">Kontext</span><div class="k">Hinweis ' + (k + 1) + ' von ' + n + '</div><div class="t">' + esc(c.text) + '</div><div class="src">aus dem Fallbeispiel</div>';
       d.appendChild(el);
       if (k === idx) attachDrag(el);
     }
@@ -446,12 +446,13 @@ function attachDrag(el) {
     if (!on) return; dx = e.clientX - x0;
     el.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 18) + 'deg)';
     sr.style.opacity = Math.min(1, Math.max(0, dx / 70)); sl.style.opacity = Math.min(1, Math.max(0, -dx / 70));
+    el.classList.toggle('lean-r', dx > 30); el.classList.toggle('lean-l', dx < -30);
   });
   var end = function () {
     if (!on) return; on = false; el.classList.remove('drag');
     if (dx > 90) swipe(true); else if (dx < -90) swipe(false);
     else {
-      el.style.transform = ''; sr.style.opacity = 0; sl.style.opacity = 0;
+      el.style.transform = ''; sr.style.opacity = 0; sl.style.opacity = 0; el.classList.remove('lean-r', 'lean-l');
       /* Antippen statt Wischen: kurz wackeln – "ich will bewegt werden" */
       if (Math.abs(dx) < 6) { el.classList.remove('peek'); el.classList.add('wiggle'); setTimeout(function () { el.classList.remove('wiggle'); }, 500); }
     }
