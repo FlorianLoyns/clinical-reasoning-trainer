@@ -15,7 +15,7 @@
  * und ist kein Teil der PWA-Oberfläche.
  */
 
-const CACHE_VERSION = 'crt-v40';
+const CACHE_VERSION = 'crt-v41';
 
 const CORE_ASSETS = [
   './',

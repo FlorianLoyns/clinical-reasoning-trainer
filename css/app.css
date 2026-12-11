@@ -205,7 +205,7 @@ main { flex:1; overflow-x:clip; padding:14px 18px calc(var(--bar-h) + 24px + env
 .fb[open] .chev { transform:rotate(180deg); }
 .fb .why { padding:0 14px 14px 50px; font-size:14px; color:var(--muted); line-height:1.5; }
 .fb .why b { color:var(--fg); }
-.fb.bad { border-color:var(--bad-line); }
+.fb.bad { border-color:var(--line); }  /* Fehler trägt das Icon, nicht der Rahmen */
 .box { border-radius:var(--radius-sm); padding:12px 14px; font-size:14px; line-height:1.5; margin-top:10px; }
 .box.ok { background:var(--ok-soft); } .box.info { background:var(--card); border:1px solid var(--line); } .box.warn { background:var(--warn-soft); } .box.res { background:var(--accent-soft); }
 .box strong { font-weight:700; }
@@ -267,7 +267,7 @@ main { flex:1; overflow-x:clip; padding:14px 18px calc(var(--bar-h) + 24px + env
 .optcard { display:block; width:100%; background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:8px; box-shadow:var(--shadow); font-size:15px; line-height:1.45; transition:transform .12s,border-color .12s; }
 .optcard:active { transform:scale(.985); }
 .optcard.on { border-color:var(--accent); background:var(--accent-soft); }
-.optcard.ok { border-color:var(--ok); } .optcard.bad { border-color:var(--bad); }
+.optcard.ok { border-color:color-mix(in srgb, var(--ok) 35%, transparent); background:var(--ok-soft); } .optcard.bad { border-color:color-mix(in srgb, var(--bad) 35%, transparent); background:var(--bad-soft); }
 .optcard .mark { font-weight:800; margin-right:6px; }
 .optcard.ok .mark { color:var(--ok);} .optcard.bad .mark { color:var(--bad);}
 .optcard .fbt { display:block; font-size:13.5px; color:var(--muted); margin-top:8px; padding-top:8px; border-top:1px solid var(--line); line-height:1.5; }
