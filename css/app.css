@@ -244,8 +244,6 @@ main { flex:1; padding:14px 18px calc(var(--bar-h) + 24px + env(safe-area-inset-
 .slot.filled { border-style:solid; border-color:var(--line); box-shadow:var(--shadow); }
 .slot .letter { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; line-height:1; font-weight:800; flex:none; font-size:15px; }
 .L-P { background:var(--p-soft); color:var(--p); } .L-E { background:var(--e-soft); color:var(--e); } .L-S { background:var(--s-soft); color:var(--s); } .L-R { background:var(--r-soft); color:var(--r); } .L-X { background:var(--muted-bg); color:var(--muted); }
-.slot { border-left-width:3px; border-left-style:solid; }
-.slot.s-P { border-left-color:var(--p); } .slot.s-E { border-left-color:var(--e); } .slot.s-S { border-left-color:var(--s); } .slot.s-R { border-left-color:var(--r); }
 .slot .lbl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
 .slot .items { flex:1; min-width:0; }
 .slot .item { display:flex; gap:8px; align-items:flex-start; font-size:14px; line-height:1.35; margin-top:4px; }
