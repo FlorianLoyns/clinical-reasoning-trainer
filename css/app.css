@@ -378,3 +378,6 @@ footer.app-footer a { color:var(--muted); }
 /* Safari/Inter: Ziffern in runden Zählern optisch zentrieren (Glyphe sitzt sonst 1–2 px zu tief) */
 .ori summary .q, .fb .m, .tab .c, .slot .letter, .opt .letter, .refl .qm, .stat b, .ring .v b { padding-bottom:2px; box-sizing:border-box; }
 .ori summary .q, .fb .m, .tab .c, .slot .letter, .opt .letter, .refl .qm { line-height:1; }
+
+/* Tastatur-Hinweis nur mit Maus/Tastatur */
+@media (hover:none) and (pointer:coarse) { .kbd-hint { display:none; } }

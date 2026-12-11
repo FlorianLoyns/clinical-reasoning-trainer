@@ -365,7 +365,7 @@ function renderCues() {
       '<button class="act r" id="a-r" aria-label="Pflegerisch relevant">' + icon('check', 28) + '</button>' +
     '</div>' +
     '<div class="counter" id="cnt" aria-hidden="true"></div>' +
-    '<p class="small" style="text-align:center;margin-top:10px">Auch per Tastatur: ← Kontext · → relevant · Rücktaste = zurück</p>';
+    '<p class="small kbd-hint" style="text-align:center;margin-top:10px">Auch per Tastatur: ← Kontext · → relevant · Rücktaste = zurück</p>';
   drawDeck();
   $('#a-r').onclick = function () { swipe(true); };
   $('#a-l').onclick = function () { swipe(false); };
