@@ -295,7 +295,7 @@ function renderLibrary() {
         '<div class="right">' + (h ? '<div class="mini-ring">' + ringSvg(h.xp / XP_TOTAL * 100, 34, 4) + '</div><div class="best">' + h.xp + ' XP</div>' : '<span class="new">Neu</span>') + '</div>' +
       '</button>';
   }
-  content.innerHTML += '<footer class="app-footer"><p>Lernhilfe, kein Prüfungsinstrument – im Pflegealltag gibt es oft mehrere vertretbare Wege.</p><a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum</a> · Inhalte CC BY-SA 4.0 · Code MIT</footer>';
+  content.innerHTML += '<footer class="app-footer"><p>Lernhilfe, kein Prüfungsinstrument – im Pflegealltag gibt es oft mehrere vertretbare Wege.</p><a href="https://florianloyns.com/">Weitere Werkzeuge</a> · <a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum</a> · Inhalte CC BY-SA 4.0 · Code MIT</footer>';
   animateRings();
   $$('#seg-modus button').forEach(function (b) { b.onclick = function () { settings.modus = b.dataset.v; saveSettings(); renderLibrary(); }; });
   $$('.case').forEach(function (b) { b.onclick = function () { startCase(FAELLE.filter(function (f) { return f.id === b.dataset.id; })[0]); }; });
