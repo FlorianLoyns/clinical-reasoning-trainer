@@ -3,13 +3,13 @@
 **Pflegeplanung Schritt für Schritt durchdenken – Clinical Reasoning interaktiv üben**
 
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE) [![Inhalte: CC BY-SA 4.0](https://img.shields.io/badge/Inhalte-CC%20BY--SA%204.0-blue.svg)](LICENSE-CONTENT.md)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-blue)](https://florianloyns.github.io/clinical-reasoning-trainer/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-blue)](https://florianloyns.com/clinical-reasoning-trainer/)
 ![Keine Abhängigkeiten](https://img.shields.io/badge/Abh%C3%A4ngigkeiten-keine-brightgreen)
 ![Mobile](https://img.shields.io/badge/Mobile-optimiert-brightgreen)
 ![Dark Mode](https://img.shields.io/badge/Dark%20Mode-unterst%C3%BCtzt-darkblue)
 ![PWA](https://img.shields.io/badge/PWA-installierbar-blueviolet)
 
-Klicken Sie hier zum Ausprobieren: [index.html](https://florianloyns.github.io/clinical-reasoning-trainer/)
+Klicken Sie hier zum Ausprobieren: [index.html](https://florianloyns.com/clinical-reasoning-trainer/)
 
 ---
 
@@ -155,7 +155,7 @@ Die Trennung in Hülle, Daten und Logik ist so gewählt, dass der Ordner unverä
 
 ### Als App auf dem iPhone installieren
 
-1. Seite in **Safari** öffnen: [clinical-reasoning-trainer](https://florianloyns.github.io/clinical-reasoning-trainer/index.html)
+1. Seite in **Safari** öffnen: [clinical-reasoning-trainer](https://florianloyns.com/clinical-reasoning-trainer/index.html)
 2. Unten auf **Teilen** (Kasten mit Pfeil nach oben) tippen
 3. **„Zum Home-Bildschirm"** wählen
 4. CR-Trainer erscheint als App-Icon – startet fortan ohne Browser-Leiste, auch ohne Internetverbindung
