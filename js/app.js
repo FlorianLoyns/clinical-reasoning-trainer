@@ -419,7 +419,7 @@ function updateCueBar() {
   setBar(all ? (exam() ? 'Weiter' : 'Auswertung') : 'Noch ' + rest + (rest === 1 ? ' Hinweis' : ' Hinweise') + ' sortieren', { disabled: !all });
   var u = $('#a-u'); if (u) u.disabled = !S.cue.hist.length;
 }
-function drawDeck() {
+function drawDeck(soft) {
   var d = $('#deck'); if (!d) return; d.innerHTML = '';
   var n = S.cue.order.length, idx = S.cue.idx;
   if (idx >= n) {
@@ -429,6 +429,7 @@ function drawDeck() {
       var c = cueById(S.cue.order[k]), el = document.createElement('div');
       el.className = 'cardx ' + (k === idx ? '' : k === idx + 1 ? 'n1' : 'n2');
       el.innerHTML = '<span class="stamp r">Relevant</span><span class="stamp l">Kontext</span><div class="k">Hinweis ' + (k + 1) + ' von ' + n + '</div><div class="t">' + esc(c.text) + '</div><div class="src">aus dem Fallbeispiel</div>';
+      if (soft && k === idx + 2) el.classList.add('enter');
       d.appendChild(el);
       if (k === idx) attachDrag(el);
     }
@@ -438,22 +439,43 @@ function drawDeck() {
       if (first) { setTimeout(function () { if (first.isConnected && !first.classList.contains('drag')) first.classList.add('peek'); }, 700); first.addEventListener('animationend', function () { first.classList.remove('peek'); }); }
     }
   }
+  if (soft) requestAnimationFrame(function () { requestAnimationFrame(function () { var en = d.querySelector('.cardx.enter'); if (en) en.classList.remove('enter'); }); });
   $('#cnt').innerHTML = S.cue.order.map(function (_, i) { return '<i class="' + (i < idx ? 'd' : '') + '"></i>'; }).join('');
   updateCueBar();
 }
 function attachDrag(el) {
-  var x0 = 0, dx = 0, on = false, sr = el.querySelector('.stamp.r'), sl = el.querySelector('.stamp.l');
-  el.addEventListener('pointerdown', function (e) { on = true; x0 = e.clientX; dx = 0; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (err) {} });
-  el.addEventListener('pointermove', function (e) {
-    if (!on) return; dx = e.clientX - x0;
-    el.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 18) + 'deg)';
+  var x0 = 0, y0 = 0, dx = 0, on = false, raf = 0, t0 = 0, xPrev = 0, tPrev = 0, v = 0;
+  var sr = el.querySelector('.stamp.r'), sl = el.querySelector('.stamp.l');
+  function paint() {
+    raf = 0;
+    el.style.transform = 'translate3d(' + dx + 'px,' + (-Math.abs(dx) / 22) + 'px,0) rotate(' + (dx / 20) + 'deg)';
     sr.style.opacity = Math.min(1, Math.max(0, dx / 70)); sl.style.opacity = Math.min(1, Math.max(0, -dx / 70));
     el.classList.toggle('lean-r', dx > 30); el.classList.toggle('lean-l', dx < -30);
+    /* Die Karte dahinter kommt beim Ziehen schon ein Stück nach vorn */
+    var p = Math.min(1, Math.abs(dx) / 140), n1 = el.parentNode && el.parentNode.querySelector('.cardx.n1');
+    if (n1) { n1.classList.add('follow'); n1.style.transform = 'scale(' + (0.95 + 0.05 * p) + ') translateY(' + (12 * (1 - p)) + 'px)'; n1.style.opacity = 0.75 + 0.25 * p; }
+  }
+  function resetNext() { var n1 = el.parentNode && el.parentNode.querySelector('.cardx.n1'); if (n1) { n1.classList.remove('follow'); n1.style.transform = ''; n1.style.opacity = ''; } }
+  el.addEventListener('pointerdown', function (e) {
+    if (swipeLock) return;
+    on = true; x0 = xPrev = e.clientX; y0 = e.clientY; dx = 0; v = 0; t0 = tPrev = e.timeStamp;
+    el.classList.remove('peek'); el.classList.add('drag');
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
   });
-  var end = function () {
+  el.addEventListener('pointermove', function (e) {
+    if (!on) return;
+    dx = e.clientX - x0;
+    var dt = e.timeStamp - tPrev; if (dt > 0) { v = 0.7 * ((e.clientX - xPrev) / dt) + 0.3 * v; xPrev = e.clientX; tPrev = e.timeStamp; }
+    if (!raf) raf = requestAnimationFrame(paint);
+  });
+  var end = function (e) {
     if (!on) return; on = false; el.classList.remove('drag');
-    if (dx > 90) swipe(true); else if (dx < -90) swipe(false);
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    var flick = Math.abs(v) > 0.45 && Math.abs(dx) > 24 && (v > 0) === (dx > 0);
+    if (dx > 90 || (flick && dx > 0)) swipe(true, dx);
+    else if (dx < -90 || (flick && dx < 0)) swipe(false, dx);
     else {
+      resetNext();
       el.style.transform = ''; sr.style.opacity = 0; sl.style.opacity = 0; el.classList.remove('lean-r', 'lean-l');
       /* Antippen statt Wischen: kurz wackeln – "ich will bewegt werden" */
       if (Math.abs(dx) < 6) { el.classList.remove('peek'); el.classList.add('wiggle'); setTimeout(function () { el.classList.remove('wiggle'); }, 500); }
@@ -463,15 +485,32 @@ function attachDrag(el) {
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 var swipeLock = false;
-function swipe(rel) {
+function swipe(rel, fromDx) {
   if (!store.get('cr-swipe-seen', false)) store.set('cr-swipe-seen', true);
   try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
   if (S.cue.idx >= S.cue.order.length || swipeLock) return;
   swipeLock = true;
-  var top = $('#deck .cardx'); if (top) top.classList.add(rel ? 'out-r' : 'out-l');
+  var deck = $('#deck'), top = deck && deck.querySelector('.cardx:not(.n1):not(.n2)');
+  if (top) {
+    top.classList.remove('drag', 'peek', 'wiggle');
+    var st = top.querySelector(rel ? '.stamp.r' : '.stamp.l'); if (st) st.style.opacity = 1;
+    top.classList.add(rel ? 'lean-r' : 'lean-l');
+    if (typeof fromDx === 'number') {
+      /* Losgelassene Karte fliegt von ihrer Stelle aus weiter, statt neu anzusetzen */
+      var w = (deck.offsetWidth || 320) * 1.35 * (rel ? 1 : -1);
+      top.getBoundingClientRect();
+      top.style.transform = 'translate3d(' + w + 'px,-24px,0) rotate(' + (rel ? 18 : -18) + 'deg)'; top.style.opacity = 0;
+    } else top.classList.add(rel ? 'out-r' : 'out-l');
+  }
+  /* Die beiden Karten dahinter rücken weich nach */
+  if (deck) {
+    var n1 = deck.querySelector('.cardx.n1'), n2 = deck.querySelector('.cardx.n2');
+    if (n1) { n1.classList.remove('follow', 'n1'); n1.style.transform = ''; n1.style.opacity = ''; }
+    if (n2) { n2.classList.remove('n2'); n2.classList.add('n1'); }
+  }
   var id = S.cue.order[S.cue.idx];
   S.cue.ans[id] = rel; S.cue.hist.push(id); S.cue.idx++;
-  setTimeout(function () { swipeLock = false; drawDeck(); }, 220);
+  setTimeout(function () { swipeLock = false; drawDeck(true); }, 340);
 }
 function undoSwipe() {
   if (!S.cue.hist.length) return;
