@@ -295,7 +295,7 @@ function renderLibrary() {
         '<div class="right">' + (h ? '<div class="mini-ring">' + ringSvg(h.xp / XP_TOTAL * 100, 34, 4) + '</div><div class="best">' + h.xp + ' XP</div>' : '<span class="new">Neu</span>') + '</div>' +
       '</button>';
   }
-  content.innerHTML += '<footer class="app-footer"><p>Zum Lernen. Die Fälle sind erfunden, und im Pflegealltag gibt es oft mehrere vertretbare Wege.</p><a href="https://florianloyns.com/">Weitere Werkzeuge</a> · <a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum</a> · Inhalte CC BY-SA 4.0 · Code MIT</footer>';
+  content.innerHTML += '<footer class="app-footer"><p>Zum Lernen. Die Fälle sind erfunden, und im Pflegealltag gibt es oft mehrere vertretbare Wege.</p><a href="https://florianloyns.com/">Weitere Werkzeuge</a> · <a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener noreferrer">Impressum &amp; Datenschutz</a></footer>';
   animateRings();
   $$('#seg-modus button').forEach(function (b) { b.onclick = function () { settings.modus = b.dataset.v; saveSettings(); renderLibrary(); }; });
   $$('.case').forEach(function (b) { b.onclick = function () { startCase(FAELLE.filter(function (f) { return f.id === b.dataset.id; })[0]); }; });
@@ -1178,7 +1178,7 @@ function renderSettings() {
     '<div class="set-h">Schwierigkeit (Fallauswahl)</div><div class="seg sm" id="s-filter">' + ['alle', 'leicht', 'mittel', 'schwer'].map(function (f) { return '<button data-v="' + f + '" class="' + (settings.filter === f ? 'on' : '') + '">' + (f === 'alle' ? 'Alle' : f[0].toUpperCase() + f.slice(1)) + '</button>'; }).join('') + '</div>' +
     '<div class="set-h">Darstellung</div><div class="set-row"><div class="l">Dark Mode<small>Dunkles Farbschema</small></div><button class="toggle ' + (dark ? 'on' : '') + '" id="s-theme" role="switch" aria-checked="' + dark + '" aria-label="Dark Mode"></button></div>' +
     '<div class="set-h">Daten</div><button class="link-btn" id="s-reset">Lernstand auf diesem Gerät löschen …</button>' +
-    '<p class="small" style="margin-top:10px">Alles bleibt lokal im Browser – kein Konto, kein Tracking. <a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener">Impressum &amp; Datenschutz</a></p>' +
+    '<p class="small" style="margin-top:10px">Alles bleibt lokal im Browser – kein Konto, kein Tracking. <a href="https://florianloyns.com/Impressum/" target="_blank" rel="noopener noreferrer">Impressum &amp; Datenschutz</a></p>' +
     '<button class="btn btn-p" id="s-done" style="width:100%;margin-top:16px">Fertig</button>',
     function (sheet) {
       // Änderungen greifen sofort, das Sheet bleibt offen
