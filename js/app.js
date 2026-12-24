@@ -446,7 +446,7 @@ function renderSituation() {
     (S.bsp ? '<div class="box res">Du siehst diesen Fall als <strong>Lösungsbeispiel</strong>: Jeder Schritt ist fertig gelöst und begründet. Punkte gibt es dafür nicht.</div><button class="bsp-start" id="bsp-self">Lieber selbst bearbeiten</button>'
       : (exam() ? '' : '<p class="small" style="margin-top:12px;text-align:center">Lies aufmerksam: Relevante und weniger relevante Informationen sind bewusst gemischt.</p>' +
         (S.daily ? '' : '<button class="bsp-start" id="bsp-start">Erst als Lösungsbeispiel ansehen</button><p class="small">Der Fall ist dann Schritt für Schritt fertig gelöst und begründet. Punkte gibt es dafür nicht.</p>'))) +
-    (hs ? '<div class="lib-stats"><div class="stat"><b>' + hs.xp + ' <span style="font-size:12px;color:var(--muted)">/ 700</span></b><span>Dein Rekord</span></div><div class="stat"><b>' + (hs.runs || 1) + '×</b><span>bearbeitet</span></div></div>' : '');
+    (hs ? '<div class="lib-stats"><div class="stat"><b>' + hs.xp + ' <span style="font-size:13px;color:var(--muted)">/ 700</span></b><span>Dein Rekord</span></div><div class="stat"><b>' + (hs.runs || 1) + '×</b><span>bearbeitet</span></div></div>' : '');
   var bs = $('#bsp-start'); if (bs) bs.onclick = function () { startBeispiel(f); };
   var bq = $('#bsp-self'); if (bq) bq.onclick = function () { startCase(f); };
   setBar('Weiter zu den Hinweisen', { backIcon: 'home' });
