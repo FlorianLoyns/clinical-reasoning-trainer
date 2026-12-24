@@ -109,7 +109,7 @@ if (!store.get('cr-settings', null)) { var oldF = store.raw('fallFilter'); if (o
 function saveSettings() { store.set('cr-settings', settings); }
 function modell() { return MODELLE[settings.modell] ? settings.modell : 'abedl'; }
 function modellKurz() { return MODELLE[modell()].kurz; }
-function exam() { return settings.modus === 'pruefung' && !(S && S.daily); }
+function exam() { return settings.modus === 'pruefung' && !(S && (S.daily || S.bsp)); }
 
 /* ---------- Highscores (kompatibel zur alten Version) ---------- */
 function hsKey(fall) { return fall.titel.replace(/[^a-zA-Z0-9]/g, '_'); }
@@ -171,6 +171,61 @@ function newCaseState(fall) {
   };
 }
 
+/* ---------- Lösungsbeispiel ----------
+   Zeigt den Fall fertig gelöst, Schritt für Schritt. Es werden nur die
+   Lösungen und Begründungen verwendet, die im Fall ohnehin hinterlegt sind.
+   Kein XP, kein Rekord, kein Zwischenstand. */
+function bspState(fall) {
+  var st = newCaseState(fall);
+  st.bsp = true;
+  fall.cues.forEach(function (c) { st.cue.ans[c.id] = !!c.relevant; });
+  st.cue.idx = st.cue.order.length; st.cue.done = true;
+  st.cluster.order.forEach(function (id) { var c = fall.cues.filter(function (x) { return x.id === id; })[0]; st.cluster.assign[id] = c.cluster; });
+  st.cluster.done = true;
+  fall.pes.forEach(function (p, i) {
+    p.bausteine.forEach(function (b) { if (b.type !== 'X') st.pes.assign[i][b.id] = b.type; });
+    st.pes.done[i] = true; st.pes.prio.sel[i] = p.prioritaet;
+  });
+  st.pes.prio.fehlerSel = 'pe'; st.pes.prio.checked = true;
+  fall.smartZiele.forEach(function (z, i) { st.smart.sel[i] = z.optionen.filter(function (o) { return o.correct; })[0].id; st.smart.done[i] = true; });
+  fall.sechsW.forEach(function (sw, i) { sw.teile.forEach(function (t) { if (t.luecke) st.w.sel[i][t.id] = t.correct; }); st.w.done[i] = true; });
+  fall.evaluation.forEach(function (ev, i) {
+    var fr = ev.fragen; st.ev.sel[i] = { zielErreicht: fr.zielErreicht.correct, massnahme: fr.massnahme.correct, begruendung: fr.begruendung.correct };
+    st.ev.done[i] = true;
+  });
+  return st;
+}
+function startBeispiel(fall) {
+  if (!fall) return;
+  S = bspState(fall); S.step = 1; view = 'case';
+  try { history.replaceState(null, '', '#fall-' + fall.id); } catch (e) {}
+  render();
+}
+var BSP_FRAGEN = {
+  cues: 'Woran erkennst du, ob ein Hinweis für die Pflege wichtig ist? Überlege bei jedem Hinweis zuerst selbst und öffne dann die Begründung.',
+  cluster: 'Was verbindet die Hinweise in einem Bereich? Überlege bei jedem Hinweis, warum er dort steht, und öffne dann die Begründung.',
+  pes: 'Warum ist das eine das Problem und das andere die Ursache? Sag die Diagnose einmal in eigenen Worten, bevor du die Erklärung liest.',
+  prio: 'Warum ist die eine Diagnose dringlicher als die andere?',
+  smart: 'Was macht das markierte Ziel überprüfbar, und was fehlt den anderen Zielen?',
+  w: 'Was ginge im Alltag schief, wenn eine dieser Angaben fehlen würde?',
+  ev: 'Woran wird hier festgemacht, ob das Ziel erreicht ist?'
+};
+function bspQ(key) {
+  if (!S || !S.bsp) return '';
+  return '<div class="box res bsp-q"><strong>Erkläre es dir selbst:</strong> ' + BSP_FRAGEN[key] + '</div>';
+}
+function renderBeispielEnde() {
+  var f = S.fall;
+  content.innerHTML =
+    '<h2 class="step-title">Lösungsbeispiel durchgesehen</h2>' +
+    '<div class="card"><p style="margin:0 0 10px">Du hast gesehen, wie aus der Situation von ' + esc(f.titel.split(',')[0]) + ' eine Pflegeplanung wird: Hinweise, Cluster, Pflegediagnose, Ziel, Maßnahme und Evaluation.</p>' +
+    '<p style="margin:0">Das Beispiel zeigt einen vertretbaren Weg. Im Pflegealltag gibt es oft mehrere.</p></div>' +
+    '<div class="box info"><strong>Jetzt du:</strong> Ein Beispiel ansehen heißt noch nicht, es selbst zu können. Bearbeite den Fall jetzt selbst. Die Begründungen siehst du dabei wieder nach jedem Schritt.</div>' +
+    '<button class="bsp-start" id="bsp-lib">Anderen Fall wählen</button>';
+  $('#bsp-lib').onclick = renderLibrary;
+  setBar('Diesen Fall selbst bearbeiten');
+}
+
 /* ---------- Toast / Dialog / Sheet ---------- */
 var toastT;
 function toast(msg, xp) {
@@ -213,17 +268,19 @@ function setHeader() {
   $('#hd-sub').textContent = shortName(S.fall) + ' · ' + (S.fall.setting || '').split('/')[0].trim();
   var step = S.step;
   $('#prog').innerHTML = STEPS.map(function (_, i) { return '<i class="' + (step === 7 || i < step ? 'done' : i === step ? 'now' : '') + '"></i>'; }).join('');
-  $('#prog-txt').innerHTML = step === 7 ? '<b>Ergebnis</b> · ' + esc(S.fall.titel.split(',')[0]) : '<b>Schritt ' + (step + 1) + ' von 7</b> · ' + STEPS[step];
+  $('#prog-txt').innerHTML = step === 7 ? '<b>' + (S.bsp ? 'Lösungsbeispiel' : 'Ergebnis') + '</b> · ' + esc(S.fall.titel.split(',')[0]) : '<b>' + (S.bsp ? 'Lösungsbeispiel · ' : 'Schritt ') + (step + 1) + ' von 7</b> · ' + STEPS[step];
   $('#xp').textContent = S.xp;
-  $('#xp-pill').style.display = exam() ? 'none' : '';
+  $('#xp-pill').style.display = (exam() || S.bsp) ? 'none' : '';
 }
 function setBar(nextLabel, opts) {
   opts = opts || {};
-  btnNext.textContent = nextLabel; btnNext.disabled = !!opts.disabled;
+  btnNext.textContent = nextLabel; btnNext.disabled = !!opts.disabled; btnNext.classList.toggle('long', String(nextLabel).length > 40);
   btnBack.style.visibility = opts.noBack ? 'hidden' : 'visible';
   btnBack.innerHTML = opts.backIcon === 'home' ? icon('home', 20) : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
   btnBack.setAttribute('aria-label', opts.backIcon === 'home' ? 'Zur Fallübersicht' : 'Zurück');
 }
+function oriCues() { return ori(2, 'Aus dem Fall haben wir mögliche Hinweise (' + fach('Cues') + ') herausgefiltert. Nicht alles davon gehört in die Pflegeplanung. Frage dich: Trägt diese Information zur Pflegediagnose bei – als Problem, Ursache, Symptom oder Ressource? Oder ist sie reiner Kontext?', 'Zusammenhänge erkennen und Muster bilden'); }
+function oriCluster() { return ori(3, 'Einzelne Hinweise ergeben noch kein Bild. Erst wenn du sie nach Lebensbereichen (' + fach(modellKurz()) + ' nach ' + MODELLE[modell()].autor + ') gruppierst, erkennst du Muster und Pflegeschwerpunkte. Nicht jeder angebotene Bereich muss belegt werden.', 'Aus den Mustern eine Pflegediagnose formulieren'); }
 function ori(nr, what, next) {
   if (exam()) return '';
   return '<details class="ori"><summary><span class="row"><span class="q">' + nr + '</span><span class="lbl">Was passiert hier?</span><span class="chev">' + icon('chev', 16) + '</span></span></summary><div class="body">' + what + (next ? '<div class="next">Danach: ' + next + ' →</div>' : '') + '</div></details>';
@@ -263,6 +320,7 @@ function bereich(f) {
 }
 function renderLibrary() {
   view = 'library'; setHeader();
+  document.body.classList.remove('bsp');
   document.body.classList.toggle('exam', exam());
   try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   var hs = getHighscores(), done = completedCount();
@@ -322,7 +380,7 @@ function startCase(fall) {
 /* ---------- Unterbrochenen Fall fortsetzen (Zeigarnik / Fehler verzeihen) ---------- */
 var RESUME_KEY = 'cr-resume';
 function saveResume() {
-  if (!S || S.daily) return;
+  if (!S || S.daily || S.bsp) return;
   if (S.step >= 7) { store.del(RESUME_KEY); return; }
   if (S.step <= 0) return;
   var copy = {}; Object.keys(S).forEach(function (k) { if (k !== 'fall') copy[k] = S[k]; });
@@ -354,6 +412,7 @@ function render() {
   S.maxStep = Math.max(S.maxStep, S.step);
   saveResume();
   document.body.classList.toggle('exam', exam());
+  document.body.classList.toggle('bsp', !!S.bsp);
   setHeader();
   document.documentElement.style.setProperty('--hd-h', hd.offsetHeight + 'px');
   switch (S.step) {
@@ -364,7 +423,7 @@ function render() {
     case 4: renderSMART(); break;
     case 5: renderSechsW(); break;
     case 6: renderEval(); break;
-    case 7: renderResult(); break;
+    case 7: S.bsp ? renderBeispielEnde() : renderResult(); break;
   }
   if (S.daily) dailyAfterRender();
   content.classList.remove('anim-in'); void content.offsetWidth; content.classList.add('anim-in');
@@ -384,8 +443,12 @@ function renderSituation() {
       '<div class="falltext">' + f.text.split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('') + '</div>' +
       '<p class="fiction">Alle Personen und Situationen sind frei erfunden. Ähnlichkeiten mit lebenden Personen wären zufällig.</p>' +
     '</div>' +
-    (exam() ? '' : '<p class="small" style="margin-top:12px;text-align:center">Lies aufmerksam: Relevante und weniger relevante Informationen sind bewusst gemischt.</p>') +
+    (S.bsp ? '<div class="box res">Du siehst diesen Fall als <strong>Lösungsbeispiel</strong>: Jeder Schritt ist fertig gelöst und begründet. Punkte gibt es dafür nicht.</div><button class="bsp-start" id="bsp-self">Lieber selbst bearbeiten</button>'
+      : (exam() ? '' : '<p class="small" style="margin-top:12px;text-align:center">Lies aufmerksam: Relevante und weniger relevante Informationen sind bewusst gemischt.</p>' +
+        (S.daily ? '' : '<button class="bsp-start" id="bsp-start">Erst als Lösungsbeispiel ansehen</button><p class="small">Der Fall ist dann Schritt für Schritt fertig gelöst und begründet. Punkte gibt es dafür nicht.</p>'))) +
     (hs ? '<div class="lib-stats"><div class="stat"><b>' + hs.xp + ' <span style="font-size:12px;color:var(--muted)">/ 700</span></b><span>Dein Rekord</span></div><div class="stat"><b>' + (hs.runs || 1) + '×</b><span>bearbeitet</span></div></div>' : '');
+  var bs = $('#bsp-start'); if (bs) bs.onclick = function () { startBeispiel(f); };
+  var bq = $('#bsp-self'); if (bq) bq.onclick = function () { startCase(f); };
   setBar('Weiter zu den Hinweisen', { backIcon: 'home' });
 }
 
@@ -397,7 +460,7 @@ function renderCues() {
   var n = S.cue.order.length;
   content.innerHTML =
     '<h2 class="step-title">Relevante Hinweise erkennen</h2>' +
-    ori(2, 'Aus dem Fall haben wir mögliche Hinweise (' + fach('Cues') + ') herausgefiltert. Nicht alles davon gehört in die Pflegeplanung. Frage dich: Trägt diese Information zur Pflegediagnose bei – als Problem, Ursache, Symptom oder Ressource? Oder ist sie reiner Kontext?', 'Zusammenhänge erkennen und Muster bilden') +
+    oriCues() +
     '<p class="hint">Ist dieser Hinweis <b>pflegerisch relevant</b>?<br>Nach rechts wischen = ja · nach links = Kontext</p>' +
     '<div class="deck" id="deck"></div>' +
     '<div class="legend"><span>← Kontext</span><span>Relevant →</span></div>' +
@@ -536,6 +599,16 @@ function renderCueFeedback() {
   var rows = cues.map(function (c) { var sel = !!S.cue.ans[c.id]; return { c: c, sel: sel, ok: sel === !!c.relevant }; });
   var right = rows.filter(function (r) { return r.ok; }).length;
   var bad = rows.filter(function (r) { return !r.ok; }), good = rows.filter(function (r) { return r.ok; });
+  if (S.bsp) {
+    var relR = rows.filter(function (r) { return r.c.relevant; }), ctxR = rows.filter(function (r) { return !r.c.relevant; });
+    content.innerHTML = '<h2 class="step-title">Relevante Hinweise erkennen</h2>' +
+      oriCues() +
+      bspQ('cues') +
+      '<div class="section-h">Wichtig für die Pflege (' + relR.length + ')</div>' + relR.map(fbRow).join('') +
+      '<div class="section-h">Kontext (' + ctxR.length + ')</div>' + ctxR.map(fbRow).join('');
+    setBar('Weiter zum Clustern');
+    return;
+  }
   content.innerHTML =
     '<h2 class="step-title">Auswertung: Hinweise</h2>' +
     '<div class="ring">' + ringSvg(pct(right, cues.length)) + '<div class="v"><b>' + right + '/' + cues.length + '</b></div></div><p class="ring-cap">richtig eingeordnet</p>' +
@@ -547,7 +620,7 @@ function renderCueFeedback() {
 }
 function fbRow(r) {
   var c = r.c, cls = r.ok ? 'ok' : (c.relevant ? 'miss' : 'bad');
-  var lab = r.ok ? (c.relevant ? 'Richtig: relevant' : 'Richtig: Kontext') : (c.relevant ? 'Übersehen – war relevant' : 'Fälschlich markiert – ist Kontext');
+  var lab = S.bsp ? (c.relevant ? 'Wichtig für die Pflege' : 'Kontext') : r.ok ? (c.relevant ? 'Richtig: relevant' : 'Richtig: Kontext') : (c.relevant ? 'Übersehen – war relevant' : 'Fälschlich markiert – ist Kontext');
   return '<details class="fb ' + cls + '"><summary><span class="row"><span class="m">' + icon(r.ok ? 'check' : 'x', 13) + '</span><span>' + esc(c.text) + '</span><span class="chev">' + icon('chev', 16) + '</span></span></summary><div class="why"><b>' + lab + '.</b> ' + c.grund + '</div></details>';
 }
 
@@ -566,7 +639,7 @@ function renderCluster() {
   var shown = tab === 'open' ? open : S.cluster.order.filter(function (id) { return S.cluster.assign[id] === tab; });
   content.innerHTML =
     '<h2 class="step-title">Informationen clustern <span style="font-size:13px;color:var(--muted);font-weight:600">(' + fach(modellKurz()) + ')</span></h2>' +
-    ori(3, 'Einzelne Hinweise ergeben noch kein Bild. Erst wenn du sie nach Lebensbereichen (' + fach(modellKurz()) + ' nach ' + MODELLE[modell()].autor + ') gruppierst, erkennst du Muster und Pflegeschwerpunkte. Nicht jeder angebotene Bereich muss belegt werden.', 'Aus den Mustern eine Pflegediagnose formulieren') +
+    oriCluster() +
     '<div class="tabs" id="tabs">' +
       '<button class="tab ' + (tab === 'open' ? 'on' : '') + '" data-k="open">' + icon('shuffle', 22) + '<div class="n">Offen</div><div class="c">' + open.length + '</div></button>' +
       defs.map(function (d) { var n = S.cluster.order.filter(function (id) { return S.cluster.assign[id] === d.id; }).length; return '<button class="tab ' + (n ? 'has ' : '') + (tab === d.id ? 'on' : '') + '" data-k="' + d.id + '">' + icon(d.icon, 22) + '<div class="n">' + esc(d.name) + '</div><div class="c">' + n + '</div></button>'; }).join('') +
@@ -574,6 +647,8 @@ function renderCluster() {
     '<p class="hint" style="margin-top:8px">' + (tab === 'open' ? (open.length ? 'Tippe einen Hinweis an und wähle den <b>Lebensbereich</b>.' : 'Alle Hinweise zugeordnet – unten auf <b>Auswertung</b>.') : 'Zugeordnet zu <b>' + esc(defs.filter(function (d) { return d.id === tab; })[0].name) + '</b>. Antippen entfernt.') + '</p>' +
     '<div class="chips" id="chips">' + (shown.length ? shown.map(function (id) { return '<button class="chip" data-id="' + id + '">' + esc(cueById(id).text) + (tab !== 'open' ? '<span class="x">✕</span>' : '') + '</button>'; }).join('') : '<div class="empty" style="width:100%">' + (tab === 'open' ? 'Keine offenen Hinweise mehr' : 'Noch nichts zugeordnet') + '</div>') + '</div>';
   $$('#tabs .tab').forEach(function (b) { b.onclick = function () { S.cluster.tab = b.dataset.k; renderCluster(); }; });
+  // Bereichsnamen vollständig zeigen: Ein Reiter mit langem Namen wird breiter, statt den Namen abzuschneiden
+  $$('#tabs .tab').forEach(function (b) { var n = $('.n', b), w = b.offsetWidth; while (n && n.scrollHeight > n.clientHeight + 1 && w < 230) { w += 14; b.style.flexBasis = w + 'px'; } });
   if (!done) $$('#chips .chip').forEach(function (ch) {
     ch.onclick = function () {
       var id = ch.dataset.id;
@@ -599,7 +674,9 @@ function scoreCluster() {
 }
 function renderClusterFeedback(defs) {
   var rel = S.cluster.order, right = rel.filter(function (id) { return S.cluster.assign[id] === cueById(id).cluster; }).length;
-  var html = '<h2 class="step-title">Auswertung: Cluster</h2>' +
+  var html = S.bsp
+    ? '<h2 class="step-title">Informationen clustern <span style="font-size:13px;color:var(--muted);font-weight:600">(' + fach(modellKurz()) + ')</span></h2>' + oriCluster() + bspQ('cluster')
+    : '<h2 class="step-title">Auswertung: Cluster</h2>' +
     '<div class="ring">' + ringSvg(pct(right, rel.length)) + '<div class="v"><b>' + right + '/' + rel.length + '</b></div></div><p class="ring-cap">korrekt zugeordnet</p>';
   defs.forEach(function (d) {
     var inZone = rel.filter(function (id) { return S.cluster.assign[id] === d.id; });
@@ -631,7 +708,7 @@ function renderPES() {
   var html = '<h2 class="step-title">Pflegediagnose formulieren <span style="font-size:13px;color:var(--muted);font-weight:600">(' + fach('PESR') + ')</span></h2>' +
     ori(4, 'Jetzt wird aus dem Muster eine strukturierte Pflegediagnose: Was ist das <strong>Problem</strong>? Wodurch ist es <strong>verursacht</strong>? Woran ist es <strong>erkennbar</strong>? Welche <strong>Ressourcen</strong> bringt die Person mit? Ein Baustein passt nirgends – lass ihn im Vorrat.', 'Ziele formulieren (SMART)') +
     '<div class="pes-nav">' + S.fall.pes.map(function (p, k) { return '<span class="pill ' + (k === i ? 'on' : '') + '">' + (k + 1) + '/' + S.fall.pes.length + ' ' + esc(p.clusterName) + (S.pes.done[k] ? ' ✓' : '') + '</span>'; }).join('') + '</div>' +
-    '<p class="hint" style="text-align:left"><b>Cluster:</b> ' + esc(pes.clusterName) + (done ? '' : ' · Tippe einen Baustein an und wähle P, E, S oder R.') + '</p>';
+    '<p class="hint" style="text-align:left"><b>Cluster:</b> ' + esc(pes.clusterName) + (done ? '' : ' · Tippe einen Baustein an und wähle P, E, S oder R.') + '</p>' + (i === 0 ? bspQ('pes') : '');
   ['P', 'E', 'S', 'R'].forEach(function (t) {
     var items = byType(t);
     html += '<div class="slot s-' + t + ' ' + (items.length ? 'filled' : '') + '"><div class="letter L-' + t + '">' + t + '</div><div class="items"><div class="lbl">' + PES_LABELS[t] + '</div>' +
@@ -639,24 +716,24 @@ function renderPES() {
       (done ? pes.bausteine.filter(function (b) { return b.type === t && assign[b.id] !== t; }).map(function (b) { return '<div class="item miss"><span>→ ' + esc(b.text) + '</span></div>'; }).join('') : '') +
       '</div></div>';
   });
-  html += '<div class="section-h">Vorrat' + (done ? '' : ' (' + pool.length + ')') + '</div><div class="chips">' +
+  html += '<div class="section-h">' + (S.bsp ? 'Gehört nicht in diese Diagnose' : 'Vorrat' + (done ? '' : ' (' + pool.length + ')')) + '</div><div class="chips">' +
     (pool.length ? pool.map(function (b) { var cls = done ? (b.type === 'X' ? 'ok' : 'bad') : ''; return '<button class="chip ' + cls + '" data-id="' + b.id + '">' + esc(b.text) + '</button>'; }).join('') : '<div class="empty" style="width:100%">Vorrat leer – prüfe, ob wirklich jeder Baustein zur Diagnose gehört.</div>') + '</div>';
   // Satzvorschau
   var P = byType('P'), E = byType('E'), Sy = byType('S'), R = byType('R');
   if (P.length || E.length || Sy.length) {
-    html += '<div class="card" style="margin-top:12px"><h3>Deine Diagnose als Satz</h3><p class="satz">' +
+    html += '<div class="card" style="margin-top:12px"><h3>' + (S.bsp ? 'Die' : 'Deine') + ' Diagnose als Satz</h3><p class="satz">' +
       (P.length ? '<mark class="P">' + esc(P.map(function (b) { return b.text; }).join('; ')) + '</mark>' : '<span class="k">[Problem]</span>') +
       ' <span class="k">bedingt durch</span> ' + (E.length ? '<mark class="E">' + esc(E.map(function (b) { return b.text; }).join('; ')) + '</mark>' : '<span class="k">[Ursache]</span>') +
       ', <span class="k">angezeigt durch</span> ' + (Sy.length ? '<mark class="S">' + esc(Sy.map(function (b) { return b.text; }).join('; ')) + '</mark>' : '<span class="k">[Symptome]</span>') + '.' +
       (R.length ? ' <span class="k">Ressource:</span> <mark class="R">' + esc(R.map(function (b) { return b.text; }).join('; ')) + '</mark>.' : '') + '</p></div>';
   }
-  if (!exam()) {
+  if (!exam() && !S.bsp) {
     html += '<details class="card freitext" style="margin-top:12px" ' + ((done || S.pes.frei[i].trim()) ? 'open' : '') + '><summary style="font-weight:700;font-size:14px;cursor:pointer">Formuliere die Diagnose vorher selbst (optional)</summary><textarea id="pesFrei" placeholder="Bei … besteht …, erkennbar an … Als Ressource steht … zur Verfügung." ' + (done ? 'readonly' : '') + '>' + esc(S.pes.frei[i]) + '</textarea></details>';
   }
   if (done && !exam()) {
     var correct = pes.bausteine.filter(function (b) { return b.type === 'X' ? !assign[b.id] : assign[b.id] === b.type; }).length;
     var rB = pes.bausteine.filter(function (b) { return b.type === 'R'; })[0];
-    html += '<div class="box ' + (correct === pes.bausteine.length ? 'ok' : 'info') + '"><strong>' + correct + ' von ' + pes.bausteine.length + '</strong> Bausteinen korrekt zugeordnet.</div>' +
+    html += (S.bsp ? '' : '<div class="box ' + (correct === pes.bausteine.length ? 'ok' : 'info') + '"><strong>' + correct + ' von ' + pes.bausteine.length + '</strong> Bausteinen korrekt zugeordnet.</div>') +
       '<div class="box info"><strong>' + (S.pes.frei[i].trim() ? 'Musterformulierung zum Vergleich' : 'Erklärung') + ':</strong> ' + pes.explanation + '</div>' +
       (rB && i === S.fall.pes.length - 1 ? '<div class="box res"><strong>Ressourcen-Fokus:</strong> Pflege nutzt vorhandene Stärken. Hier: ' + esc(rB.text) + '</div>' : '');
   }
@@ -698,7 +775,7 @@ function renderPrio() {
   var demo = pesList[0], pB = demo.bausteine.filter(function (b) { return b.type === 'P'; })[0], eB = demo.bausteine.filter(function (b) { return b.type === 'E'; })[0];
   var fehlerOpts = { pe: 'Problem und Ursache (P und E) sind vertauscht', none: 'Die Zuordnung ist korrekt', sr: 'Symptom und Ressource (S und R) sind vertauscht' };
   var html = '<h2 class="step-title">Zwischenschritt: Priorität einschätzen</h2>' +
-    '<div class="instr">Du hast alle Pflegediagnosen formuliert. Ordne jeder ihre Dringlichkeit zu. Merksatz: <strong>akut vor potenziell vor chronisch</strong>.</div>';
+    '<div class="instr">' + (S.bsp ? 'Jede Pflegediagnose bekommt eine Dringlichkeit.' : 'Du hast alle Pflegediagnosen formuliert. Ordne jeder ihre Dringlichkeit zu.') + ' Merksatz: <strong>akut vor potenziell vor chronisch</strong>.</div>' + bspQ('prio');
   pr.order.forEach(function (k) {
     var p = pesList[k], sel = pr.sel[k];
     html += '<div class="q"><div class="qt">' + esc(p.clusterName) + (pr.checked ? (sel === p.prioritaet ? ' <span style="color:var(--ok)">✓</span>' : ' <span style="color:var(--bad)">✗</span>') : '') + '</div><div class="seg3">' +
@@ -716,7 +793,7 @@ function renderPrio() {
   });
   if (pr.checked) {
     html += '<div class="box ' + (pr.fehlerSel === 'pe' ? 'ok' : 'info') + '">' + (pr.fehlerSel === 'pe'
-      ? '<strong>Genau!</strong> „' + esc(pB.text) + '“ ist das Problem (P), „' + esc(eB.text) + '“ die Ursache (E) – nicht umgekehrt.'
+      ? (S.bsp ? '' : '<strong>Genau!</strong> ') + '„' + esc(pB.text) + '“ ist das Problem (P), „' + esc(eB.text) + '“ die Ursache (E) – nicht umgekehrt.'
       : '<strong>Nicht ganz.</strong> „' + esc(pB.text) + '“ wurde fälschlich als Ursache (E) beschriftet, „' + esc(eB.text) + '“ als Problem (P). Richtig ist es umgekehrt.') + '</div>';
   }
   content.innerHTML = html;
@@ -742,14 +819,14 @@ function renderSMART() {
   var html = '<h2 class="step-title">Pflegeziel formulieren <span style="font-size:13px;color:var(--muted);font-weight:600">(' + fach('SMART') + ')</span></h2>' +
     ori(5, 'Nach der Diagnose brauchst du ein Ziel: Wohin soll die Pflege führen? Gute Ziele sind <strong>S</strong>pezifisch, <strong>M</strong>essbar, <strong>A</strong>ttraktiv/akzeptiert, <strong>R</strong>ealistisch und <strong>T</strong>erminiert – nur so kannst du später prüfen, ob die Maßnahmen wirken.', 'Konkrete Maßnahmen planen (6 W)') +
     '<div class="pes-nav">' + S.fall.smartZiele.map(function (s, k) { return '<span class="pill ' + (k === i ? 'on' : '') + '">' + (k + 1) + '/' + S.fall.smartZiele.length + ' ' + esc(s.clusterName) + (S.smart.done[k] ? ' ✓' : '') + '</span>'; }).join('') + '</div>' +
-    '<div class="instr"><strong>Pflegediagnose:</strong> ' + esc(sz.diagnose) + '<br><span class="lern">Welches Ziel ist SMART formuliert? ' + (done ? '' : 'Wähle aus.') + '</span></div>';
+    '<div class="instr"><strong>Pflegediagnose:</strong> ' + esc(sz.diagnose) + '<br><span class="lern">Welches Ziel ist SMART formuliert? ' + (done ? '' : 'Wähle aus.') + '</span></div>' + (i === 0 ? bspQ('smart') : '');
   opts.forEach(function (o) {
     var cls = sel === o.id ? 'on' : '';
     if (done) { if (o.correct) cls = 'ok'; else if (sel === o.id) cls = 'bad'; else cls = ''; }
     html += '<button class="optcard ' + cls + '" data-id="' + o.id + '" ' + (done ? 'disabled' : '') + '>' + (done && (o.correct || sel === o.id) ? '<span class="mark">' + icon(o.correct ? 'check' : 'x', 12) + '</span>' : '') + esc(o.text) +
       (done && !exam() ? '<span class="smart-amp" aria-hidden="true">' + smartAmpel(o).map(function (v, k) { return '<i class="' + (v > 0 ? 'g' : v < 0 ? 'r' : '') + '">' + 'SMART'[k] + '</i>'; }).join('') + '</span><span class="fbt">' + o.feedback + '</span>' : '') + '</button>';
   });
-  if (done && !exam()) {
+  if (done && !exam() && !S.bsp) {
     var ok = opts.filter(function (o) { return o.correct; })[0].id === sel;
     html += '<div class="box ' + (ok ? 'ok' : 'info') + '">' + (ok ? '<strong>Richtig!</strong> Du hast das SMART-Ziel erkannt.' : '<strong>Nicht ganz.</strong> Die Ampeln zeigen, welches Kriterium bei den anderen Zielen fehlt.') + '</div>';
   }
@@ -774,7 +851,7 @@ function renderSechsW() {
   var html = '<h2 class="step-title">Pflegemaßnahme planen <span style="font-size:13px;color:var(--muted);font-weight:600">(' + fach('6 W') + ')</span></h2>' +
     ori(6, 'Eine Maßnahme ist erst umsetzbar, wenn sie alle 6 W beantwortet: <strong>Wer</strong> führt sie durch? <strong>Was</strong> genau? <strong>Wann</strong>? <strong>Wie oft</strong>? <strong>Womit</strong>? <strong>Wie</strong>? Baue den Satz, indem du jede Lücke antippst.', 'Ergebnis bewerten (Evaluation)') +
     '<div class="pes-nav">' + S.fall.sechsW.map(function (s, k) { return '<span class="pill ' + (k === i ? 'on' : '') + '">' + (k + 1) + '/' + S.fall.sechsW.length + ' ' + esc(s.clusterName) + (S.w.done[k] ? ' ✓' : '') + '</span>'; }).join('') + '</div>' +
-    '<div class="instr"><strong>Ziel:</strong> ' + esc(sw.ziel) + '</div>' +
+    '<div class="instr"><strong>Ziel:</strong> ' + esc(sw.ziel) + '</div>' + (i === 0 ? bspQ('w') : '') +
     '<div class="card"><p class="wsatz">' +
     sw.teile.map(function (t) {
       if (!t.luecke) return esc(t.text);
@@ -787,7 +864,7 @@ function renderSechsW() {
     var correct = luecken.filter(function (t) { return sel[t.id] === t.correct; }).length;
     html += '<div class="card" style="margin-top:12px"><h3>So steht es in der Pflegeplanung</h3><dl class="plan-row">' +
       luecken.map(function (t) { return '<dt>' + esc(t.wFrage) + '</dt><dd>' + esc(t.correct) + '</dd>'; }).join('') + '</dl></div>';
-    if (!exam()) html += '<div class="box ' + (correct === luecken.length ? 'ok' : 'info') + '"><strong>' + correct + ' von ' + luecken.length + '</strong> Lücken richtig.</div><div class="box info">' + sw.feedbackDetail + '</div>';
+    if (!exam()) html += (S.bsp ? '' : '<div class="box ' + (correct === luecken.length ? 'ok' : 'info') + '"><strong>' + correct + ' von ' + luecken.length + '</strong> Lücken richtig.</div>') + '<div class="box info">' + sw.feedbackDetail + '</div>';
   }
   content.innerHTML = html;
   if (!done) {
@@ -828,13 +905,14 @@ function renderEval() {
     ori(7, 'Es sind einige Tage vergangen. Hat die Maßnahme gewirkt? Wurde das Ziel erreicht? Muss etwas angepasst werden? Die Evaluation schließt den Pflegeprozess – und beginnt ihn zugleich neu.', 'Gesamtergebnis und Reflexion') +
     '<div class="pes-nav">' + S.fall.evaluation.map(function (e, k) { return '<span class="pill ' + (k === i ? 'on' : '') + '">' + (k + 1) + '/' + S.fall.evaluation.length + ' ' + esc(e.clusterName) + (S.ev.done[k] ? ' ✓' : '') + '</span>'; }).join('') + '</div>' +
     '<div class="vs"><div class="c"><div class="l">Ziel war</div>' + esc(ev.ziel) + '</div><div class="c now"><div class="l">Verlauf</div>' + esc(ev.verlauf) + '</div></div>' +
+    (i === 0 ? bspQ('ev') : '') +
     segQ('zielErreicht', 'Wurde das Ziel erreicht?', 1) +
     segQ('massnahme', 'Wie gehst du mit der Maßnahme um?', 2) +
     '<div class="q"><div class="qt">3. Welche Begründung passt am besten?</div>' + fr.begruendung.optionen.map(function (o) {
       var cls = sel.begruendung === o.id ? 'on' : ''; if (done) { if (o.id === fr.begruendung.correct) cls = 'ok'; else if (sel.begruendung === o.id) cls = 'bad'; else cls = ''; }
       return '<button class="optcard ' + cls + '" data-id="' + o.id + '" ' + (done ? 'disabled' : '') + '>' + (done && (o.id === fr.begruendung.correct || sel.begruendung === o.id) ? '<span class="mark">' + icon(o.id === fr.begruendung.correct ? 'check' : 'x', 12) + '</span>' : '') + esc(o.text) + '</button>';
     }).join('') + (done && !exam() && sel.begruendung ? '<div class="qfb">' + fr.begruendung.feedback[sel.begruendung] + '</div>' : '') + '</div>';
-  if (done && !exam()) {
+  if (done && !exam() && !S.bsp) {
     var c = (sel.zielErreicht === fr.zielErreicht.correct) + (sel.massnahme === fr.massnahme.correct) + (sel.begruendung === fr.begruendung.correct);
     html += '<div class="box ' + (c === 3 ? 'ok' : 'info') + '"><strong>' + c + ' von 3</strong> Einschätzungen korrekt.</div>';
   }
@@ -844,7 +922,7 @@ function renderEval() {
     $$('.optcard').forEach(function (b) { b.onclick = function () { sel.begruendung = b.dataset.id; renderEval(); }; });
   }
   var complete = sel.zielErreicht && sel.massnahme && sel.begruendung, offenE = ['zielErreicht', 'massnahme', 'begruendung'].filter(function (k) { return !sel[k]; }).length;
-  var nextLabel = !done ? (complete ? (exam() ? 'Weiter' : 'Auswertung: Evaluation') : 'Noch ' + offenE + (offenE === 1 ? ' Frage' : ' Fragen') + ' beantworten') : (i < S.fall.evaluation.length - 1 ? 'Nächste Evaluation: ' + S.fall.evaluation[i + 1].clusterName : 'Ergebnis anzeigen');
+  var nextLabel = !done ? (complete ? (exam() ? 'Weiter' : 'Auswertung: Evaluation') : 'Noch ' + offenE + (offenE === 1 ? ' Frage' : ' Fragen') + ' beantworten') : (i < S.fall.evaluation.length - 1 ? 'Nächste Evaluation: ' + S.fall.evaluation[i + 1].clusterName : (S.bsp ? 'Beispiel abschließen' : 'Ergebnis anzeigen'));
   setBar(nextLabel, { disabled: !done && !complete });
 }
 function scoreEval() {
@@ -996,7 +1074,7 @@ btnNext.addEventListener('click', function () {
       else if (S.ev.i < f.evaluation.length - 1) { S.ev.i++; render(); }
       else go(7);
       break;
-    case 7: startCase(randomCase(S.fall)); break;
+    case 7: if (S.bsp) startCase(S.fall); else startCase(randomCase(S.fall)); break;
   }
 });
 btnBack.addEventListener('click', function () {
@@ -1016,7 +1094,7 @@ $('.hd .logo').addEventListener('click', function () { $('#hd-home').click(); })
 $('#hd-home').addEventListener('click', function () {
   if (view === 'library') return;
   if (S && S.daily) { if (dailyStepDone()) finishDaily(); else confirmDlg('Fall des Tages abbrechen?', 'Du kannst ihn heute jederzeit neu starten.', 'Abbrechen', renderLibrary); return; }
-  if (S && S.step > 0 && S.step < 7) { saveResume(); toast('Zwischenstand gespeichert'); }
+  if (S && !S.bsp && S.step > 0 && S.step < 7) { saveResume(); toast('Zwischenstand gespeichert'); }
   renderLibrary();
 });
 
