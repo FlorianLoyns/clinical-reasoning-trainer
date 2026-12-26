@@ -15,7 +15,7 @@
  * und ist kein Teil der PWA-Oberfläche.
  */
 
-const CACHE_VERSION = 'crt-v53';
+const CACHE_VERSION = 'crt-v54';
 
 const CORE_ASSETS = [
   './',
@@ -57,7 +57,7 @@ self.addEventListener('activate', function(event) {
     caches.keys().then(function(names) {
       return Promise.all(
         names
-          .filter(function(n) { return n !== CACHE_VERSION; })
+          .filter(function(n) { return n.indexOf('crt-v') === 0 && n !== CACHE_VERSION; })
           .map(function(n)  { return caches.delete(n); })
       );
     }).then(function() { return self.clients.claim(); })
